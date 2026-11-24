@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import {
   ApiError,
+  DEFAULT_REST_S,
   EntryTarget,
   Exercise,
   ExerciseHistory,
@@ -16,6 +17,7 @@ import {
   WorkoutSession,
   WorkoutSessionSummary,
   kgToG,
+  msToS,
   page,
 } from '@cedo/contract'
 import { eq, sql } from 'drizzle-orm'
@@ -48,8 +50,15 @@ async function anExercise(user: TestUser, name = 'Bench Press'): Promise<string>
   return expectContract(Exercise, res.body).id
 }
 
-/** A workout with one day, one entry, three working sets of 8 at 60kg, and double progression. */
-async function aPlannedWorkout(user: TestUser, exerciseId: string): Promise<Workout> {
+/**
+ * A workout with one day, one entry, three working sets of 8 at 60kg, and double progression —
+ * resting `restSeconds` after each set, when given.
+ */
+async function aPlannedWorkout(
+  user: TestUser,
+  exerciseId: string,
+  restSeconds?: number,
+): Promise<Workout> {
   const created = expectContract(
     Workout,
     (await user.wire('/workouts', { method: 'POST', body: JSON.stringify({ name: 'PPL' }) })).body,
@@ -66,6 +75,7 @@ async function aPlannedWorkout(user: TestUser, exerciseId: string): Promise<Work
               entries: [
                 {
                   exerciseId,
+                  ...(restSeconds !== undefined && { restSeconds }),
                   progression: { kind: 'double', repRange: [8, 12], incrementG: kgToG(2.5) },
                   sets: [
                     { targetReps: 10, targetWeightG: kgToG(20), isWarmup: true },
@@ -1054,11 +1064,10 @@ describe('a plan edit after sets were logged', () => {
 
 describe('a session whose plan is out of reach', () => {
   /**
-   * The plan behind a session can become unreachable mid-workout — the lifter is removed from the
-   * group it lives in. Their sets against it count as logged with no entry, so the session goes on
-   * like one without a plan: the squat logged against the plan is set 1, and the next is set 2.
+   * Bob follows a plan of Alice's squad, resting 90 s after each squat, until she removes him from
+   * it mid-workout (`lose`). The squat is the library's, so it stays his to log.
    */
-  test('goes on numbering its sets after the ones logged against the plan', async () => {
+  async function followingASquadsPlan() {
     await seedLibrary(h.groupId, h.systemUserId)
     const squat = expectContract(
       z.object({ items: z.array(Exercise) }),
@@ -1075,7 +1084,7 @@ describe('a session whose plan is out of reach', () => {
       body: JSON.stringify({ username: 'bob', role: 'reader' }),
     })
     expect(joined.status).toBe(200)
-    const workout = await aPlannedWorkout(alice, squat.id)
+    const workout = await aPlannedWorkout(alice, squat.id, 90)
     const moved = await alice.wire(`/workouts/${workout.id}/transfer`, {
       method: 'POST',
       body: JSON.stringify({ toGroupId: squad.id }),
@@ -1089,30 +1098,90 @@ describe('a session whose plan is out of reach', () => {
       WorkoutSession,
       (await startSession(bob, { workoutId: workout.id, dayId: day.id })).body,
     )
-    const planned = await bob.wire(`/sessions/${id}/logs`, {
-      method: 'POST',
-      body: JSON.stringify({ exerciseId: squat.id, entryId: entry.id, reps: 5 }),
-    })
-    expect(planned.status).toBe(200)
-    const removed = await alice.wire(`/groups/${squad.id}/members/${bob.userId}`, {
-      method: 'DELETE',
-    })
-    expect(removed.status).toBe(200)
+    /** A working set logged against the plan's entry. */
+    const planned = async () => {
+      const res = await bob.wire(`/sessions/${id}/logs`, {
+        method: 'POST',
+        body: JSON.stringify({ exerciseId: squat.id, entryId: entry.id, reps: 5 }),
+      })
+      expect(res.status).toBe(200)
+      return expectContract(SetLog, res.body)
+    }
+    const lose = async () => {
+      const removed = await alice.wire(`/groups/${squad.id}/members/${bob.userId}`, {
+        method: 'DELETE',
+      })
+      expect(removed.status).toBe(200)
+    }
+    const read = async () =>
+      expectContract(WorkoutSession, (await bob.wire(`/sessions/${id}`)).body)
+    return { id, squatId: squat.id, planned, lose, read }
+  }
+
+  /** How long a rest runs, in seconds. */
+  const secondsOf = (rest: WorkoutSession['rest']) =>
+    rest === null ? null : msToS(Date.parse(rest.endsAt) - Date.parse(rest.since))
+
+  /**
+   * The plan behind a session can become unreachable mid-workout — the lifter is removed from the
+   * group it lives in. Their sets against it count as logged with no entry, so the session goes on
+   * like one without a plan: the squat logged against the plan is set 1, and the next is set 2.
+   */
+  test('goes on numbering its sets after the ones logged against the plan', async () => {
+    const s = await followingASquadsPlan()
+    await s.planned()
+    await s.lose()
 
     // The set logged against the lost plan now reads as logged with none — the series it counts in.
-    const read = expectContract(WorkoutSession, (await bob.wire(`/sessions/${id}`)).body)
-    expect(read.logs.map((l) => [l.setIndex, l.entryId])).toEqual([[0, null]])
+    expect((await s.read()).logs.map((l) => [l.setIndex, l.entryId])).toEqual([[0, null]])
 
     const next = expectContract(
       SetLog,
       (
-        await bob.wire(`/sessions/${id}/logs`, {
+        await bob.wire(`/sessions/${s.id}/logs`, {
           method: 'POST',
-          body: JSON.stringify({ exerciseId: squat.id, reps: 5 }),
+          body: JSON.stringify({ exerciseId: s.squatId, reps: 5 }),
         })
       ).body,
     )
     expect(next.setIndex).toBe(1)
+  })
+
+  /**
+   * The rest is kept by the same reading (#38, ADR-0025): the set it runs after counts as logged
+   * with no entry, as the app reads it. Read with the entry it once answered, the day no longer
+   * holds that entry, and the next change to the session ended a rest still running on the phone.
+   */
+  test('keeps the rest it had running when an older set is corrected', async () => {
+    const s = await followingASquadsPlan()
+    const first = await s.planned()
+    const second = await s.planned()
+    const running = (await s.read()).rest
+    expect(running?.since).toBe(second.loggedAt)
+    expect(secondsOf(running)).toBe(90)
+    await s.lose()
+
+    const corrected = await bob.wire(`/sessions/${s.id}/logs/${first.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reps: 6 }),
+    })
+    expect(corrected.status).toBe(200)
+    // The same rest, as long as it was kept: the entry's 90 s, said while it was in reach.
+    expect((await s.read()).rest).toEqual(running)
+  })
+
+  test('rests the default after the set before, when the latest is undone', async () => {
+    const s = await followingASquadsPlan()
+    const first = await s.planned()
+    const second = await s.planned()
+    await s.lose()
+
+    const undone = await bob.wire(`/sessions/${s.id}/logs/${second.id}`, { method: 'DELETE' })
+    expect(undone.status).toBeLessThan(300)
+    // A new rest, after a set that now has no entry to say how long: the default.
+    const rest = (await s.read()).rest
+    expect(rest?.since).toBe(first.loggedAt)
+    expect(secondsOf(rest)).toBe(DEFAULT_REST_S)
   })
 })
 
