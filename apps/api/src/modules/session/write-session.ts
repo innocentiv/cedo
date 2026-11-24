@@ -1,12 +1,13 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm'
 import type { SessionUpdate, WorkoutSession } from '@cedo/contract'
 import { type Transaction, db } from '../../db/client.ts'
-import { setLogs, workoutSessions } from '../../db/schema.ts'
+import { workoutSessions } from '../../db/schema.ts'
 import { conflict, notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { type StepScope, retakeSteps } from '../progression/service.ts'
 import { keepRest } from './rest.ts'
 import { ownedBy, readOwn } from './service.ts'
+import { setsIn } from './sets-in.ts'
 
 /**
  * A change to a session (#24, #31; ADR-0026): every write that changes what it holds, or whether it
@@ -90,19 +91,21 @@ export async function changeSessionIn<T>(
 
 /**
  * Which entries a session of the caller's trained, and when it started: what its steps cover. The
- * session's to say — its tables — and progression's to take (ADR-0026).
+ * session's to say — its tables — and progression's to take (ADR-0026). The entries still in the
+ * caller's reach (`setsIn`): one out of reach has no rule to take a step by.
  */
 async function stepScopeOf(tx: Transaction, caller: Caller, id: string): Promise<StepScope | null> {
   const [session] = await tx
-    .select({ startedAt: workoutSessions.startedAt })
+    .select({ startedAt: workoutSessions.startedAt, workoutId: workoutSessions.workoutId })
     .from(workoutSessions)
     .where(and(ownedBy(caller), eq(workoutSessions.id, id)))
     .limit(1)
   if (session === undefined) return null
+  const sets = setsIn(caller, { id, workoutId: session.workoutId })
   const trained = await tx
-    .selectDistinct({ entryId: setLogs.entryId })
-    .from(setLogs)
-    .where(and(eq(setLogs.sessionId, id), isNotNull(setLogs.entryId)))
+    .selectDistinct({ entryId: sets.entryId })
+    .from(sets)
+    .where(isNotNull(sets.entryId))
   return {
     entryIds: trained.flatMap((t) => (t.entryId === null ? [] : [t.entryId])),
     startedAt: session.startedAt,

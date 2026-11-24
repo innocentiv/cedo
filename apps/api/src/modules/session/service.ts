@@ -14,7 +14,7 @@ import { isForeignKeyRefusal, notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { type Training, own, sessionsOf } from '../coaching/training.ts'
 import { earlierBests } from './bests.ts'
-import { planEntries } from '../workout/plan.ts'
+import { setsIn } from './sets-in.ts'
 
 /**
  * Sessions are PERSONAL. They are not `ownable()` — they belong to a `user_id` directly and are
@@ -24,17 +24,15 @@ import { planEntries } from '../workout/plan.ts'
 export const ownedBy = (caller: Caller) => sessionsOf(own(caller))
 
 export type SessionRow = typeof workoutSessions.$inferSelect
+/**
+ * A set's row. `setsIn` gives it this shape too, with `entryId` the entry as the reader reaches it —
+ * the one `read` hands to `toLog`.
+ */
 type LogRow = typeof setLogs.$inferSelect
 
-/** `entryId` as the caller sees it — see `get`. */
-const toLog = (
-  row: LogRow,
-  exercise: LoggedExercise | null,
-  entryId: string | null,
-  personalBest: boolean,
-): SetLog => ({
+const toLog = (row: LogRow, exercise: LoggedExercise | null, personalBest: boolean): SetLog => ({
   id: row.id,
-  entryId,
+  entryId: row.entryId,
   exerciseId: row.exerciseId,
   exercise,
   setIndex: row.setIndex,
@@ -52,7 +50,6 @@ const toLog = (
 interface LoggedRow {
   readonly log: LogRow
   readonly exercise: LoggedExercise | null
-  readonly entryId: string | null
   readonly personalBest: boolean
 }
 
@@ -63,7 +60,7 @@ export const toSession = (row: SessionRow, logs: readonly LoggedRow[]): WorkoutS
   startedAt: row.startedAt.toISOString(),
   endedAt: row.endedAt?.toISOString() ?? null,
   notes: row.notes,
-  logs: logs.map((l) => toLog(l.log, l.exercise, l.entryId, l.personalBest)),
+  logs: logs.map((l) => toLog(l.log, l.exercise, l.personalBest)),
   rest:
     row.restSince === null || row.restEndsAt === null
       ? null
@@ -117,26 +114,20 @@ export async function read(training: Training, id: string): Promise<WorkoutSessi
   if (row === undefined) throw notFound('session')
 
   /**
-   * LEFT JOINs: every log is the caller's and is listed, but the exercise's name and tracking mode
-   * come only while they can still see the exercise — null after losing its group — and so does
-   * the plan entry. A set whose entry is gone or out of reach reads `entryId: null`, as one logged
-   * without a plan, which is exactly how the server numbers it (see `nextNumber`): the screen's
-   * "N done" and the next number cannot disagree.
+   * Every log is the caller's and is listed, each with its plan entry as the reader reaches it
+   * (`setsIn`): a set whose entry is gone or out of reach reads `entryId: null`, as one logged
+   * without a plan, which is how the server numbers it and rests after it — they read the same
+   * relation, so the screen's "N done", the next number and the rest cannot disagree. A LEFT JOIN
+   * for the exercise: its name and tracking mode come only while the reader can still see it —
+   * null after losing its group.
    */
   const exercises = visibleExercises(training.reader)
-  const plan = planEntries(training.reader, row.workoutId)
+  const sets = setsIn(training.reader, row)
   const logs = await db
-    .select({
-      log: setLogs,
-      name: exercises.name,
-      tracking: exercises.tracking,
-      entryId: plan.id,
-    })
-    .from(setLogs)
-    .leftJoin(exercises, eq(exercises.id, setLogs.exerciseId))
-    .leftJoin(plan, eq(plan.id, setLogs.entryId))
-    .where(eq(setLogs.sessionId, id))
-    .orderBy(asc(setLogs.loggedAt), asc(setLogs.setIndex))
+    .select({ log: sets._.selectedFields, name: exercises.name, tracking: exercises.tracking })
+    .from(sets)
+    .leftJoin(exercises, eq(exercises.id, sets.exerciseId))
+    .orderBy(asc(sets.loggedAt), asc(sets.setIndex))
 
   // Judged only of what the reader can see: an exercise out of reach has no mode to judge it by.
   const tracking = new Map(
@@ -153,7 +144,6 @@ export async function read(training: Training, id: string): Promise<WorkoutSessi
       log: l.log,
       exercise:
         l.name === null || l.tracking === null ? null : { name: l.name, tracking: l.tracking },
-      entryId: l.entryId,
       personalBest: bests.has(l.log.id),
     })),
   )

@@ -25,11 +25,11 @@ export async function get(training: Training, id: string): Promise<SessionDetail
 /**
  * None, out of reach, or the day — each entry with the working sets done in its series.
  *
- * Decided from the same visible relations the session's logs are read and numbered by: `logs`
- * carry `entryId: null` exactly when their entry is out of reach, so an entry's done count and the
- * next set's number cannot disagree. The session screen used to decide this by joining three reads
- * of its own, and took a plan it failed to FETCH for one out of reach — logging the next set into
- * the wrong series.
+ * Decided from the same visible relations the session's logs are read and numbered by (`setsIn`):
+ * `logs` carry `entryId: null` exactly when their entry is out of reach, so an entry's done count
+ * and the next set's number cannot disagree. The session screen used to decide this by joining
+ * three reads of its own, and took a plan it failed to FETCH for one out of reach — logging the
+ * next set into the wrong series.
  */
 async function planOf(training: Training, session: WorkoutSession): Promise<SessionPlan> {
   if (session.workoutId === null || session.dayId === null) return null

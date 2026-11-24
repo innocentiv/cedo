@@ -1,11 +1,12 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { NO_TARGET, type Rest, restOf, sToMs } from '@cedo/contract'
 import type { Transaction } from '../../db/client.ts'
-import { setLogs, workoutSessions } from '../../db/schema.ts'
+import { workoutSessions } from '../../db/schema.ts'
 import { visibleExercises, visibleWorkoutSets } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { planEntries } from '../workout/plan.ts'
 import { ownedBy } from './service.ts'
+import { setsIn } from './sets-in.ts'
 
 /** No rest running (#38): its set undone, or the session finished. */
 const NO_REST = { restSince: null, restEndsAt: null } as const
@@ -48,9 +49,10 @@ export async function keepRest(tx: Transaction, caller: Caller, sessionId: strin
 
 /**
  * The rest running now in one of the caller's sessions, as the contract's `restOf` says (#38) — read
- * narrowly, in four queries, since it is read with every set logged: the session, its sets, its
- * day's entries — whether the caller can see each exercise, never its name — and their sets' kinds.
- * The whole session read hydrates every exercise of the day, which a rest does not need.
+ * narrowly, in four queries, since it is read with every set logged: the session, its sets — each
+ * with its entry as the caller reaches it (`setsIn`), as the app reads them — its day's entries —
+ * whether the caller can see each exercise, never its name — and their sets' kinds. The whole
+ * session read hydrates every exercise of the day, which a rest does not need.
  */
 async function restNow(tx: Transaction, caller: Caller, sessionId: string): Promise<Rest | null> {
   const [session] = await tx
@@ -60,20 +62,20 @@ async function restNow(tx: Transaction, caller: Caller, sessionId: string): Prom
     .where(and(ownedBy(caller), eq(workoutSessions.id, sessionId), isNull(workoutSessions.endedAt)))
     .limit(1)
   if (session === undefined) return null
+  const sets = setsIn(caller, { id: sessionId, workoutId: session.workoutId })
   const logs = await tx
     .select({
-      id: setLogs.id,
-      entryId: setLogs.entryId,
-      isWarmup: setLogs.isWarmup,
-      loggedAt: setLogs.loggedAt,
-      reps: setLogs.reps,
-      weightG: setLogs.weightG,
-      durationS: setLogs.durationS,
-      distanceMm: setLogs.distanceMm,
+      id: sets.id,
+      entryId: sets.entryId,
+      isWarmup: sets.isWarmup,
+      loggedAt: sets.loggedAt,
+      reps: sets.reps,
+      weightG: sets.weightG,
+      durationS: sets.durationS,
+      distanceMm: sets.distanceMm,
     })
-    .from(setLogs)
-    .where(eq(setLogs.sessionId, sessionId))
-    .orderBy(asc(setLogs.loggedAt))
+    .from(sets)
+    .orderBy(asc(sets.loggedAt))
   // Rows read for this alone: dated as a set is read, in place.
   const flow = logs.map((l) => Object.assign(l, { loggedAt: l.loggedAt.toISOString() }))
   if (session.dayId === null) return restOf(null, flow)
