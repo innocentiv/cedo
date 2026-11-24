@@ -135,6 +135,10 @@ new is not covered. See `docs/adr/0019-visible-relations.md`.
 - **`db/raw-sql.test.ts`** — scans every `sql` template outside `db/`, `write*.ts`, tests and the
   diagnostics exemption, and fails on the name of an owned table. It is the hole lint cannot see: a
   correlated subquery against a raw table needs no import.
+- **`modules/session/sets-in.test.ts`** — scans `modules/session/` and fails on the stored
+  `entry_id` of a set read outside `setsIn`, the relation that says which entry a set answers as
+  its reader reaches it. A column is not an import either. It sees the column named, not a whole
+  row selected: a guard against the join written again, not a proof.
 
 ### The database
 

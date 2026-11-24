@@ -14,7 +14,7 @@ import { planEntries } from '../workout/plan.ts'
  * shown, the next set's number, the rest kept after the latest, the entries a session's steps cover
  * — so they cannot disagree. They once could: the rest read the stored id, found no such entry in a
  * day the lifter had lost, and ended a rest the phone was still counting. The stored `entry_id` is
- * not in the relation.
+ * not in the relation, and `sets-in.test.ts` fails on it read beside it in `session/`.
  *
  * The reader is whoever asks: the lifter, for a write to their own session, or a coach reading an
  * athlete's. Whose session it is, is the caller's to have checked — this narrows by its id alone.

@@ -457,9 +457,11 @@ included: a number below the highest is never given again, and undoing the last 
 take its number, as a correction would. The app and an AI send no number. A set whose entry is gone
 counts as logged with none: removed from the plan (its `entry_id` is null) or out of the caller's
 reach (a group plan they lost), so a session whose plan was lost goes on numbering its squats 2, 3
-after the planned set 1. Reachability is read in ONE place — the session read and the numbering
-both LEFT JOIN `planEntries`, so a log reads `entryId: null` exactly when it is numbered as one —
-and the rule itself is the contract's `nextSetIndex`.
+after the planned set 1. Reachability is read in ONE place — `setsIn`
+(`modules/session/sets-in.ts`), the sets in a session LEFT JOINed onto `planEntries`, which the
+session read, the numbering, the kept rest and the step scope all read, so a log reads
+`entryId: null` exactly when it is numbered as one, and rested after as one — and the rule itself
+is the contract's `nextSetIndex`.
 
 One number per set is kept by numbering under the session's row lock, not by a unique constraint —
 deliberately. An entry can be removed from a plan underneath its logs, or its plan can go out of

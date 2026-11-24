@@ -32,9 +32,13 @@ though it were written at once.
 - **The sets are session's.** `set_logs` is personal too, and only `modules/session/`, `db/` and
   tests may name it. Anywhere else reads the sets of a training through `setsOf(training)`
   (`modules/session/sets-of.ts`), a relation that says whose they are once and carries each set's
-  session start and end — and what a set lifted is `liftedOf`, beside it. Inside `session/`, a read
-  by session id may use the table itself, as may a read the relation would plan worse (`history.ts`
-  says why).
+  session start and end — and what a set lifted is `liftedOf`, beside it. Inside `session/`, which
+  entry a set answers is read through `setsIn(reader, session)` (`modules/session/sets-in.ts`): the
+  sets in a session, each with its entry as the reader reaches it — null once the entry is gone or
+  out of reach — so the session as shown, the next set's number, the rest kept and the entries its
+  steps cover cannot disagree. `sets-in.test.ts` fails on the stored `entry_id` read beside it. A
+  read by session id that asks nothing of the entry may use the table itself, as may a read the
+  relation would plan worse (`history.ts` says why).
 - **Never create a `utils.ts`.** Name the file after what it does (`password.ts`, `token.ts`).
 
 ## The service rule
