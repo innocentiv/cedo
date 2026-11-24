@@ -10,9 +10,11 @@ import { planEntries } from '../workout/plan.ts'
  * within the reader's reach, and null otherwise. A set whose entry is gone or out of reach counts as
  * logged with none (GLOSSARY.md, "Series").
  *
- * The rest kept after the latest set reads it here. It once read the stored id, found no such
- * entry in a day the lifter had lost, and ended a rest the phone was still counting. The stored
- * `entry_id` is not in the relation.
+ * Everything that asks which entry a session's set answers reads it here — the session as it is
+ * shown, the next set's number, the rest kept after the latest, the entries a session's steps cover
+ * — so they cannot disagree. They once could: the rest read the stored id, found no such entry in a
+ * day the lifter had lost, and ended a rest the phone was still counting. The stored `entry_id` is
+ * not in the relation.
  *
  * The reader is whoever asks: the lifter, for a write to their own session, or a coach reading an
  * athlete's. Whose session it is, is the caller's to have checked — this narrows by its id alone.
