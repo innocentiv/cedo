@@ -36,7 +36,7 @@ though it were written at once.
   entry a set answers is read through `setsIn(reader, session)` (`modules/session/sets-in.ts`): the
   sets in a session, each with its entry as the reader reaches it — null once the entry is gone or
   out of reach — so the session as shown, the next set's number, the rest kept and the entries its
-  steps cover cannot disagree. `sets-in.test.ts` fails on the stored `entry_id` read beside it. A
+  steps cover cannot disagree. `sets-in.test.ts` fails on `setLogs.entryId` named beside it. A
   read by session id that asks nothing of the entry may use the table itself, as may a read the
   relation would plan worse (`history.ts` says why).
 - **Never create a `utils.ts`.** Name the file after what it does (`password.ts`, `token.ts`).

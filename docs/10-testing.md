@@ -137,8 +137,9 @@ new is not covered. See `docs/adr/0019-visible-relations.md`.
   correlated subquery against a raw table needs no import.
 - **`modules/session/sets-in.test.ts`** — scans `modules/session/` and fails on the stored
   `entry_id` of a set read outside `setsIn`, the relation that says which entry a set answers as
-  its reader reaches it. A column is not an import either. It sees the column named, not a whole
-  row selected: a guard against the join written again, not a proof.
+  its reader reaches it. A column is not an import either. It sees the column named off the table,
+  not a whole row selected, nor the stored column `setsOf` carries: a guard against the join
+  written again, not a proof.
 
 ### The database
 

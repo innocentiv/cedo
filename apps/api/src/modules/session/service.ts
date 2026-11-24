@@ -24,7 +24,10 @@ import { setsIn } from './sets-in.ts'
 export const ownedBy = (caller: Caller) => sessionsOf(own(caller))
 
 export type SessionRow = typeof workoutSessions.$inferSelect
-/** A set as `setsIn` reads it: `entryId` is its entry as the reader reaches it, not the stored one. */
+/**
+ * A set's row. `setsIn` gives it this shape too, with `entryId` the entry as the reader reaches it —
+ * the one `read` hands to `toLog`.
+ */
 type LogRow = typeof setLogs.$inferSelect
 
 const toLog = (row: LogRow, exercise: LoggedExercise | null, personalBest: boolean): SetLog => ({
