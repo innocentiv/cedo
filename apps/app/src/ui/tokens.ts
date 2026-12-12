@@ -50,9 +50,6 @@ export const color = {
   /** Green — a personal best, always with its trophy, and nothing else. */
   best: plate.green,
 
-  /** White — a warm-up. Goes with the train phase, when a warm-up is its icon (ADR-0033). */
-  warmup: plate.white,
-
   /** Red — careful: something went wrong, or a change cannot be taken back. */
   danger: plate.red,
 } as const
@@ -78,6 +75,9 @@ export const brand = {
 export const art = {
   /** What is drawn on an area's colour, as text is on yellow: the floor's colour. */
   ink: color.accentText,
+  /** On an area's colour: a line round a button, and a set still to do — ink, let through. */
+  inkLine: 'rgba(27, 28, 30, 0.32)',
+  inkWash: 'rgba(27, 28, 30, 0.16)',
   /** An exercise with no area's tile: the raised ground, nothing on it. */
   noArea: color.surfaceRaised,
   area: {
@@ -128,71 +128,7 @@ export const radius = { sm: 6, control: 12, card: 20, pill: 999 } as const
 /** Lines: a hairline divides, a bold one marks — the next set, a superset. */
 export const stroke = { hairline: 1, bold: 2 } as const
 
-/**
- * Two widths of one family. Barlow Condensed is the stamped numeral of a plate and a gym clock —
- * weights, reps, times, titles — with tabular figures so a number does not shift as it changes;
- * Barlow carries everything read as a sentence. Bundled (`app/_layout.tsx`), never fetched.
- */
-export const font = {
-  regular: 'Barlow_400Regular',
-  medium: 'Barlow_500Medium',
-  semibold: 'Barlow_600SemiBold',
-  numeral: 'BarlowCondensed_600SemiBold',
-  numeralBold: 'BarlowCondensed_700Bold',
-} as const
-
-/**
- * Barlow Condensed's vertical metrics, per em, from the font itself (hhea; OS/2 cap height): where
- * its capitals sit inside a line box, so something drawn beside a title can centre on the letters
- * rather than on a box that keeps room for descenders below them (#61).
- */
-export const NUMERAL_METRICS = { ascent: 1, descent: 0.2, capHeight: 0.7 } as const
-
-const tabular = ['tabular-nums'] as const
-
-export const type = {
-  /** The next set's numbers, as large as the screen allows. */
-  display: { fontSize: 64, lineHeight: 68, fontFamily: font.numeralBold, fontVariant: tabular },
-  /** A number that is read at a glance: a rest, a set in a list. */
-  number: { fontSize: 28, lineHeight: 32, fontFamily: font.numeral, fontVariant: tabular },
-  /** The product's name, under its mark where you come in (#61). */
-  wordmark: { fontSize: 44, lineHeight: 44, fontFamily: font.numeralBold },
-  /** A top-level screen's title. */
-  title: { fontSize: 34, lineHeight: 38, fontFamily: font.numeralBold },
-  /** The day to train, or the one running: the largest words on Today. */
-  dayTitle: { fontSize: 40, lineHeight: 44, fontFamily: font.numeralBold },
-  /** A pushed screen's title, and a sheet's. */
-  titleCompact: { fontSize: 26, lineHeight: 30, fontFamily: font.numeralBold },
-  /** A section of a screen. */
-  heading: { fontSize: 20, lineHeight: 26, fontFamily: font.semibold },
-  body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular },
-  /** A button's words. */
-  button: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
-  /** A row's title, a compact button's words: the line read first. */
-  label: { fontSize: 15, lineHeight: 20, fontFamily: font.semibold },
-  /** A row's title: what the row is, a step above the meta under it. */
-  rowTitle: { fontSize: 16, lineHeight: 21, fontFamily: font.semibold },
-  /** A row's meta pieces, a line under a heading: read after the title, muted. */
-  meta: { fontSize: 14, lineHeight: 20, fontFamily: font.regular },
-  /** What a field or a group of things is: over it, muted. */
-  fieldLabel: { fontSize: 14, lineHeight: 18, fontFamily: font.semibold },
-  caption: { fontSize: 13, lineHeight: 18, fontFamily: font.medium },
-  mono: { fontSize: 17, lineHeight: 22, fontFamily: font.numeral, fontVariant: tabular },
-  /** A tab of the dock, under its glyph. */
-  tab: { fontSize: 11, lineHeight: 13, fontFamily: font.semibold },
-  /** A tab of the sidebar, beside its glyph. */
-  sideTab: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
-  /** A running clock on its own: how long the session in progress has run, on Today's card. */
-  timer: { fontSize: 22, lineHeight: 24, fontFamily: font.numeralBold, fontVariant: tabular },
-  /** A day of the week's strip, `M 7`, over its mark. */
-  dayMark: { fontSize: 12, lineHeight: 14, fontFamily: font.semibold },
-  /** A running clock where it is said beside its words: the sidebar's Resume. */
-  clock: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold, fontVariant: tabular },
-  /** An initial standing for someone: the account at the sidebar's foot. */
-  initial: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold },
-} as const
-
-export type TypeVariant = keyof typeof type
+export { NUMERAL_METRICS, type TypeVariant, font, type } from './type-scale.ts'
 
 /**
  * One breakpoint. Phones and tablets differ in whether a list and a detail fit side by side, and
@@ -269,8 +205,14 @@ export const METER_HEIGHT = 4
 /** A day of the week's strip: its mark, its corner, the ring round today and what it holds. */
 export const WEEK_DAY = { height: 40, radius: 10, gap: 6, inset: 2 } as const
 
-/** One set's mark on the workout; a warm-up's is a step smaller. */
-export const MARK_SIZE = 40
+/** One set's mark on the workout: a disc, a warm-up's the same, its icon in place of a number. */
+export const SET_MARK = 32
+
+/**
+ * The session's block of the exercise in focus, in its area's colour: at the top of a phone, under
+ * the status bar, its lower corners round; on a desktop atop the main column, every corner round.
+ */
+export const AREA_BLOCK = { radius: 24, top: 12, side: 16, bottom: 20 } as const
 
 /** Where a set is logged — the step buttons, Log — nothing is smaller: a thumb, between sets. */
 export const LOG_CONTROL_HEIGHT = 56

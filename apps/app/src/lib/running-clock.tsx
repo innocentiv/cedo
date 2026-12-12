@@ -3,24 +3,27 @@ import { Text } from '../ui/index.ts'
 import { useNow } from './use-now.ts'
 
 /**
- * How long a session has run, ticking each second: its own part, so only it redraws. On the start
- * button, in ink on yellow; on Today's card, muted beside "In progress".
+ * How long a session has run, ticking each second while it runs — its own part, so only it
+ * redraws — or how long it took, once finished. On the start button in ink on yellow, on Today's
+ * card muted, in the session's block in ink.
  */
 export function RunningClock({
   startedAt,
-  on,
+  endedAt = null,
+  variant,
+  tone,
+  testID,
 }: {
   readonly startedAt: string
-  /** What it is drawn on: the yellow start button, or a card. */
-  readonly on: 'accent' | 'card'
+  readonly endedAt?: string | null
+  readonly variant: 'clock' | 'timer'
+  readonly tone: 'onAccent' | 'muted' | 'ink' | 'default'
+  readonly testID?: string | undefined
 }): React.JSX.Element {
-  const now = useNow(true)
+  const now = useNow(endedAt === null)
   return (
-    <Text
-      variant={on === 'accent' ? 'clock' : 'timer'}
-      tone={on === 'accent' ? 'onAccent' : 'muted'}
-    >
-      {formatDuration(elapsedS(startedAt, now))}
+    <Text variant={variant} tone={tone} testID={testID}>
+      {formatDuration(elapsedS(startedAt, endedAt === null ? now : Date.parse(endedAt)))}
     </Text>
   )
 }

@@ -5,6 +5,7 @@ import {
   AREA_OF_MUSCLE,
   areaMix,
   areaOf,
+  areaOfExercise,
   bodyLoads,
   mixLegend,
   muscleSets,
@@ -236,5 +237,20 @@ describe("a body map's loads", () => {
   test('are empty when nothing was worked', () => {
     expect(bodyLoads([])).toEqual({})
     expect(bodyLoads([{ muscle: 'quadriceps', sets: 0 }])).toEqual({})
+  })
+})
+
+describe('the area of an exercise as a screen holds it', () => {
+  test('is the one it carries, logged or added', () => {
+    expect(areaOfExercise({ area: 'back' })).toBe('back')
+    expect(areaOfExercise({ area: null })).toBeNull()
+  })
+
+  test("is read off a whole exercise's muscles", () => {
+    expect(areaOfExercise({ muscles: [{ muscle: 'quadriceps', loadPct: 100 }] })).toBe('legs')
+  })
+
+  test('is none for an exercise out of reach', () => {
+    expect(areaOfExercise(null)).toBeNull()
   })
 })

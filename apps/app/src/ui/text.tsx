@@ -9,7 +9,6 @@ export type Tone =
   | 'best'
   | 'accent'
   | 'rest'
-  | 'warmup'
   /** Written on the accent's yellow: the floor's colour. */
   | 'onAccent'
   /** Written on chalk — a chosen chip or segment — or on an area's colour: the same ink. */
@@ -23,7 +22,6 @@ const TONE: Record<Tone, string> = {
   best: color.best,
   accent: color.accent,
   rest: color.rest,
-  warmup: color.warmup,
   onAccent: color.accentText,
   ink: color.accentText,
 }

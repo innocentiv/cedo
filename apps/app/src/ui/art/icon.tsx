@@ -2,7 +2,16 @@ import { Pressable, StyleSheet } from 'react-native'
 import Svg from 'react-native-svg'
 import { ArtShape } from './art.tsx'
 import { ICONS } from './icons.generated.ts'
-import { CONTROL_HEIGHT, ICON_BUTTON, ICON_SIZES, color, fade, radius, stroke } from '../tokens.ts'
+import {
+  CONTROL_HEIGHT,
+  ICON_BUTTON,
+  ICON_SIZES,
+  art,
+  color,
+  fade,
+  radius,
+  stroke,
+} from '../tokens.ts'
 
 /**
  * An icon of the set (`assets/design/icons/`), by the one meaning `manifest.json` gives its name:
@@ -54,7 +63,8 @@ export function Icon({
  * line round it, flat, its glyph in chalk, or red for one that removes (docs/design/README.md,
  * "Controls"). `small` beside a line of meta — pinning, a transfer — is the glyph alone, at the
  * meta's size, its touch area made a full control around it. `busy` while what it did is still in
- * flight, inert, so a second tap does not undo the first.
+ * flight, inert, so a second tap does not undo the first. `ink` on an area's colour: its glyph and
+ * line in the floor's colour.
  */
 export function IconButton({
   name,
@@ -62,6 +72,7 @@ export function IconButton({
   onPress,
   size = 'regular',
   tone = 'default',
+  ink = false,
   busy = false,
   testID,
 }: {
@@ -70,6 +81,7 @@ export function IconButton({
   readonly onPress: () => void
   readonly size?: 'regular' | 'small'
   readonly tone?: keyof typeof TINT
+  readonly ink?: boolean
   readonly busy?: boolean
   readonly testID?: string | undefined
 }): React.JSX.Element {
@@ -84,11 +96,12 @@ export function IconButton({
       testID={testID}
       style={({ pressed }) => [
         size === 'small' ? styles.small : styles.boxed,
-        pressed ? styles.pressed : null,
+        ink ? styles.inkLine : null,
+        pressed ? (ink ? styles.inkPressed : styles.pressed) : null,
         busy ? styles.busy : null,
       ]}
     >
-      <Icon name={name} tone={tone} size={size} />
+      <Icon name={name} tone={ink ? 'ink' : tone} size={size} />
     </Pressable>
   )
 }
@@ -110,5 +123,7 @@ const styles = StyleSheet.create({
   },
   small: { width: SMALL_BOX, height: SMALL_BOX, alignItems: 'center', justifyContent: 'center' },
   pressed: { backgroundColor: color.surfaceRaised },
+  inkLine: { borderColor: art.inkLine },
+  inkPressed: { backgroundColor: art.inkWash },
   busy: { opacity: fade.inert },
 })

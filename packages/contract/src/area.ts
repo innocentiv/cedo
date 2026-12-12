@@ -118,6 +118,15 @@ export function areaOf(muscles: readonly MuscleLoad[]): Area | null {
   )
 }
 
+/**
+ * The area of an exercise as a screen holds it: carried on one logged or added to a session, read
+ * off a whole one's muscles; none for an exercise out of reach.
+ */
+export const areaOfExercise = (
+  exercise: { readonly area: Area | null } | { readonly muscles: readonly MuscleLoad[] } | null,
+): Area | null =>
+  exercise === null ? null : 'area' in exercise ? exercise.area : areaOf(exercise.muscles)
+
 /** One area's share of a mix, a whole percentage. */
 export interface AreaShare {
   readonly area: Area

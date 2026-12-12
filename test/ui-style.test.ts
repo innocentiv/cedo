@@ -60,8 +60,12 @@ const RULES: Record<Rule, { says: string; reads: (file: string) => boolean; refu
   },
   'area-colour': {
     says: "an area's colour fills its tile, a mix's segment or a legend's dot, and nothing else",
-    // The session's area block joins these when the train phase draws it.
-    reads: (file) => ![`${KIT}art/area-tile.tsx`, `${KIT}art/area-mix.tsx`].includes(file),
+    reads: (file) =>
+      ![
+        `${KIT}art/area-tile.tsx`,
+        `${KIT}art/area-mix.tsx`,
+        `${KIT}layout/area-block.tsx`,
+      ].includes(file),
     refuses: /\bart\.area\b|\barea\b[^}]*\}\s*=\s*art\b/gu,
   },
   style: {
@@ -102,15 +106,9 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
     rule: 'margin',
     why: "The mark beside a title, centred on the title's capitals rather than its line box (#61).",
   },
-  ...(
-    [
-      'session/rest-control.tsx',
-      'session/set-marks.tsx',
-      'session/session-header.tsx',
-      'session/up-next.tsx',
-      'session/week-strip.tsx',
-    ] as const
-  ).map((file) => untilPhase(file, 'train')),
+  ...(['session/rest-control.tsx', 'session/up-next.tsx', 'session/week-strip.tsx'] as const).map(
+    (file) => untilPhase(file, 'train'),
+  ),
   ...(
     [
       'library/muscle-picker.tsx',

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CONTENT_MAX_WIDTH, WIDE_CONTENT_MAX_WIDTH, color, space } from '../tokens.ts'
 import { useBottomInset } from './bottom-inset.ts'
@@ -12,8 +12,11 @@ export interface ScreenProps {
   readonly children?: React.ReactNode
   /** Pinned to the bottom, outside the scroll area — where a primary action belongs. */
   readonly footer?: React.ReactNode | undefined
-  /** Pinned to the top, outside the scroll area, in place of the title — a session's own header. */
-  readonly header?: React.ReactNode | undefined
+  /**
+   * A block atop the page, holding its own header — the session's `AreaBlock`: edge to edge and
+   * under the status bar on a phone, scrolling with the page; atop the main column on a desktop.
+   */
+  readonly block?: React.ReactNode | undefined
   /**
    * Back, beside the title: a pushed screen (`PushedHeader`). A pushed screen has no dock, and an
    * installed app has no browser Back, so this is its way out. Without it, a top-level screen.
@@ -70,7 +73,7 @@ export function Screen({
   title,
   children,
   footer,
-  header,
+  block,
   onBack,
   action,
   titleTestID,
@@ -111,13 +114,24 @@ export function Screen({
         titleTestID={titleTestID}
       />
     ))
+  // On a phone the block stands outside the page's padding, edge to edge; on a desktop, in it.
+  const bleeds = block !== undefined && !desk
+  const main =
+    columns === undefined || block === undefined || bleeds ? (
+      columns?.main
+    ) : (
+      <Stack gap="section">
+        {block}
+        {columns.main}
+      </Stack>
+    )
   const body = (
     <Stack gap="group" grow>
       {heading}
       {columns === undefined ? null : beside === null ? (
-        columns.main
+        main
       ) : (
-        <Columns main={columns.main} side={beside} narrow={columns.narrow} />
+        <Columns main={main} side={beside} narrow={columns.narrow} />
       )}
       {children}
     </Stack>
@@ -127,44 +141,30 @@ export function Screen({
   // Under a status bar drawn over the page, the title sits just below it, not a full step down
   // (#61). The page itself starts below the bar: nothing scrolls under the clock, where iOS 26+
   // blurs whatever page it finds.
-  const underBar = header === undefined && insets.top > 0
+  const underBar = !bleeds && insets.top > 0
+  const padded = [
+    styles.content,
+    wide ? styles.wide : null,
+    underBar ? { paddingTop: space.sm } : null,
+    foot,
+  ]
 
   return (
-    <View
-      testID={testID}
-      style={[styles.page, { paddingTop: header === undefined ? insets.top : 0 }]}
-    >
-      {header}
+    <View testID={testID} style={[styles.page, { paddingTop: bleeds ? 0 : insets.top }]}>
       {split ? (
         // Two scrolls, not one: the page stays put, its title pinned above them (#50).
         <View style={styles.split}>
           {heading === null ? null : <View style={styles.heading}>{heading}</View>}
           <ScrollingColumns
-            main={columns.main}
+            main={main}
             side={beside}
             narrow={columns.narrow}
             chosen={'pane' in columns ? columns.chosen : undefined}
           />
           {children}
         </View>
-      ) : scroll ? (
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            wide ? styles.wide : null,
-            underBar ? { paddingTop: space.sm } : null,
-            foot,
-          ]}
-          keyboardShouldPersistTaps="handled"
-          // A browser moves a focused field above the keyboard itself; iOS does it only when asked,
-          // and left the sign-in form's Password under the keyboard (#77). Ignored on the web.
-          automaticallyAdjustKeyboardInsets
-          testID="screen-scroll"
-        >
-          {body}
-        </ScrollView>
       ) : (
-        <View style={[styles.content, wide ? styles.wide : null, foot]}>{body}</View>
+        <OnePage scroll={scroll} block={bleeds ? block : undefined} padded={padded} body={body} />
       )}
       {footer === undefined ? null : (
         <View
@@ -174,6 +174,47 @@ export function Screen({
         </View>
       )}
     </View>
+  )
+}
+
+/**
+ * A page in one column: its body padded, in one scroll or none — under a block that bleeds to its
+ * edges, if one does.
+ */
+function OnePage({
+  scroll,
+  block,
+  padded,
+  body,
+}: {
+  readonly scroll: boolean
+  readonly block: React.ReactNode | undefined
+  readonly padded: StyleProp<ViewStyle>
+  readonly body: React.ReactNode
+}): React.JSX.Element {
+  const page =
+    block === undefined ? (
+      body
+    ) : (
+      <>
+        {block}
+        <View style={padded}>{body}</View>
+      </>
+    )
+  const style = block === undefined ? padded : styles.bled
+  return scroll ? (
+    <ScrollView
+      contentContainerStyle={style}
+      keyboardShouldPersistTaps="handled"
+      // A browser moves a focused field above the keyboard itself; iOS does it only when asked,
+      // and left the sign-in form's Password under the keyboard (#77). Ignored on the web.
+      automaticallyAdjustKeyboardInsets
+      testID="screen-scroll"
+    >
+      {page}
+    </ScrollView>
+  ) : (
+    <View style={style}>{page}</View>
   )
 }
 
@@ -188,6 +229,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.bg },
   content: { ...centred, flexGrow: 1, padding: space.lg, gap: space.lg },
   wide: { maxWidth: WIDE_CONTENT_MAX_WIDTH },
+  /** A page under a block that bleeds: the block across it, the padded page below. */
+  bled: { flexGrow: 1 },
   /**
    * A desktop screen of two columns: the page's width and height, its padding left to each column's
    * own scroll (`ScrollingColumns`) but above the title.

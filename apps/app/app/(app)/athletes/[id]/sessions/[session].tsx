@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from 'expo-router'
 import { openedSessionName } from '@cedo/contract'
-import { Loaded, Screen, SessionHeader } from '../../../../../src/ui/index.ts'
+import { Loaded, PushedHeader, Screen } from '../../../../../src/ui/index.ts'
 import { useAthleteSession } from '../../../../../src/api/athlete-queries.ts'
 import { athleteExercise } from '../../../../../src/lib/addresses.ts'
 import { SetsByExercise } from '../../../../../src/lib/session-parts.tsx'
+import { RunningClock } from '../../../../../src/lib/running-clock.tsx'
 import { useGoBack } from '../../../../../src/lib/use-go-back.ts'
 import { FinishedSummary, ReadNotes } from '../../../../../src/lib/workout-summary.tsx'
 
@@ -25,13 +26,20 @@ export default function AthleteSession(): React.JSX.Element {
       {(data) => (
         <Screen
           testID="athlete-session-screen"
-          header={
-            <SessionHeader
+          ownHeading={
+            <PushedHeader
               title={openedSessionName(data)}
-              startedAt={data.startedAt}
-              endedAt={data.endedAt}
               onBack={goBack}
+              backTestID="athlete-session-header-back"
               testID="athlete-session-header"
+              action={
+                <RunningClock
+                  startedAt={data.startedAt}
+                  endedAt={data.endedAt}
+                  variant="timer"
+                  tone="muted"
+                />
+              }
             />
           }
           columns={{

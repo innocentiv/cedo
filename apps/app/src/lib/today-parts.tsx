@@ -85,7 +85,7 @@ function InProgress({ session }: { readonly session: WorkoutSessionSummary }): R
           <Stack grow>
             <Text variant="label">In progress</Text>
           </Stack>
-          <RunningClock startedAt={session.startedAt} on="card" />
+          <RunningClock startedAt={session.startedAt} variant="timer" tone="muted" />
         </Stack>
         <Stack gap="tight">
           <Text variant="dayTitle">{sessionName(session)}</Text>

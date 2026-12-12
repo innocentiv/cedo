@@ -29,26 +29,37 @@ export function TopHeader({
 
 /**
  * A pushed screen's header: back, its title, and at the right what it needs — a clock, a menu. A
- * pushed screen has no dock, so this back is the way out of it.
+ * pushed screen has no dock, so this back is the way out of it. In `ink` on an area's colour: the
+ * session's block (`AreaBlock`).
  */
 export function PushedHeader({
   title,
   onBack,
   backTestID,
   action,
+  ink = false,
   titleTestID,
+  testID,
 }: {
   readonly title: string
   readonly onBack: () => void
   readonly backTestID: string
   readonly action?: React.ReactNode
+  readonly ink?: boolean
   readonly titleTestID?: string | undefined
+  readonly testID?: string | undefined
 }): React.JSX.Element {
   return (
-    <Stack direction="row" align="center" gap="group">
-      <IconButton name="back" label="Back" onPress={onBack} testID={backTestID} />
+    <Stack direction="row" align="center" gap="group" testID={testID}>
+      <IconButton name="back" label="Back" ink={ink} onPress={onBack} testID={backTestID} />
       <Stack grow>
-        <Text variant="titleCompact" accessibilityRole="header" testID={titleTestID}>
+        <Text
+          variant="titleCompact"
+          tone={ink ? 'ink' : 'default'}
+          numberOfLines={1}
+          accessibilityRole="header"
+          testID={titleTestID}
+        >
           {title}
         </Text>
       </Stack>

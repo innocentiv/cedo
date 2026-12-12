@@ -51,7 +51,7 @@ export function useShellStart(signedIn: boolean): ShellStart {
   if (running !== null) {
     return {
       label: `Resume ${sessionName(running)}`,
-      clock: <RunningClock startedAt={running.startedAt} on="accent" />,
+      clock: <RunningClock startedAt={running.startedAt} variant="clock" tone="onAccent" />,
       busy: false,
       onPress: () => {
         router.push(ownSession(running.id))

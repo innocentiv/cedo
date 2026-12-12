@@ -31,7 +31,6 @@ export interface PlannedMainProps {
   readonly full: readonly Exercise[]
   readonly view: WorkoutShown
   readonly onChoose: (chosen: Chosen) => void
-  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
   readonly onFinish: () => Promise<void>
   readonly finishing: boolean
 }
@@ -43,7 +42,6 @@ export function PlannedMain({
   full,
   view,
   onChoose,
-  onHowTo,
   onFinish,
   finishing,
 }: PlannedMainProps): React.JSX.Element {
@@ -66,7 +64,6 @@ export function PlannedMain({
       sets={sets}
       full={full}
       after={after}
-      onHowTo={onHowTo}
       onFinish={onFinish}
       finishing={finishing}
       unit={unit}

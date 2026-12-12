@@ -3,7 +3,6 @@ import {
   type Effort,
   type Load,
   type LogSetInput,
-  type MarkedSet,
   type NextSet,
   type TrackingMode,
   type Undone,
@@ -12,11 +11,10 @@ import {
   formatReserve,
   startingEffort,
 } from '@cedo/contract'
+import { Icon } from '../art/icon.tsx'
 import { Card } from '../layout/card.tsx'
-import { FocusHeading } from './focus-heading.tsx'
 import { type JustLogged, LogSlot } from './rest-control.tsx'
 import { ReserveSegments } from './reserve-segments.tsx'
-import { SetMarks } from './set-marks.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Stepper } from '../controls/stepper.tsx'
 import { Text } from '../text.tsx'
@@ -29,10 +27,7 @@ export interface LoggedHere {
 }
 
 export interface FocusLoggerProps {
-  readonly name: string
-  readonly cue: string | null
   readonly tracking: TrackingMode
-  readonly sets: readonly MarkedSet[]
   readonly next: NextSet
   /**
    * The set just undone, of this entry: the numbers start from what it said, not the target (#63).
@@ -49,24 +44,20 @@ export interface FocusLoggerProps {
   readonly load: Load | null
   /** The set's numbers, whether a warm-up, and how hard it was — reserve, said before (#37). */
   readonly onLog: (set: LoggedHere) => void
-  /** How to do it — absent where there is nothing more to show than its name. */
-  readonly onHowTo?: (() => void) | undefined
   readonly testID: string
 }
 
 /**
- * The exercise the session is on (#24): its sets as marks, the next one's numbers — as large as the
- * screen allows, with − / + — and one button to log it, under the thumb. The numbers start from
+ * The next set of the exercise the session is on (#24) — its name and marks are the block's above
+ * it: its numbers, as large as the screen allows, with − / + — and one button to log it, under the
+ * thumb. The numbers start from
  * what the next set asks — or what a set just undone said — and start again when the next set
  * changes: the screen keys it by that set. Once a set is logged, its rest takes Log's place, with
  * Undo (#63). Which inputs appear is the contract's `fieldsOf`; reserve is asked here too, before
  * the set is logged (#37), of the sets the contract's `asksReserveOf` names.
  */
 export function FocusLogger({
-  name,
-  cue,
   tracking,
-  sets,
   next,
   from,
   after,
@@ -75,7 +66,6 @@ export function FocusLogger({
   busy,
   load,
   onLog,
-  onHowTo,
   testID,
 }: FocusLoggerProps): React.JSX.Element {
   // In base units throughout: the fields convert for display, so nothing here does arithmetic.
@@ -91,19 +81,15 @@ export function FocusLogger({
   const asked = asksReserveOf(next, tracking)
   return (
     <Stack gap="group" testID={testID}>
-      <FocusHeading name={name} cue={cue} onHowTo={onHowTo} testID={testID} />
-      <SetMarks sets={sets} testID={`${testID}-sets`} />
-
       <Card>
         <Stack gap="group">
           <Stack gap="tight">
-            <Text
-              variant="label"
-              tone={next.isWarmup ? 'warmup' : 'accent'}
-              testID={`${testID}-next`}
-            >
-              {next.title}
-            </Text>
+            <Stack direction="row" align="center" gap="label">
+              {next.isWarmup ? <Icon name="warm-up" size="inline" /> : null}
+              <Text variant="heading" testID={`${testID}-next`}>
+                {next.title}
+              </Text>
+            </Stack>
             {progressed === null ? null : (
               <Text variant="caption" tone="muted" testID={`${testID}-target`}>
                 {progressed}

@@ -25,22 +25,15 @@ export interface AdHocMainProps {
   readonly sets: WorkoutSets
   readonly rest: RestOfSession
   readonly view: WorkoutShown
-  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
 }
 
 /** The exercise in focus — one more set from the last — and the set just logged in Log's place. */
-export function AdHocMain({
-  full,
-  sets,
-  rest,
-  view,
-  onHowTo,
-}: AdHocMainProps): React.JSX.Element | null {
+export function AdHocMain({ full, sets, rest, view }: AdHocMainProps): React.JSX.Element | null {
   const { focus } = view
   const after = useJustLogged({ rest, view, sets })
   const unit = useWeightUnit()
   if (focus.kind !== 'added') return null
-  return <Focus focus={focus} full={full} sets={sets} after={after} onHowTo={onHowTo} unit={unit} />
+  return <Focus focus={focus} full={full} sets={sets} after={after} unit={unit} />
 }
 
 /** What the side column of a session with no plan reads. */
