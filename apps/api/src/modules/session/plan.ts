@@ -9,6 +9,7 @@ import { db } from '../../db/client.ts'
 import { visibleWorkouts } from '../../db/visible.ts'
 import { hydrateDay } from '../workout/plan.ts'
 import type { Training } from '../coaching/training.ts'
+import { totalsFor } from './totals.ts'
 import { read } from './service.ts'
 
 /**
@@ -18,8 +19,15 @@ import { read } from './service.ts'
 
 /** A session with the plan it follows. */
 export async function get(training: Training, id: string): Promise<SessionDetail> {
-  const session = await read(training, id)
-  return { ...session, plan: await planOf(training, session) }
+  const [session, totals] = await Promise.all([
+    read(training, id),
+    totalsFor(training.reader, [id]),
+  ])
+  return {
+    ...session,
+    plan: await planOf(training, session),
+    muscleSets: totals.get(id)?.muscleSets ?? [],
+  }
 }
 
 /**

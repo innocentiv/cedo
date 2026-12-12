@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { MuscleSlug } from './muscle.ts'
+import { MuscleSlug } from './muscle.ts'
 
 /**
  * The six body areas the app shows an exercise by (ADR-0033): its tile, the colour of a day's mix.
@@ -69,10 +69,8 @@ interface Load {
 }
 
 /** Working sets one muscle did: an exercise's sets, each counted at that muscle's share of it. */
-export interface MuscleSets {
-  readonly muscle: MuscleSlug
-  readonly sets: number
-}
+export const MuscleSets = z.object({ muscle: MuscleSlug, sets: z.number().positive() })
+export type MuscleSets = z.output<typeof MuscleSets>
 
 /** An exercise, with how many working sets of it there were (planned, or logged). */
 interface Worked {
@@ -92,10 +90,13 @@ export function muscleSets(worked: readonly Worked[]): MuscleSets[] {
   for (const exercise of worked)
     for (const load of exercise.muscles)
       sets.set(load.muscle, (sets.get(load.muscle) ?? 0) + (exercise.sets * load.loadPct) / PERCENT)
-  return [...sets]
-    .filter(([, n]) => n > 0)
-    .map(([muscle, n]) => ({ muscle, sets: n }))
-    .toSorted((a, b) => b.sets - a.sets)
+  return (
+    [...sets]
+      .filter(([, n]) => n > 0)
+      .map(([muscle, n]) => ({ muscle, sets: n }))
+      // Even, by slug: the same work reads the same whatever order its rows came in.
+      .toSorted((a, b) => b.sets - a.sets || a.muscle.localeCompare(b.muscle))
+  )
 }
 
 const byAreaOrder = (a: Area, b: Area): number => AREAS.indexOf(a) - AREAS.indexOf(b)

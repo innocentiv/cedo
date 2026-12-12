@@ -5,6 +5,7 @@ import {
   AREA_OF_MUSCLE,
   areaMix,
   areaOf,
+  type MuscleSets,
   bodyLoads,
   mixLegend,
   muscleSets,
@@ -93,6 +94,20 @@ describe('working sets per muscle', () => {
       { muscle: 'gluteus_maximus', sets: 1.2 },
       { muscle: 'adductors', sets: 0.8 },
     ])
+  })
+
+  test('even, they read by slug, whatever order the exercises came in', () => {
+    const press = { muscles: [{ muscle: 'triceps_brachii', loadPct: 100 }] } as const
+    const both = [
+      { ...press, sets: 2 },
+      { ...curl, sets: 2 },
+    ]
+    const read: MuscleSets[] = [
+      { muscle: 'biceps_brachii', sets: 2 },
+      { muscle: 'triceps_brachii', sets: 2 },
+    ]
+    expect(muscleSets(both)).toEqual(read)
+    expect(muscleSets(both.toReversed())).toEqual(read)
   })
 
   test('add up across exercises that share a muscle, and leave out an exercise with no sets', () => {

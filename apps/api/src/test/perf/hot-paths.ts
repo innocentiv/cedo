@@ -195,11 +195,11 @@ export const HOT_PATHS: readonly HotPath[] = [
   },
   {
     name: 'GET /sessions (list)',
-    why: 'History. Set counts and weight lifted must be one grouped query for the page, and its personal bests three more — the sets from its oldest session to its newest, their exercises, and what came before them — never one per session (#25).',
+    why: "History. Set counts, weight lifted and sets per exercise must be one grouped query for the page, and those exercises' muscles one more, for what each session worked (ADR-0033); its personal bests three more — the sets from its oldest session to its newest, their exercises, and what came before them — never one per session (#25).",
     dimension: 'page size (5 vs 50)',
-    maxQueries: 5,
+    maxQueries: 6,
     budgetMs: 60,
-    noSeqScan: ['workout_sessions', 'set_logs', 'exercises'],
+    noSeqScan: ['workout_sessions', 'set_logs', 'exercises', 'exercise_muscles'],
     indexes: ['workout_sessions_user_time_idx', 'set_logs_session_idx'],
     ordered: ['workout_sessions'],
     run: async (fixtures, size) =>
@@ -209,7 +209,7 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'GET /sessions?inProgress=true',
     why: "Today's first question: is a session in progress? One, found by the index that keeps it one — not by scanning a person's history for it — then read as a history row is, its personal bests with it (#25).",
     dimension: 'sessions the person has finished (5 vs 200)',
-    maxQueries: 5,
+    maxQueries: 6,
     budgetMs: 60,
     noSeqScan: ['workout_sessions', 'set_logs'],
     indexes: ['workout_sessions_in_progress_idx'],
@@ -223,8 +223,8 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'GET /sessions (next page)',
     why: 'Scrolling history. The cursor must seek into the index, not re-sort everything before it.',
     dimension: 'page size (5 vs 50)',
-    // Page one to obtain a real cursor, then the page under test: five queries each.
-    maxQueries: 10,
+    // Page one to obtain a real cursor, then the page under test: six queries each.
+    maxQueries: 12,
     budgetMs: 60,
     noSeqScan: ['workout_sessions', 'set_logs'],
     indexes: ['workout_sessions_user_time_idx', 'set_logs_session_idx'],
@@ -254,9 +254,9 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'GET /today',
     why: "The first screen (#25): the session in progress, the next day of the current workout and its exercises, and this week — a fixed number of reads however long the history, the next day's plan or the week.",
     dimension: 'sessions the person has finished (5 vs 200)',
-    // The session in progress as history reads it (five); the current workout, its days, the day
+    // The session in progress as history reads it (six); the current workout, its days, the day
     // trained last that is still in it, the next day's exercises (four); the week (one).
-    maxQueries: 10,
+    maxQueries: 11,
     budgetMs: 80,
     noSeqScan: ['workout_sessions', 'set_logs', 'workout_days', 'workout_entries', 'exercises'],
     // No `ordered`: the session in progress is found by its own index, at most one row, and that
@@ -274,8 +274,9 @@ export const HOT_PATHS: readonly HotPath[] = [
     // The session and its logs; then the day, its entries, their sets, and the five exercise reads;
     // and its exercises as the reader sees them, with their muscles for each one's area (ADR-0033);
     // and one grouped read of their earlier bests, to mark a personal best (#24); and the workout's
-    // notes, by its key, to be read mid-session (#51).
-    maxQueries: 13,
+    // notes, by its key, to be read mid-session (#51); and what it worked per muscle (ADR-0033) —
+    // its working sets per exercise, and those exercises' muscles.
+    maxQueries: 15,
     budgetMs: 60,
     // Its logs LEFT JOIN the plan's entries, which reach the days, and its day reads their sets.
     noSeqScan: [

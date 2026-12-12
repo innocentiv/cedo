@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { LoggedDistanceMm, LoggedDurationS, LoggedReps, LoggedWeightG } from './measurement.ts'
 import { SessionRest } from './rest.ts'
 import { Reserve } from './rpe.ts'
-import { Area, areaOf } from './area.ts'
+import { Area, MuscleSets, areaOf } from './area.ts'
 import { Exercise } from './exercise.ts'
 import { Id, PaginationQuery, Timestamp, patchOf } from './primitives.ts'
 import { WorkoutDay, WorkoutEntry } from './workout.ts'
@@ -147,8 +147,18 @@ export const SessionPlan = z
   .nullable()
 export type SessionPlan = z.output<typeof SessionPlan>
 
+/**
+ * What a session worked: its working sets per muscle, most first (`muscleSets`) — of the exercises
+ * its reader can still see, as one out of reach has no muscles to count. Its body map and area mix
+ * are read from it.
+ */
+const SessionMuscleSets = z.array(MuscleSets)
+
 /** A session as read on its own: with the plan it follows. Writes answer the plain session. */
-export const SessionDetail = WorkoutSession.extend({ plan: SessionPlan })
+export const SessionDetail = WorkoutSession.extend({
+  plan: SessionPlan,
+  muscleSets: SessionMuscleSets,
+})
 export type SessionDetail = z.output<typeof SessionDetail>
 
 /** List rows omit the logs, which are only needed when a single session is opened. */
@@ -164,6 +174,7 @@ export const WorkoutSessionSummary = WorkoutSession.omit({ logs: true, rest: tru
   liftedG: z.int().nonnegative(),
   /** The personal bests it set (GLOSSARY.md), judged as its own read judges them (#25). */
   personalBests: z.int().nonnegative(),
+  muscleSets: SessionMuscleSets,
 })
 export type WorkoutSessionSummary = z.output<typeof WorkoutSessionSummary>
 

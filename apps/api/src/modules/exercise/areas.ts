@@ -23,23 +23,32 @@ function loadsBy(rows: readonly Loaded[]): Map<string, Loaded[]> {
   return loads
 }
 
+/** The muscle loads of each of these exercises the reader can see, each found by its key. */
+export async function musclesOf(
+  reader: AccessContext,
+  exerciseIds: readonly string[],
+): Promise<ReadonlyMap<string, readonly Loaded[]>> {
+  if (exerciseIds.length === 0) return new Map()
+  const muscles = visibleExerciseMuscles(reader)
+  return loadsBy(
+    await db
+      .select({
+        exerciseId: muscles.exerciseId,
+        muscle: muscles.muscleSlug,
+        loadPct: muscles.loadPct,
+      })
+      .from(muscles)
+      .where(inArray(muscles.exerciseId, [...new Set(exerciseIds)])),
+  )
+}
+
 /** The area of each of these exercises the reader can see. */
 export async function areasOf(
   reader: AccessContext,
   exerciseIds: readonly string[],
 ): Promise<ReadonlyMap<string, Area>> {
-  if (exerciseIds.length === 0) return new Map()
-  const muscles = visibleExerciseMuscles(reader)
-  const rows = await db
-    .select({
-      exerciseId: muscles.exerciseId,
-      muscle: muscles.muscleSlug,
-      loadPct: muscles.loadPct,
-    })
-    .from(muscles)
-    .where(inArray(muscles.exerciseId, [...new Set(exerciseIds)]))
   return new Map(
-    [...loadsBy(rows)].flatMap(([id, loads]) => {
+    [...(await musclesOf(reader, exerciseIds))].flatMap(([id, loads]) => {
       const area = areaOf(loads)
       return area === null ? [] : [[id, area] as const]
     }),

@@ -1,11 +1,11 @@
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { Page, SessionQuery, WorkoutSessionSummary } from '@cedo/contract'
 import { db } from '../../db/client.ts'
-import { setLogs, workoutSessions } from '../../db/schema.ts'
+import { workoutSessions } from '../../db/schema.ts'
 import { visibleWorkoutDays, visibleWorkouts } from '../../db/visible.ts'
 import { afterCursor, cursorMicros, decodeCursor, encodeCursor } from './cursor.ts'
 import { bestsPerSession } from './page-bests.ts'
-import { liftedOf } from './sets-of.ts'
+import { type SessionTotals, totalsFor } from './totals.ts'
 import { type Training, sessionsOf } from '../coaching/training.ts'
 import type { SessionRow } from './service.ts'
 
@@ -77,16 +77,17 @@ export async function list(
   const items = rows.slice(0, query.limit)
   const last = items.at(-1)
 
-  const totalBySession = await totalsFor(items.map((r) => r.session.id))
+  const totals = await totalsFor(
+    training.reader,
+    items.map((r) => r.session.id),
+  )
   const bests = await bestsPerSession(
     training,
     items.map((r) => r.session),
   )
 
   return {
-    items: items.map((r) =>
-      toSummary(r, totalBySession.get(r.session.id), bests.get(r.session.id)),
-    ),
+    items: items.map((r) => toSummary(r, totals.get(r.session.id), bests.get(r.session.id))),
     nextCursor:
       hasMore && last !== undefined
         ? encodeCursor({ micros: last.micros, id: last.session.id })
@@ -102,7 +103,7 @@ interface SummaryRow {
 
 function toSummary(
   r: SummaryRow,
-  total: { sets: number; lifted: number } | undefined,
+  totals: SessionTotals | undefined,
   personalBests = 0,
 ): WorkoutSessionSummary {
   return {
@@ -114,33 +115,9 @@ function toSummary(
     notes: r.session.notes,
     workoutName: r.workoutName,
     dayName: r.dayName,
-    setCount: total?.sets ?? 0,
-    liftedG: total?.lifted ?? 0,
+    setCount: totals?.sets ?? 0,
+    liftedG: totals?.lifted ?? 0,
     personalBests,
+    muscleSets: totals?.muscleSets ?? [],
   }
-}
-
-/**
- * Set counts and weight lifted for a whole page in ONE grouped query, never one per session.
- * Warm-ups are excluded from both — they are not work performed. See
- * docs/adr/0012-progression-rules.md.
- */
-async function totalsFor(sessionIds: string[]) {
-  if (sessionIds.length === 0) return new Map<string, { sets: number; lifted: number }>()
-
-  const totals = await db
-    .select({
-      sessionId: setLogs.sessionId,
-      sets: sql<number>`count(*) filter (where not ${setLogs.isWarmup})`.mapWith(Number),
-      // What each working set lifted (`liftedOf`: a bigint, assistance none), summed.
-      lifted:
-        sql<number>`coalesce(sum(${liftedOf(setLogs)}) filter (where not ${setLogs.isWarmup}), 0)`.mapWith(
-          Number,
-        ),
-    })
-    .from(setLogs)
-    .where(inArray(setLogs.sessionId, sessionIds))
-    .groupBy(setLogs.sessionId)
-
-  return new Map(totals.map((t) => [t.sessionId, { sets: t.sets, lifted: t.lifted }]))
 }
