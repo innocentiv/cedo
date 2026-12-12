@@ -118,12 +118,12 @@ export function ExerciseForm({
         />
       </Field>
 
-      <Field label="Equipment" error={fieldError('equipment')}>
-        <EquipmentPicker value={equipment} onChange={setEquipment} />
-      </Field>
-
       <Field label="Muscles" error={fieldError('muscles')}>
         <MusclePicker value={muscles} onChange={setMuscles} />
+      </Field>
+
+      <Field label="Equipment" error={fieldError('equipment')}>
+        <EquipmentPicker value={equipment} onChange={setEquipment} />
       </Field>
 
       <Field label="Media" error={fieldError('mediaIds')}>

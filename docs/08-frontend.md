@@ -209,7 +209,8 @@ no screen does. A primitive above that no screen uses is not in the barrel:
 Each one joins the barrel, exported from its file again, when a screen first needs it.
 
 Composites are here rather than in a screen, because each is used from more than one place or
-would otherwise be copied: `MusclePicker`, `EquipmentPicker` (what an exercise needs, by group,
+would otherwise be copied: `MusclePicker` (on a card: the body lit as muscles are chosen, the area it
+will be shown as, the total, a `MuscleLoadRow` a chosen muscle, then every muscle by name), `EquipmentPicker` (what an exercise needs, by group,
 or nothing — none chosen is undescribed, #33), `EntryEditor` (one plan entry's fields, opened from its
 line in a workout's outline, #26), and the
 workout's (#24) — `FocusHeading` and `SetMarks` (the exercise in focus, atop the session's `AreaBlock`

@@ -166,7 +166,7 @@ export function TypedNumber({
 
 export type NumberInputProps = Pick<
   TypedNumberProps,
-  'value' | 'onChange' | 'placeholder' | 'testID'
+  'value' | 'onChange' | 'placeholder' | 'unit' | 'testID'
 >
 
 /** A plain whole number — a count. A measured quantity is a `DimensionInput`. */

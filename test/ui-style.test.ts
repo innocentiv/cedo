@@ -102,12 +102,7 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
     why: "The mark beside a title, centred on the title's capitals rather than its line box (#61).",
   },
   ...(
-    [
-      'library/muscle-picker.tsx',
-      'library/video-player.tsx',
-      'progress/meter.tsx',
-      'progress/progress-trend.tsx',
-    ] as const
+    ['library/video-player.tsx', 'progress/meter.tsx', 'progress/progress-trend.tsx'] as const
   ).map((file) => untilPhase(file, 'exercises and progress')),
 ]
 
