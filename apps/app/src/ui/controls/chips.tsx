@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '../art/icon.tsx'
 import { CHIP_GAP, COMPACT_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
 import { Text } from '../text.tsx'
@@ -6,7 +6,8 @@ import { Text } from '../text.tsx'
 /**
  * One choice of a set, on or off — what the multi-select pickers are built of: muscles, equipment,
  * the equipment checklist. Never a single choice among alternatives: that is `Choice`. Chosen is
- * chalk with ink and a check, as a chosen segment is; not chosen, a line round it.
+ * chalk with ink and a check, as a chosen segment is; not chosen, a line round it. Without
+ * `onPress`, a tag: one of a set read, not chosen — what an exercise needs.
  */
 export function Chip({
   label,
@@ -16,9 +17,21 @@ export function Chip({
 }: {
   readonly label: string
   readonly selected: boolean
-  readonly onPress: () => void
-  readonly testID: string
+  readonly onPress?: (() => void) | undefined
+  readonly testID?: string | undefined
 }): React.JSX.Element {
+  const text = (
+    <Text variant="fieldLabel" tone={selected ? 'ink' : 'default'} numberOfLines={1}>
+      {label}
+    </Text>
+  )
+  if (onPress === undefined) {
+    return (
+      <View testID={testID} style={[styles.chip, selected ? styles.selected : null]}>
+        {text}
+      </View>
+    )
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,9 +45,7 @@ export function Chip({
       ]}
     >
       {selected ? <Icon name="check" size="small" tone="ink" /> : null}
-      <Text variant="fieldLabel" tone={selected ? 'ink' : 'default'} numberOfLines={1}>
-        {label}
-      </Text>
+      {text}
     </Pressable>
   )
 }

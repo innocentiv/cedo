@@ -2,7 +2,7 @@ import type { Page } from '../harness.ts'
 
 /**
  * Where an exercise or a plan is — which group, under its name — its pin, and Transfer to group, under
- * the test id `prefix`, its pin under `pin`. On a line of their own under the name; or, given
+ * the test id `prefix`, its pin under `pin`. In the head of its page (an exercise's); or, given
  * `menu`, in the menu that button opens (a plan's, #26), the transfer's choice shown at once.
  */
 export const placement = (
@@ -64,27 +64,6 @@ export const placement = (
       await page.click(`[data-testid="${pin}"]`)
       await page.until(pinSays, (says) => says === 'Unpin')
       await closeMenu()
-    },
-    /**
-     * Whether where it is, its pin and any transfer share one line — each centred within a few
-     * pixels of the others — rather than each a row of its own.
-     */
-    oneLine: async (): Promise<boolean> => {
-      await owner()
-      const centres = await page.evaluate(
-        `['${prefix}-owner', '${pin}', '${prefix}'].map((id) => document.querySelector('[data-testid="' + id + '"]')).filter((e) => e !== null).map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 })`,
-      )
-      if (!Array.isArray(centres) || centres.length < 2) return false
-      const ys = centres as number[]
-      return Math.max(...ys) - Math.min(...ys) < 4
-    },
-    /** Whether its glyphs are small — the star a box under 40px tall, not a full 48px control. */
-    quiet: async (): Promise<boolean> => {
-      await owner()
-      const height = await page.evaluate(
-        `document.querySelector('[data-testid="${pin}"]').getBoundingClientRect().height`,
-      )
-      return typeof height === 'number' && height < 40
     },
     /** Whether Transfer to group is offered at all — once the screen says where it is. */
     canTransfer: async (): Promise<boolean> => {

@@ -8,7 +8,6 @@ import {
   trendOf,
 } from '@cedo/contract'
 import { useWeightUnit } from '../../lib/weight-unit.ts'
-import { Card } from '../layout/card.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
 import { color, radius, space } from '../tokens.ts'
@@ -19,7 +18,8 @@ const BAR_HEIGHT = 72
  * Am I progressing? A bar per session, oldest first, as the contract draws it (`trendOf` — none
  * under two sessions), the first and the latest said in its words (`formatTrendPoint`), and the
  * server's stall (`ExerciseHistory.stalled`) as a badge: shown whenever there is one, trend or no
- * trend — a lift stalled at fifteen reps has nothing to estimate, and is still stalled.
+ * trend — a lift stalled at fifteen reps has nothing to estimate, and is still stalled. Drawn on
+ * the card that holds it, the history's.
  */
 export function ProgressTrend({
   history,
@@ -34,25 +34,23 @@ export function ProgressTrend({
   if (points.length === 0 && stalled === null) return null
 
   return (
-    <Card testID={testID}>
-      <Stack gap="label">
-        <Stack direction="row" gap="label" align="center">
-          <Stack grow>
-            <Text variant="label" tone="muted">
-              {points.length === 0 ? 'Progress' : trendName(points)}
-            </Text>
-          </Stack>
-          {stalled === null ? null : (
-            <Text variant="caption" testID={`${testID}-stalled`}>
-              {`Stalled · ${formatStall(stalled, tracking, unit)}`}
-            </Text>
-          )}
+    <Stack gap="label" testID={testID}>
+      <Stack direction="row" gap="label" align="center">
+        <Stack grow>
+          <Text variant="label" tone="muted">
+            {points.length === 0 ? 'Progress' : trendName(points)}
+          </Text>
         </Stack>
-        {points.length === 0 ? null : (
-          <Bars points={points} said={(p) => formatTrendPoint(p, tracking, unit)} testID={testID} />
+        {stalled === null ? null : (
+          <Text variant="caption" testID={`${testID}-stalled`}>
+            {`Stalled · ${formatStall(stalled, tracking, unit)}`}
+          </Text>
         )}
       </Stack>
-    </Card>
+      {points.length === 0 ? null : (
+        <Bars points={points} said={(p) => formatTrendPoint(p, tracking, unit)} testID={testID} />
+      )}
+    </Stack>
   )
 }
 
@@ -81,16 +79,21 @@ function Bars({
     <>
       <View style={styles.bars} testID={`${testID}-bars`}>
         {points.map((p) => (
-          <View key={p.sessionId} style={[styles.bar, { height: heightOf(p.value) }]} />
+          <View
+            key={p.sessionId}
+            style={[styles.bar, p === latest ? styles.latest : null, { height: heightOf(p.value) }]}
+          />
         ))}
       </View>
       <Stack direction="row" gap="label">
         <Stack grow>
-          <Text variant="caption" tone="faint" testID={`${testID}-first`}>
+          <Text variant="mark" tone="muted" testID={`${testID}-first`}>
             {`${said(first)} at first`}
           </Text>
         </Stack>
-        <Text variant="caption" testID={`${testID}-latest`}>{`${said(latest)} now`}</Text>
+        <Text variant="clock" testID={`${testID}-latest`}>
+          {`${said(latest)} now`}
+        </Text>
       </Stack>
     </>
   )
@@ -103,5 +106,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
     height: BAR_HEIGHT,
   },
-  bar: { flex: 1, backgroundColor: color.textMuted, borderRadius: radius.sm, maxWidth: 28 },
+  bar: { flex: 1, backgroundColor: color.textFaint, borderRadius: radius.sm, maxWidth: 40 },
+  /** Now: in chalk, where the eye goes. */
+  latest: { backgroundColor: color.text },
 })

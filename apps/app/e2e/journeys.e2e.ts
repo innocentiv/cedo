@@ -2652,8 +2652,6 @@ test(
       await page.goto('/exercises')
       await app.library.find(name)
       expect(await app.exercise.placement.owner()).toBe('In your personal group')
-      expect(await app.exercise.placement.oneLine()).toBe(true)
-      expect(await app.exercise.placement.quiet()).toBe(true)
       expect(await app.exercise.placement.targets()).toEqual(['Squad'])
 
       await app.exercise.placement.transferTo('Squad')

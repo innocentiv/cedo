@@ -244,6 +244,7 @@ function Controls(): React.JSX.Element {
       <Stack direction="row" gap="label" wrap>
         <Chip label="Quads" selected onPress={NOTHING} testID="kit-chip-on" />
         <Chip label="Hamstrings" selected={false} onPress={NOTHING} testID="kit-chip-off" />
+        <Chip label="Barbell" selected={false} />
       </Stack>
       <Field label="Name" hint="As it reads in your plan">
         <Input value="Lower A" onChangeText={NOTHING} testID="kit-input" />

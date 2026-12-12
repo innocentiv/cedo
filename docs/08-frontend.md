@@ -68,7 +68,7 @@ src/ui/art/                  the design's art, compiled from assets/design/ (*.g
 src/ui/layout/               screen, header, stack, columns, card, well, area-block, section, sheet, the shell (shell, dock,
                              sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
-src/ui/controls/             button, nav-button, confirm-, remove- and pin-button, chips, choice,
+src/ui/controls/             button, nav-button, confirm- and remove-button, chips, choice,
                              segmented, input, number-input, use-focus, growing- and
                              dimension-input, done-bar, stepper, timer-button, filters
 src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options;
@@ -155,8 +155,7 @@ on:
 | `TopHeader`, `PushedHeader` | a screen's head, drawn by `Screen` from its `title`, `action` and `onBack`: a tab's top screen has its title large and its buttons at the right, no back; a screen pushed onto it has Back and its title smaller |
 | `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
-| `PinButton` | pinning what you can see, for its list's "Pinned" filter: a pin, struck through and in chalk while pinned — the glyph is what a tap does — small on the line saying which group it is in |
-| `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge |
+| `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge, the latest bar in chalk; drawn on the history's card |
 | `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
@@ -168,7 +167,7 @@ on:
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
 | `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, a line between segments, until the exercises phase redraws the filters), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
-| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips |
+| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips. Without `onPress`, a tag read, not chosen: what an exercise needs |
 | `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content"; `Empty` `card`, a heading and its detail on a card: no plan yet |
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
@@ -178,7 +177,7 @@ on:
 | `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
 | `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
-| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
+| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop; `floor` when it holds cards as a page does — an exercise over the library |
 | `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); boxed — 44 square, a line round it, the glyph in chalk, or red for `tone="danger"` — or `small`, borderless, beside a line of text, its touch area still a full control; `busy`, inert, while what it did is in flight |
 | `Screen` `onBack`, `action` | `onBack` makes a screen pushed onto its tab: `PushedHeader`, Back beside a smaller title — it has no dock on a phone, and an installed app no browser Back. Without it, a tab's top screen: `TopHeader`. `action` is the header's own buttons at its right — Today's Settings on a phone. A screen with no dock under it keeps the home indicator's inset clear (`useBottomInset`) |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |

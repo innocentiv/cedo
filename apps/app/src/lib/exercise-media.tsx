@@ -15,11 +15,11 @@ const loadable = (path: string | null): string | null => (path === null ? null :
 
 /**
  * An exercise as a list shows it (#27) — the library, the picker: its area, its name, its main
- * muscles and where they are, then the group that owns it (#47). What the list adds — a tag, the
- * order it was picked in — is the list's.
+ * muscles and where they are, then pinned, a tag of the list's, and the group that owns it (#47).
  */
 export function ExerciseListRow({
   exercise,
+  pinned = false,
   tag,
   picked,
   current,
@@ -27,6 +27,9 @@ export function ExerciseListRow({
   testID,
 }: {
   readonly exercise: Exercise
+  /** Said where the list offers a Pinned filter: the library. */
+  readonly pinned?: boolean
+  /** What the list says of it besides: a picker's "In this day". */
   readonly tag?: string | undefined
   readonly picked?: number | null | undefined
   readonly current?: boolean
@@ -36,6 +39,7 @@ export function ExerciseListRow({
   const owningGroup = useGroupName()(exercise.ownerGroupId)
   // Not doable: said when the list holds everything, and in a plan, where it is never hidden (#35).
   const notes: MetaPiece[] = [
+    ...(pinned ? [{ text: 'Pinned', icon: 'pin' as const, tone: 'default' as const }] : []),
     ...(tag === undefined ? [] : [{ text: tag, tone: 'default' as const }]),
     ...(owningGroup === undefined
       ? []

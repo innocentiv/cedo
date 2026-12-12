@@ -12,6 +12,8 @@ export interface SheetProps {
   readonly title: string
   /** Before the title: what it is about, as a tile. */
   readonly lead?: React.ReactNode
+  /** It holds cards, as a page does — an exercise over the library: drawn in the floor's colour. */
+  readonly floor?: boolean
   readonly children: React.ReactNode
   readonly testID: string
 }
@@ -27,6 +29,7 @@ export function Sheet({
   onClose,
   title,
   lead,
+  floor = false,
   children,
   testID,
 }: SheetProps): React.JSX.Element {
@@ -43,7 +46,11 @@ export function Sheet({
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <View
           testID={testID}
-          style={[styles.sheet, desk ? styles.dialog : { paddingBottom: insets.bottom + space.lg }]}
+          style={[
+            styles.sheet,
+            floor ? styles.floor : null,
+            desk ? styles.dialog : { paddingBottom: insets.bottom + space.lg },
+          ]}
         >
           {desk ? null : <View style={styles.grab} />}
           <View style={[styles.gutter, styles.head]}>
@@ -85,6 +92,7 @@ const styles = StyleSheet.create({
    * the sheet's edge and its bar sits in the gutter, not over the content (#61).
    */
   gutter: { paddingHorizontal: space.lg },
+  floor: { backgroundColor: color.bg },
   head: { flexDirection: 'row', alignItems: 'center', gap: gap.group },
   dialog: { borderRadius: radius.card, paddingTop: space.lg, paddingBottom: space.lg },
   /** The grab handle, centred at the sheet's top: it can be put away. */

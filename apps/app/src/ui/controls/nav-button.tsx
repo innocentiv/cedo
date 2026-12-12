@@ -8,6 +8,8 @@ export interface NavButtonProps {
   readonly href: string
   readonly kind?: ButtonKind | undefined
   readonly icon?: IconName | undefined
+  /** Compact: at a header's end — a list's New. */
+  readonly size?: 'compact' | 'regular'
   readonly testID?: string | undefined
 }
 
@@ -21,13 +23,21 @@ export interface NavButtonProps {
  * An absolute `http(s)` href leaves the app: opened by the platform — a new tab on web, the browser
  * on native — rather than pushed onto a stack that has no such route.
  */
-export function NavButton({ title, href, kind, icon, testID }: NavButtonProps): React.JSX.Element {
+export function NavButton({
+  title,
+  href,
+  kind,
+  icon,
+  size,
+  testID,
+}: NavButtonProps): React.JSX.Element {
   const router = useRouter()
   return (
     <Button
       title={title}
       kind={kind ?? 'ghost'}
       icon={icon}
+      size={size ?? 'regular'}
       testID={testID}
       onPress={() => {
         if (/^https?:\/\//u.test(href)) void Linking.openURL(href)

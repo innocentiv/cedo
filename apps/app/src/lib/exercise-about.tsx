@@ -6,16 +6,23 @@ import {
   type TrackingMode,
   MISSING_EQUIPMENT,
   equipmentLine,
-  formatEffort,
+  equipmentName,
+  exerciseLoads,
+  formatDay,
+  formatWorkedSets,
   musclesByLoad,
 } from '@cedo/contract'
 import {
+  BodyMap,
   Card,
-  ListRow,
+  Chip,
+  List,
   Loaded,
+  Meter,
   ProgressTrend,
   Prose,
   type QueryLike,
+  Row,
   Stack,
   Text,
   Thumbnail,
@@ -24,8 +31,9 @@ import { ExerciseVideo, loadable } from './exercise-media.tsx'
 import { useWeightUnit } from './weight-unit.ts'
 
 /**
- * The last few sessions for this exercise. Rendered through `Loaded` so a failed history request
- * says so, rather than reading as "nothing logged yet" — which is a different fact entirely.
+ * The last few sessions for this exercise, on a card: the trend, then a row a session — its working
+ * sets, its day, a personal best if it holds one. Rendered through `Loaded` so a failed history
+ * request says so, rather than reading as "nothing logged yet" — which is a different fact entirely.
  */
 export function RecentHistory({
   query,
@@ -40,82 +48,131 @@ export function RecentHistory({
   const router = useRouter()
   const unit = useWeightUnit()
   return (
-    <Stack gap="label" testID="exercise-history">
-      <Text variant="label" tone="muted">
-        Recent history
-      </Text>
-      <Loaded query={query} testID="exercise-history">
-        {(history) =>
-          history.sessions.length === 0 ? (
-            <Text tone="faint" variant="caption">
-              Nothing logged yet.
-            </Text>
-          ) : (
-            <Stack gap="tight">
-              <ProgressTrend history={history} testID="exercise-trend" />
-              {history.sessions.map((entry) => (
-                <ListRow
-                  key={entry.sessionId}
-                  title={new Date(entry.performedAt).toLocaleDateString()}
-                  subtitle={entry.sets.map((set) => formatEffort(set, tracking, unit)).join(', ')}
-                  onPress={() => {
-                    router.push(sessionHref(entry.sessionId))
-                  }}
-                />
-              ))}
-            </Stack>
-          )
-        }
-      </Loaded>
-    </Stack>
+    <Card testID="exercise-history">
+      <Stack gap="group">
+        <Text variant="heading">Recent history</Text>
+        <Loaded query={query} testID="exercise-history">
+          {(history) =>
+            history.sessions.length === 0 ? (
+              <Text tone="faint" variant="caption">
+                Nothing logged yet.
+              </Text>
+            ) : (
+              <Stack gap="group">
+                <ProgressTrend history={history} testID="exercise-trend" />
+                <List>
+                  {history.sessions.map((entry) => (
+                    <Row
+                      key={entry.sessionId}
+                      title={formatWorkedSets(entry.sets, tracking, unit)}
+                      meta={[
+                        formatDay(new Date(entry.performedAt)),
+                        ...(entry.sets.some((s) => s.personalBest)
+                          ? [
+                              {
+                                text: 'Personal best',
+                                icon: 'personal-best' as const,
+                                tone: 'best' as const,
+                              },
+                            ]
+                          : []),
+                      ]}
+                      opens
+                      onPress={() => {
+                        router.push(sessionHref(entry.sessionId))
+                      }}
+                    />
+                  ))}
+                </List>
+              </Stack>
+            )
+          }
+        </Loaded>
+      </Stack>
+    </Card>
   )
 }
 
-/** What the exercise is: the muscles it loads, how to do it, and media showing it. */
-export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.Element {
+/** A card of the exercise's page: its heading, and what it holds. */
+function Part({
+  title,
+  aside,
+  children,
+  testID,
+}: {
+  readonly title: string
+  readonly aside?: string
+  readonly children: React.ReactNode
+  readonly testID: string
+}): React.JSX.Element {
   return (
-    <>
-      <Card testID="exercise-muscles">
-        <Stack gap="tight">
-          <Text variant="label" tone="muted">
-            Muscles
-          </Text>
-          {musclesByLoad(exercise.muscles).map((m) => (
-            <Text key={m.name}>{`${m.name} · ${m.loadPct}%`}</Text>
-          ))}
-        </Stack>
-      </Card>
-
-      <Card testID="exercise-equipment">
-        <Stack gap="tight">
-          <Text variant="label" tone="muted">
-            Equipment
-          </Text>
-          <Text>{equipmentLine(exercise.equipment)}</Text>
-          {exercise.doable ? null : (
-            <Text variant="caption" tone="muted" testID="exercise-missing-equipment">
-              {MISSING_EQUIPMENT}
+    <Card testID={testID}>
+      <Stack gap="group">
+        <Stack direction="row" align="baseline" gap="label">
+          <Stack grow>
+            <Text variant="heading">{title}</Text>
+          </Stack>
+          {aside === undefined ? null : (
+            <Text variant="caption" tone="muted">
+              {aside}
             </Text>
           )}
         </Stack>
-      </Card>
+        {children}
+      </Stack>
+    </Card>
+  )
+}
+
+/** What the exercise is: the muscles it loads, what it needs, how to do it, and media showing it. */
+export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.Element {
+  return (
+    <>
+      <Part title="Muscles" aside="share of the load" testID="exercise-muscles">
+        <Stack align="center">
+          <BodyMap
+            loads={exerciseLoads(exercise.muscles)}
+            label={`Muscles ${exercise.name} works`}
+          />
+        </Stack>
+        {musclesByLoad(exercise.muscles).map((m) => (
+          <Stack key={m.name} gap="tight">
+            <Stack direction="row" gap="label">
+              <Stack grow>
+                <Text variant="rowTitle">{m.name}</Text>
+              </Stack>
+              <Text variant="rowTitle">{`${String(m.loadPct)}%`}</Text>
+            </Stack>
+            <Meter share={m.loadPct / 100} />
+          </Stack>
+        ))}
+      </Part>
+
+      <Part title="Equipment" testID="exercise-equipment">
+        {exercise.equipment === null || exercise.equipment.length === 0 ? (
+          <Text>{equipmentLine(exercise.equipment)}</Text>
+        ) : (
+          <Stack direction="row" gap="label" wrap>
+            {exercise.equipment.map((slug) => (
+              <Chip key={slug} label={equipmentName(slug)} selected={false} />
+            ))}
+          </Stack>
+        )}
+        {exercise.doable ? null : (
+          <Text variant="caption" tone="muted" testID="exercise-missing-equipment">
+            {MISSING_EQUIPMENT}
+          </Text>
+        )}
+      </Part>
 
       {exercise.instructions === '' ? null : (
-        <Card testID="exercise-instructions">
-          <Stack gap="tight">
-            <Text variant="label" tone="muted">
-              How to
-            </Text>
-            <Prose text={exercise.instructions} />
-          </Stack>
-        </Card>
+        <Part title="How to" testID="exercise-instructions">
+          <Prose text={exercise.instructions} />
+        </Part>
       )}
 
       {exercise.media.length === 0 ? null : (
-        <Stack gap="label" testID="exercise-media">
-          <Text variant="label" tone="muted">
-            Media
-          </Text>
+        <Part title="Media" testID="exercise-media">
           {exercise.media.map((m) =>
             m.kind === 'video_link' ? (
               // Played where it is shown (#27): the provider is asked only once it is tapped.
@@ -133,7 +190,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
               />
             ),
           )}
-        </Stack>
+        </Part>
       )}
     </>
   )

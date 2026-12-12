@@ -4,10 +4,11 @@ import {
   compareEfforts,
   formatEffort,
   formatSets,
+  formatWorkedSets,
   startingEffort,
   topSet,
 } from './effort.ts'
-import { lbToG } from './units.ts'
+import { kgToG, lbToG } from './units.ts'
 
 const none = { reps: null, weightG: null, durationS: null, distanceMm: null }
 
@@ -244,5 +245,30 @@ describe('the numbers a set starts from', () => {
     expect(startingEffort(assisted, 'bodyweight_reps')).toEqual(assisted)
     // A lift with no load yet has none to start from: its weight is the athlete's to say.
     expect(startingEffort({ ...none, reps: 8 }, 'weight_reps')).toEqual({ ...none, reps: 8 })
+  })
+})
+
+describe('formatWorkedSets', () => {
+  const set = (reps: number, kg: number, isWarmup = false) => ({
+    ...none,
+    reps,
+    weightG: kgToG(kg),
+    isWarmup,
+  })
+
+  test('a session is said by its working sets, the warm-ups left out', () => {
+    expect(
+      formatWorkedSets(
+        [set(5, 40, true), set(5, 60, true), set(5, 105), set(5, 105), set(4, 105)],
+        'weight_reps',
+        'kg',
+      ),
+    ).toBe('5, 5, 4 × 105 kg')
+  })
+
+  test('with no working set, every set is said', () => {
+    expect(formatWorkedSets([set(5, 40, true), set(5, 60, true)], 'weight_reps', 'kg')).toBe(
+      '5 × 40 kg, 5 × 60 kg',
+    )
   })
 })
