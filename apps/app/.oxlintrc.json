@@ -57,7 +57,7 @@
       }
     },
     {
-      "files": ["app/**/*.tsx", "src/ui/*.tsx", "src/lib/*.tsx"],
+      "files": ["app/**/*.tsx", "src/ui/**/*.tsx", "src/lib/*.tsx"],
       "rules": {
         "max-lines-per-function": ["warn", 120]
       }

@@ -7,7 +7,7 @@ import {
   inlineProse,
   prose,
 } from '@cedo/contract'
-import { Stack } from './stack.tsx'
+import { Stack } from './layout/stack.tsx'
 import { Text, type Tone } from './text.tsx'
 import { color, font } from './tokens.ts'
 

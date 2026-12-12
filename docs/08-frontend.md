@@ -58,9 +58,20 @@ app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
 app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
 
-src/ui/                      the entire visual vocabulary
+src/ui/                      the entire visual vocabulary: tokens.ts, text.tsx, prose.tsx,
+                             folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
+                             grouped by what it is, so a new part has one obvious home:
 src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
-                             what draws it: art.tsx, area-tile.tsx, area-mix.tsx, body-map.tsx
+                             what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
+                             body-map.tsx, brand.tsx, thumbnail.tsx
+src/ui/layout/               screen, stack, columns, card, sheet, sidebar, nav-item, and the states
+                             that are not content: loaded, feedback, error-boundary
+src/ui/controls/             button, nav-button, confirm-, remove- and pin-button, chips, choice,
+                             segmented, input, growing- and dimension-input, done-bar, stepper,
+                             filters
+src/ui/rows/                 exercise-row, options
+src/ui/session/ plan/        the parts of one area of the app, composed of the above: the logger,
+  library/ progress/         the entry editor, the pickers, the trend
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
                              session-queries.ts (a session's writes and its offline queue),
                              athlete-queries.ts (a coach's reads of an athlete's training),

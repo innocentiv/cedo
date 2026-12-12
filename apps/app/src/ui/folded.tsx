@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { Button } from './button.tsx'
-import { Stack } from './stack.tsx'
+import { Button } from './controls/button.tsx'
+import { Stack } from './layout/stack.tsx'
 import { color, type } from './tokens.ts'
 
 /** How many of the lines shown fade out, from the last up. */

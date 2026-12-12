@@ -78,7 +78,7 @@ person's unit — what `progressionOf` gives when the editor switches to that ki
 keeps the earlier rule's settings). It is typed over every kind, so a missing one does not compile.
 `ruleSettings` in `packages/contract/src/rule-settings.ts` says the rule's own settings — which,
 in order, their labels, and what each becomes when changed or emptied — and is unit-tested beside
-it; `apps/app/src/ui/rule-field.tsx` only draws what it answers. `settableByHand` in
+it; `apps/app/src/ui/plan/rule-field.tsx` only draws what it answers. `settableByHand` in
 `packages/contract/src/by-hand.ts` says what a target set by hand may change under it, and the
 refusal for anything else; `describeProgression` names it, `ruleLabel` is its segment in the editor,
 `ruleSentence` says what it does there,
