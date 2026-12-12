@@ -106,8 +106,8 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
     rule: 'margin',
     why: "The mark beside a title, centred on the title's capitals rather than its line box (#61).",
   },
-  ...(['session/rest-control.tsx', 'session/up-next.tsx', 'session/week-strip.tsx'] as const).map(
-    (file) => untilPhase(file, 'train'),
+  ...(['session/up-next.tsx', 'session/week-strip.tsx'] as const).map((file) =>
+    untilPhase(file, 'train'),
   ),
   ...(
     [

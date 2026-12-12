@@ -19,7 +19,8 @@ import {
   exerciseName,
   formatEffort,
   formatWeight,
-  formatWithReserve,
+  effortPieces,
+  joinMeta,
   heldWords,
   restPlace,
   restWords,
@@ -60,7 +61,7 @@ const setLine = (
   unit: WeightUnit,
   load: Load | null,
 ): string =>
-  `${set.isWarmup ? 'warm-up' : 'work'}: ${formatWithReserve(set.target, tracking, unit)}${loadsNote(set.target.weightG, load, unit)}`
+  `${set.isWarmup ? 'warm-up' : 'work'}: ${joinMeta(effortPieces(set.target, tracking, unit))}${loadsNote(set.target.weightG, load, unit)}`
 
 /** ` (loads 22 kg)` beside a weight the athlete's equipment cannot load as written (#36). */
 function loadsNote(weightG: number | null, load: Load | null, unit: WeightUnit): string {

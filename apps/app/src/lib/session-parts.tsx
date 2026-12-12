@@ -4,8 +4,9 @@ import type { SessionDay, SessionExercise, SetLog } from '@cedo/contract'
 import {
   byExercise,
   exerciseName,
+  effortPieces,
   exerciseOfSet,
-  formatWithReserve,
+  joinMeta,
   loggedLabel,
   loggedTitle,
 } from '@cedo/contract'
@@ -63,7 +64,7 @@ export function UnsentSets({
             <ListRow
               key={key}
               title={`${exerciseName(exercise)} · not sent yet`}
-              subtitle={formatWithReserve(input, exercise?.tracking ?? null, unit)}
+              subtitle={joinMeta(effortPieces(input, exercise?.tracking ?? null, unit))}
               testID={`unsent-set-${key}`}
             />
           )
@@ -124,7 +125,7 @@ export function LoggedSets({
         <Fragment key={log.id}>
           <ListRow
             title={`${exerciseName(log.exercise)} · ${loggedLabel(log, logs)}`}
-            subtitle={formatWithReserve(log, log.exercise?.tracking ?? null, unit)}
+            subtitle={joinMeta(effortPieces(log, log.exercise?.tracking ?? null, unit))}
             selected={fixing.isOpen(log)}
             onPress={() => {
               fixing.toggle(log)
@@ -185,7 +186,7 @@ export function SetsByExercise({
             <Fragment key={log.id}>
               <ListRow
                 title={loggedTitle(log, logs)}
-                subtitle={formatWithReserve(log, log.exercise?.tracking ?? null, unit)}
+                subtitle={joinMeta(effortPieces(log, log.exercise?.tracking ?? null, unit))}
                 accessory={
                   log.personalBest ? (
                     <Text variant="label" tone="best">

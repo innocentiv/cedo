@@ -96,12 +96,13 @@ describe('the set just logged, in Log’s place', () => {
   test('its rest runs there, with Undo and what the set said', () => {
     const first = set('bench', 0)
     const shown = place(10, { server: [first] })
-    expect(shown.phase).toEqual({ phase: 'running', left: 110 })
+    expect(shown.phase).toEqual({ phase: 'running', left: 110, of: 120 })
     expect(shown.set).toEqual({
       restLeft: 110,
+      restOf: 120,
       stored: first,
-      title: 'Bench Press · set 1',
-      effort: '8 × 60 kg · 2 in reserve',
+      title: 'Set 1 of Bench Press logged',
+      effort: ['8 × 60 kg', '2 in reserve'],
       best: false,
       waiting: false,
     })
@@ -128,7 +129,7 @@ describe('the set just logged, in Log’s place', () => {
     const second = set('bench', 3700)
     expect(place(3700, { server: [first, second], entries: straightOn }).set).toMatchObject({
       stored: second,
-      title: 'Bench Press · set 2',
+      title: 'Set 2 of Bench Press logged',
     })
   })
 
@@ -138,13 +139,13 @@ describe('the set just logged, in Log’s place', () => {
     expect(place(5, { server: [first], entries: superset }).set).toMatchObject({
       restLeft: null,
       stored: first,
-      title: 'Bench Press · set 1',
+      title: 'Set 1 of Bench Press logged',
     })
     const partner = set('row', 30)
     expect(place(40, { server: [first, partner], entries: superset }).set).toMatchObject({
       restLeft: 50,
       stored: partner,
-      title: 'Barbell Row · set 1',
+      title: 'Set 1 of Barbell Row logged',
     })
   })
 
@@ -160,8 +161,8 @@ describe('the set just logged, in Log’s place', () => {
     expect(place(10, { server: [set('bench', 0, true)] }).set?.best).toBe(true)
     const gone = [{ ...bench, exercise: null }, row]
     expect(place(10, { server: [set('bench', 0)], entries: gone }).set).toMatchObject({
-      title: 'Unavailable exercise · set 1',
-      effort: '8 × 60 kg · 2 in reserve',
+      title: 'Set 1 of Unavailable exercise logged',
+      effort: ['8 × 60 kg', '2 in reserve'],
     })
   })
 
@@ -170,9 +171,10 @@ describe('the set just logged, in Log’s place', () => {
     const shown = place(210, { server: [first], waiting: [waitingSet('bench', 200)] })
     expect(shown.set).toEqual({
       restLeft: 110,
+      restOf: 120,
       stored: null,
-      title: 'Bench Press · set',
-      effort: '8 × 60 kg · 2 in reserve',
+      title: 'A set of Bench Press logged',
+      effort: ['8 × 60 kg', '2 in reserve'],
       best: false,
       waiting: true,
     })
@@ -209,10 +211,15 @@ describe('what the phone holds of a rest', () => {
     expect(place(310, { server: sets, held: before }).phase).toEqual({
       phase: 'running',
       left: 110,
+      of: 120,
     })
     // A tap on the new rest is its first.
     const again = restHeldAfter(before, extended(2))
-    expect(place(310, { server: sets, held: again }).phase).toEqual({ phase: 'running', left: 140 })
+    expect(place(310, { server: sets, held: again }).phase).toEqual({
+      phase: 'running',
+      left: 140,
+      of: 150,
+    })
   })
 
   /**
@@ -229,6 +236,7 @@ describe('what the phone holds of a rest', () => {
     expect(place(60, { server: [first], held: longer }).phase).toEqual({
       phase: 'running',
       left: 90,
+      of: 150,
     })
   })
 

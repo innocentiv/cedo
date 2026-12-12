@@ -85,7 +85,7 @@ const logger = (page: Page, id: string, choose: string) => {
       await current()
       await page.click(`[data-testid="${id}-${dimension}-${by}"]`)
     },
-    /** "Prescribed 8 × 60 kg", or "Progressed to … · the plan says …". */
+    /** "Prescribed 8 × 60 kg", or "Progressed to …, the plan says …". */
     target: async (): Promise<string | null> => {
       await current()
       return await page.text(`${id}-target`)
@@ -373,10 +373,13 @@ export const session = (page: Page) => {
       const text = await page.evaluate(`${VISIBLE_ROWS}.map((e) => e.innerText).join('\\n')`)
       return typeof text === 'string' ? text.split('\n').map((line) => line.trim()) : []
     },
-    /** The set just logged, as its card says it: "8 × 60 kg · 1 in reserve". */
+    /** The set just logged, its pieces in order: "8 × 60 kg | 1 in reserve". */
     lastSetText: async (): Promise<string> => {
       await page.waitFor('last-set-effort')
-      return (await page.text('last-set-effort')) ?? ''
+      const pieces = await page.evaluate(
+        `[...(document.querySelector('[data-testid="last-set-effort"]')?.children ?? [])].map((e) => e.innerText.trim()).join(' | ')`,
+      )
+      return typeof pieces === 'string' ? pieces : ''
     },
     /** The open session's id, from the address it is shown at. */
     id: async (): Promise<string> => {

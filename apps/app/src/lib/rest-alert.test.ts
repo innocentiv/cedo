@@ -18,7 +18,7 @@ import type { AlertKind } from './rest-alert-kind.ts'
  */
 
 const SAID = { title: 'Rest over', body: 'Barbell Back Squat — Set 3 of 5: 5 × 102.5 kg' }
-const running = (left: number): RestPhase => ({ phase: 'running', left })
+const running = (left: number): RestPhase => ({ phase: 'running', left, of: left })
 const RUN_OUT: RestPhase = { phase: 'over', skipped: false }
 const NOW = Date.parse('2026-11-09T18:00:00Z')
 

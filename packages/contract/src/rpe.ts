@@ -48,12 +48,18 @@ export const RESERVE_CHOICES: readonly number[] = Array.from(
 export const inReserve = (reserve: number | null): string =>
   reserve === null ? '' : ` · ${formatReserve(reserve)} in reserve`
 
-/** `5 × 60 kg · 1 in reserve`: a set, prescribed or logged, and the reserve it asks or left. */
-export const formatWithReserve = (
+/**
+ * `['5 × 60 kg', '1 in reserve']`: a set, prescribed or logged, and the reserve it asks or left —
+ * as pieces, laid out by a screen and joined by MCP (`joinMeta`).
+ */
+export const effortPieces = (
   set: Effort & { readonly reserve: number | null },
   tracking: TrackingMode | null,
   unit: WeightUnit,
-): string => `${formatEffort(set, tracking, unit)}${inReserve(set.reserve)}`
+): string[] => [
+  formatEffort(set, tracking, unit),
+  ...(set.reserve === null ? [] : [`${formatReserve(set.reserve)} in reserve`]),
+]
 
 /** `1`: reps in reserve as said aloud — whole, so as written. */
 export const formatReserve: (reserve: number) => string = String

@@ -1,15 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { Icon, type IconName } from '../art/icon.tsx'
-import {
-  COMPACT_HEIGHT,
-  CONTROL_HEIGHT,
-  LOG_CONTROL_HEIGHT,
-  color,
-  radius,
-  space,
-  stroke,
-  fade,
-} from '../tokens.ts'
+import { COMPACT_HEIGHT, CONTROL_HEIGHT, color, radius, space, stroke, fade } from '../tokens.ts'
 import { Text } from '../text.tsx'
 
 /**
@@ -28,11 +19,13 @@ export interface ButtonProps {
   readonly disabled?: boolean
   readonly busy?: boolean
   readonly grow?: boolean
+  /** `compact` beside other content in a row, a step shorter, still a full control to hit. */
+  readonly size?: 'compact' | 'regular'
   /**
-   * `compact` beside other content in a row — +30 s on the rest — a step shorter, still a full
-   * control to hit. `large` where a set is logged: a thumb, between sets, without looking.
+   * What it does, said at its far end in numerals — Log's `8 × 60 kg` — its label then starting at
+   * the near one.
    */
-  readonly size?: 'compact' | 'regular' | 'large'
+  readonly value?: string | undefined
   readonly testID?: string | undefined
 }
 
@@ -45,6 +38,7 @@ export function Button({
   busy = false,
   grow = false,
   size = 'regular',
+  value,
   testID,
 }: ButtonProps): React.JSX.Element {
   // Busy implies disabled: a second tap while a mutation is in flight is the easiest way for a
@@ -63,6 +57,7 @@ export function Button({
         KIND[kind],
         grow ? styles.grow : null,
         size === 'regular' ? null : styles[size],
+        value === undefined ? null : styles.valued,
         pressed ? (kind === 'primary' ? styles.pressedPrimary : styles.pressed) : null,
         inert ? styles.inert : null,
       ]}
@@ -79,6 +74,13 @@ export function Button({
           >
             {title}
           </Text>
+          {value === undefined ? null : (
+            <View style={styles.value}>
+              <Text variant="mono" tone={TONE[kind]} numberOfLines={1}>
+                {value}
+              </Text>
+            </View>
+          )}
         </>
       )}
     </Pressable>
@@ -117,7 +119,8 @@ const styles = StyleSheet.create({
   },
   grow: { flex: 1 },
   compact: { minHeight: COMPACT_HEIGHT, paddingHorizontal: space.md },
-  large: { minHeight: LOG_CONTROL_HEIGHT },
+  valued: { justifyContent: 'flex-start' },
+  value: { flex: 1, alignItems: 'flex-end' },
   pressed: { backgroundColor: color.surfaceRaised },
   pressedPrimary: { opacity: fade.pressed },
   inert: { opacity: fade.inert },

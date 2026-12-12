@@ -131,8 +131,12 @@ describe('the rest’s phase', () => {
   })
 
   test('runs, with what is left of it — +30 s counted', () => {
-    expect(restPhase(rest, 0, null, false, at(30))).toEqual({ phase: 'running', left: 60 })
-    expect(restPhase(rest, 1, null, false, at(100))).toEqual({ phase: 'running', left: 20 })
+    expect(restPhase(rest, 0, null, false, at(30))).toEqual({ phase: 'running', left: 60, of: 90 })
+    expect(restPhase(rest, 1, null, false, at(100))).toEqual({
+      phase: 'running',
+      left: 20,
+      of: 120,
+    })
   })
 
   test('is over once it has run out', () => {
@@ -162,7 +166,7 @@ describe('the chime at a rest’s end', () => {
 
   test('is silent for a rest skipped, still running, or opened already over', () => {
     expect(chimesAtEnd(3, 3, { phase: 'over', skipped: true })).toBe(false)
-    expect(chimesAtEnd(3, 3, { phase: 'running', left: 10 })).toBe(false)
+    expect(chimesAtEnd(3, 3, { phase: 'running', left: 10, of: 90 })).toBe(false)
     expect(chimesAtEnd(null, 3, over)).toBe(false)
   })
 

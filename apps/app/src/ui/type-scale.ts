@@ -27,7 +27,7 @@ const tabular = ['tabular-nums'] as const
 
 export const type = {
   /** The next set's numbers, as large as the screen allows. */
-  display: { fontSize: 64, lineHeight: 68, fontFamily: font.numeralBold, fontVariant: tabular },
+  display: { fontSize: 46, lineHeight: 48, fontFamily: font.numeralBold, fontVariant: tabular },
   /** A number that is read at a glance: a rest, a set in a list. */
   number: { fontSize: 28, lineHeight: 32, fontFamily: font.numeral, fontVariant: tabular },
   /** The product's name, under its mark where you come in (#61). */

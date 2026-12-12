@@ -2752,7 +2752,7 @@ test(
       await app.workouts.startDay(0)
       const next = app.session.entry(0)
       expect(await next.value('weight')).toBe('62.5')
-      expect(await next.target()).toBe('Progressed to 5 × 62.5 kg · the plan says 5 × 60 kg')
+      expect(await next.target()).toBe('Progressed to 5 × 62.5 kg, the plan says 5 × 60 kg')
       expect(await next.last()).toBe('Last time 5, 5, 5 × 60 kg')
 
       // The plan is as its author wrote it: progression carries it, it does not rewrite it.
@@ -2817,7 +2817,7 @@ test(
       expect(await next.value('weight')).toBe('60')
       // Why, by its set (ADR-0026): the reps were there, done harder than asked — not a stall.
       expect(await next.target()).toBe(
-        'Prescribed 5 × 60 kg · held for effort: set 1 left 0 in reserve, asked 2',
+        'Prescribed 5 × 60 kg, held for effort: set 1 left 0 in reserve, asked 2',
       )
     })
   },
@@ -2898,7 +2898,7 @@ test(
       await bench.log()
       // The next set is asked afresh: its answer is its own. The one logged says its own.
       expect(await bench.reserveChosen()).toBe('none')
-      expect(await app.session.lastSetText()).toBe('8 × 60 kg · 1 in reserve')
+      expect(await app.session.lastSetText()).toBe('8 × 60 kg | 1 in reserve')
       await bench.log()
       expect(await app.session.loggedLines()).toContain('8 × 60 kg · 1 in reserve')
 
@@ -3028,7 +3028,7 @@ test(
       await bench.reserve('2')
       await bench.log()
       expect(await bench.rest()).toMatch(/^Rest (2:00|1:5\d)$/u)
-      expect(await app.session.lastSetText()).toBe('6 × 62.5 kg · 2 in reserve')
+      expect(await app.session.lastSetText()).toBe('6 × 62.5 kg | 2 in reserve')
 
       await app.session.undoJustLogged()
       await page.until(
@@ -3360,7 +3360,7 @@ test(
       await app.planEditor.saved()
       await app.workouts.startDay(0)
       const logger = app.session.entry(0)
-      expect(await logger.target()).toBe('Progressed to 10 × 60 kg · the plan says 8 × 60 kg')
+      expect(await logger.target()).toBe('Progressed to 10 × 60 kg, the plan says 8 × 60 kg')
       for (let set = 0; set < 3; set += 1) await logger.log()
       await app.session.finish()
 

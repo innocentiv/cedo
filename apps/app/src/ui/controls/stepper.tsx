@@ -4,10 +4,10 @@ import { useWeightUnit } from '../../lib/weight-unit.ts'
 import { DimensionInput } from './dimension-input.tsx'
 import { IconButton } from '../art/icon.tsx'
 import { Stack } from '../layout/stack.tsx'
-import { type } from '../tokens.ts'
+import { STEPPER, color, space } from '../tokens.ts'
 
 /**
- * One of the next set's numbers, as large as the screen allows, between − and +. The steps are the
+ * One of the next set's numbers, large in its well, − and + under it. The steps are the
  * contract's (`stepped`): a pair of the smallest plates, a rep, five seconds, a hundred metres — or,
  * for a weight whose load is known, the next weight the athlete can load (#36). A tap on the number
  * types it, as any measured field is typed, and any weight may be typed.
@@ -31,34 +31,35 @@ export function Stepper({
   const step = (by: 1 | -1) => () => {
     onChange(stepped(value, by, dimension, tracking, unit, load))
   }
-  // Level with the number's line, not with an assistance choice under it.
   return (
-    <Stack direction="row" align="flex-start" gap="label">
-      <View style={styles.level}>
+    <View style={styles.well}>
+      <DimensionInput
+        dimension={dimension}
+        tracking={tracking}
+        value={value}
+        onChange={onChange}
+        size="large"
+        testID={testID}
+      />
+      <Stack direction="row" gap="label" justify="center">
         <IconButton
           name="remove"
           label="One step less"
           onPress={step(-1)}
           testID={`${testID}-less`}
         />
-      </View>
-      <Stack grow>
-        <DimensionInput
-          dimension={dimension}
-          tracking={tracking}
-          value={value}
-          onChange={onChange}
-          size="large"
-          testID={testID}
-        />
-      </Stack>
-      <View style={styles.level}>
         <IconButton name="add" label="One step more" onPress={step(1)} testID={`${testID}-more`} />
-      </View>
-    </Stack>
+      </Stack>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  level: { height: type.display.lineHeight, justifyContent: 'center' },
+  well: {
+    flex: 1,
+    gap: space.sm,
+    padding: STEPPER.inset,
+    borderRadius: STEPPER.radius,
+    backgroundColor: color.bg,
+  },
 })

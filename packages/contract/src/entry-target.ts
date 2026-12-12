@@ -80,7 +80,7 @@ export type SessionEntryTarget = z.output<typeof SessionEntryTarget>
 
 /**
  * What the logger says beside an entry's target (docs/08-frontend.md, the workout screen): moved by
- * the rule, beside what the plan says — "Progressed to 11 × 20 kg · the plan says 10 × 20 kg" — or as
+ * the rule, beside what the plan says — "Progressed to 11 × 20 kg, the plan says 10 × 20 kg" — or as
  * prescribed; then why the latest session held it, per set, in the words `workout_progression` says
  * ("held: set 3 did 7 of 10", "held for effort: set 3 left 0 in reserve, asked 2"), so what the last
  * session did is read where the next one is done. Where the athlete's equipment stopped it (#36) is
@@ -101,10 +101,10 @@ export function targetLine(
   const limitOf = (effort: Effort): string =>
     asked.limit === null || effort.weightG !== asked.target.weightG
       ? ''
-      : ` · ${LOAD_LIMIT_WORDS[asked.limit]}`
+      : `, ${LOAD_LIMIT_WORDS[asked.limit]}`
   const target = `${formatEffort(asked.target, tracking, unit)}${limitOf(asked.target)}`
   const moved = asked.changed
-    ? `Progressed to ${target} · the plan says ${formatEffort(asked.prescribed, tracking, unit)}`
+    ? `Progressed to ${target}, the plan says ${formatEffort(asked.prescribed, tracking, unit)}`
     : `Prescribed ${formatEffort(said, tracking, unit)}${limitOf(said)}`
-  return asked.held === null ? moved : `${moved} · ${heldWords(asked.held, tracking, unit)}`
+  return asked.held === null ? moved : `${moved}, ${heldWords(asked.held, tracking, unit)}`
 }

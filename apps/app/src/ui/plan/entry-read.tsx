@@ -3,7 +3,8 @@ import {
   type TrackingMode,
   describeProgression,
   formatWeight,
-  formatWithReserve,
+  effortPieces,
+  joinMeta,
   hasTarget,
   restTitle,
   ruleSentence,
@@ -46,7 +47,7 @@ export function EntryRead({
   const names = setNames(entry.sets)
   const lines = entry.sets.map((set, at) => ({
     name: names[at] ?? '',
-    said: formatWithReserve(setTargetOf(set), tracking, unit),
+    said: joinMeta(effortPieces(setTargetOf(set), tracking, unit)),
   }))
   return (
     <Stack gap="section" testID={testID}>

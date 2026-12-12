@@ -129,8 +129,11 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | --- | --- | --- |
 | `Stack` | `direction`, `gap` (`tight` 2, `label` 8, `group` 12, `section` 24), `align`, `grow`, `busy` | every layout |
 | `Text` | `variant` (title 34/38, titleCompact 26/30, heading 20/26, rowTitle 16/21, label, fieldLabel 14/18, meta 14/20, body, caption, mono), `tone` | all text |
-| `Button`, `NavButton` | `kind` (primary, secondary, destructive, ghost), `size` (compact 36, regular 48, large 56 where a set is logged), `icon` | every action with words |
-| `IconButton` | `name`, `label` (spoken), `tone` (danger), `size` (regular: the 44 square; small: borderless, in a line of meta — the pin, the transfer, the notes' edit, until their screens move them to a menu) | back, close, undo, remove, the stepper |
+| `Button`, `NavButton` | `kind` (primary, secondary, destructive, ghost), `size` (compact 36, regular 48 — Log too, ADR-0033), `icon`, `value` (numerals at the far end: Log's `5 × 60 kg`) | every action with words |
+| `IconButton` | `name`, `label` (spoken), `tone` (danger), `ink` (on an area's colour), `size` (regular: the 44 square; small: borderless, in a line of meta — the pin, the transfer, the notes' edit, until their screens move them to a menu) | back, close, undo, remove, the stepper |
+| `TimerButton` | `clock`, `left` (the share still to run: its chalk bar), `adds` | the rest after a set |
+| `AreaBlock` | `area` (null: the card's neutral ground) | the session's block: its header in ink, the exercise in focus |
+| `Mark` | `look` (todo, next, done, best, waiting), `warmup` (its icon), `ink` | a set's mark |
 | `ConfirmButton` | `kind` (secondary, destructive), `size` | every delete and remove |
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected` | multi-select: muscles, equipment |

@@ -42,20 +42,20 @@ describe('targetLine', () => {
 
   test('moved by the rule, beside what the plan says', () => {
     expect(targetLine(asked({ target: at(62_500), changed: true }), 'kg')).toBe(
-      'Progressed to 8 × 62.5 kg · the plan says 8 × 60 kg',
+      'Progressed to 8 × 62.5 kg, the plan says 8 × 60 kg',
     )
   })
 
   test('held short of the target: the set, what it did, of what it was asked', () => {
     const held = asked({ held: { reason: 'targets', set: 3, did: reps(7), asked: reps(8) } })
-    expect(targetLine(held, 'kg')).toBe('Prescribed 8 × 60 kg · held: set 3 did 7 of 8')
+    expect(targetLine(held, 'kg')).toBe('Prescribed 8 × 60 kg, held: set 3 did 7 of 8')
   })
 
   /** #45: a hold for effort is not a stall — the reps were there, done harder than asked. */
   test('held for effort: the set, what it left, and what it asked', () => {
     const held = asked({ held: { reason: 'effort', set: 3, reserve: 0, asked: 2 } })
     expect(targetLine(held, 'kg')).toBe(
-      'Prescribed 8 × 60 kg · held for effort: set 3 left 0 in reserve, asked 2',
+      'Prescribed 8 × 60 kg, held for effort: set 3 left 0 in reserve, asked 2',
     )
   })
 
@@ -66,7 +66,7 @@ describe('targetLine', () => {
       held: { reason: 'targets', set: 1, did: reps(9), asked: reps(10) },
     })
     expect(targetLine(held, 'kg')).toBe(
-      'Progressed to 10 × 60 kg · the plan says 8 × 60 kg · held: set 1 did 9 of 10',
+      'Progressed to 10 × 60 kg, the plan says 8 × 60 kg, held: set 1 did 9 of 10',
     )
   })
 
@@ -81,13 +81,13 @@ describe('targetLine', () => {
     const held = asked({ held: { reason: 'effort', set: 3, reserve: 0, asked: 2 } })
     const warmup = { isWarmup: true, target: at(30_000) }
     expect(targetLine(held, 'kg', warmup)).toBe(
-      'Prescribed 8 × 60 kg · held for effort: set 3 left 0 in reserve, asked 2',
+      'Prescribed 8 × 60 kg, held for effort: set 3 left 0 in reserve, asked 2',
     )
   })
 
   test("where the athlete's equipment stopped it", () => {
     const line = targetLine(asked({ target: at(24_000), limit: 'heaviest' }), 'kg')
-    expect(line).toStartWith('Prescribed 8 × 24 kg · ')
+    expect(line).toStartWith('Prescribed 8 × 24 kg, ')
   })
 
   /**
@@ -98,6 +98,6 @@ describe('targetLine', () => {
     const top = asked({ target: at(30_000), limit: 'heaviest' })
     const set = (weightG: number) => ({ isWarmup: false, target: at(weightG) })
     expect(targetLine(top, 'kg', set(28_000))).toBe('Prescribed 8 × 28 kg')
-    expect(targetLine(top, 'kg', set(30_000))).toBe('Prescribed 8 × 30 kg · your heaviest')
+    expect(targetLine(top, 'kg', set(30_000))).toBe('Prescribed 8 × 30 kg, your heaviest')
   })
 })

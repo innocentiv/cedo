@@ -3,7 +3,7 @@ import { type TrackingMode, exerciseName } from './exercise.ts'
 import { type RestHeld, extensionsOf } from './rest-held.ts'
 import { type RestAfter, type RestPhase, type SessionRest, chimesAtEnd, restPhase } from './rest.ts'
 import type { SeriesMember } from './series.ts'
-import { formatWithReserve } from './rpe.ts'
+import { effortPieces } from './rpe.ts'
 import { loggedLabel } from './set-marks.ts'
 import type { WeightUnit } from './units.ts'
 
@@ -18,12 +18,14 @@ import type { WeightUnit } from './units.ts'
 interface JustLoggedSet<S> {
   /** Seconds of its rest still to run — or null: none runs, and Log stays, beside Undo. */
   readonly restLeft: number | null
+  /** How long that rest is, its +30 s in it: what `restLeft` counts down from. */
+  readonly restOf: number | null
   /** The set as the server has it, for Undo to take back — null while it waits for a signal. */
   readonly stored: S | null
-  /** `Bench Press · set 2` — or `· set`, of one the server has not numbered yet. */
+  /** `Set 2 of Bench Press logged` — or `A set of …`, of one the server has not numbered yet. */
   readonly title: string
-  /** What it said: `8 × 60 kg · 2 in reserve`. */
-  readonly effort: string
+  /** What it said, as pieces: `['8 × 60 kg', '2 in reserve']`. */
+  readonly effort: readonly string[]
   readonly best: boolean
   /** Not sent yet: there is nothing on the server to take back. */
   readonly waiting: boolean
@@ -39,6 +41,23 @@ export interface LogsPlace<S> {
   readonly set: JustLoggedSet<S> | null
 }
 
+/** A set of the session as the server has it: its place in its series, and what it was. */
+type Logged = SeriesMember & {
+  readonly id: string
+  readonly isWarmup: boolean
+  readonly personalBest: boolean
+}
+
+/** The set `workoutView` shows: what was logged, and of what. */
+interface Shown {
+  readonly log: Effort & { readonly id: string; readonly reserve: number | null }
+  readonly exercise: { readonly name: string; readonly tracking: TrackingMode } | null
+}
+
+/** `Set 2 of Bench Press logged`: the set just logged, said by which it was and of what. */
+const saidLogged = (label: string, exercise: { readonly name: string } | null): string =>
+  `${label.charAt(0).toUpperCase()}${label.slice(1)} of ${exerciseName(exercise)} logged`
+
 /**
  * What stands in Log's place, `now`.
  *
@@ -47,13 +66,7 @@ export interface LogsPlace<S> {
  * rest after it, until the next set. Once the rest is over none of it is shown. A set still waiting
  * for a signal is one the `server` does not have: it has no Undo, and no number yet.
  */
-export function justLogged<
-  S extends SeriesMember & {
-    readonly id: string
-    readonly isWarmup: boolean
-    readonly personalBest: boolean
-  },
->({
+export function justLogged<S extends Logged>({
   shown,
   rest,
   server,
@@ -63,10 +76,7 @@ export function justLogged<
   now,
 }: {
   /** The set shown, and its rest: `workoutView`'s. */
-  readonly shown: {
-    readonly log: Effort & { readonly id: string; readonly reserve: number | null }
-    readonly exercise: { readonly name: string; readonly tracking: TrackingMode } | null
-  } | null
+  readonly shown: Shown | null
   readonly rest: RestAfter | null
   /** The session's sets as the server has them. */
   readonly server: readonly S[]
@@ -82,18 +92,25 @@ export function justLogged<
   const phase = restPhase(rest, extensions, kept, after !== null && held.skipped === after, now)
   const chimes = chimesAtEnd(held.seen, after, phase)
   if (shown === null || phase.phase === 'over') return { phase, chimes, set: null }
-  const { log, exercise } = shown
+  return { phase, chimes, set: shownSet(shown, phase, server, unit) }
+}
+
+/** The set shown, as Log's place says it, beside where its rest stands. */
+function shownSet<S extends Logged>(
+  { log, exercise }: Shown,
+  phase: RestPhase,
+  server: readonly S[],
+  unit: WeightUnit,
+): JustLoggedSet<S> {
+  const running = phase.phase === 'running' ? phase : null
   const stored = server.find((s) => s.id === log.id) ?? null
   return {
-    phase,
-    chimes,
-    set: {
-      restLeft: phase.phase === 'running' ? phase.left : null,
-      stored,
-      title: `${exerciseName(exercise)} · ${stored === null ? 'set' : loggedLabel(stored, server)}`,
-      effort: formatWithReserve(log, exercise?.tracking ?? null, unit),
-      best: stored?.personalBest === true,
-      waiting: stored === null,
-    },
+    restLeft: running?.left ?? null,
+    restOf: running?.of ?? null,
+    stored,
+    title: saidLogged(stored === null ? 'a set' : loggedLabel(stored, server), exercise),
+    effort: effortPieces(log, exercise?.tracking ?? null, unit),
+    best: stored?.personalBest === true,
+    waiting: stored === null,
   }
 }

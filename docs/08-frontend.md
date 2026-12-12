@@ -185,7 +185,7 @@ on:
 | `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
 | `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
 | `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
-| `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `LOG_CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
+| `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
 | `useAppFonts()` | the bundled faces `font` names, loaded beside the app at its root — never waited for |
 | `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches |
 
@@ -204,13 +204,14 @@ Composites are here rather than in a screen, because each is used from more than
 would otherwise be copied: `MusclePicker`, `EquipmentPicker` (what an exercise needs, by group,
 or nothing — none chosen is undescribed, #33), `EntryEditor` (one plan entry's fields, opened from its
 line in a workout's outline, #26), and the
-workout's (#24) — `FocusLogger` (the exercise in focus: its `SetMarks`, the next set's `Stepper`s,
-one Log button, and the reserve asked before it), `AfterSet` (in Log's place once a set is logged,
-#63: Undo, the rest's countdown and Skip, "Tell me when rest is over" while nothing tells the
+workout's (#24) — `FocusHeading` and `SetMarks` (the exercise in focus, atop the session's `AreaBlock`
+in its area's colour), `FocusLogger` (the next set's `Stepper`s side by side, the reserve asked
+before it, and one Log button saying what it logs), `AfterSet` (in Log's place once a set is logged,
+#63: Undo, the rest's countdown — an outlined `TimerButton`, its chalk bar what is still to run —
+and Skip, "Tell me when rest is over" while nothing tells the
 phone a rest's end, #39, and `LastSet` under them — the set just logged, a best, its reserve as
 said), `UpNext`
-and `AddRow`,
-`SessionHeader`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
+and `AddRow`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
 `weekStrip` gives them. They are still presentational — the rules they render (loads
 summing to 100, which inputs a tracking mode implies, what a progression rule contains, which set
 is next, where the focus goes, whose rest runs, what a set is called) all live in `@cedo/contract`:
@@ -763,17 +764,19 @@ drawn only where the product's name is, never as a control:
 | Plate | Means, and only means |
 | --- | --- |
 | yellow | act now — the next set, the action to take, the session waiting for you |
-| blue | rest |
 | green | a personal best |
-| white | a warm-up |
 | red | careful — something went wrong, or a change cannot be taken back |
+
+Blue and white went with the redesign (ADR-0033): the rest is an outlined control with a chalk bar,
+and a warm-up is its icon. A body area's colour is the other colour on a screen, and only fills
+what an area's colour may.
 
 Everything else is chalk on a charcoal ground — a selection too: a chosen segment or chip and the tab you
 are on are chalk, never yellow, so nothing chosen is taken for the next thing to do. Weight and reps are set large in Barlow
 Condensed with tabular figures, everything else in Barlow — bundled with the app, so a self-hosted
 instance asks nothing of a third party and the installed app works offline. Fewer boxes: hierarchy
 from type and space, a card only around something acted on as one. Where a set is logged, nothing
-is smaller than 56px. Dark only, still.
+is smaller than 48, as everywhere (ADR-0033). Dark only, still.
 
 **Space says what belongs together** (#24 review — "it is not clear which element is connected with
 which"), and **it belongs to the parent** (ADR-0034). Four gaps, no others: `section` between the
@@ -782,8 +785,8 @@ parts of a screen — the set just logged, the exercise in focus, the day, the s
 title and its meta. A part has no margin: the `Stack` holding it says the gap. One left edge: every
 line of text on a screen starts on it — a row pads only above and below — and the row open beside
 its list has its ground raised past that edge rather than pushing its text in. A number shown large has its
-unit after it on the same line, smaller and quieter — "102.5 kg" — and the line is level with the
-− and + either side. (Centred under it was tried: the number read low, and apart from its unit.)
+unit after it on the same line, smaller and quieter — "102.5 kg" — in its own well, with − and +
+under it; the weight's well beside the reps', as the session mock draws them.
 
 **A secondary action is a glyph** — back, the menu, close, undo, remove, how to, the arrow back to a
 session, the pin and the transfer moving something to another group — the design's set

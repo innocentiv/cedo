@@ -8,9 +8,11 @@ import {
   type Undone,
   asksReserveOf,
   fieldsOf,
+  formatEffort,
   formatReserve,
   startingEffort,
 } from '@cedo/contract'
+import { useWeightUnit } from '../../lib/weight-unit.ts'
 import { Icon } from '../art/icon.tsx'
 import { Card } from '../layout/card.tsx'
 import { type JustLogged, LogSlot } from './rest-control.tsx'
@@ -79,6 +81,7 @@ export function FocusLogger({
   // but for a set just undone, whose answer was given.
   const [reserve, setReserve] = useState<number | null>(from?.reserve ?? null)
   const asked = asksReserveOf(next, tracking)
+  const unit = useWeightUnit()
   return (
     <Stack gap="group" testID={testID}>
       <Card>
@@ -91,14 +94,12 @@ export function FocusLogger({
               </Text>
             </Stack>
             {progressed === null ? null : (
-              <Text variant="caption" tone="muted" testID={`${testID}-target`}>
+              <Text variant="meta" tone="muted" testID={`${testID}-target`}>
                 {progressed}
               </Text>
             )}
           </Stack>
-          <Stack gap="group">
-            {/* Each as tall as it is: `grow` in a column shared the height out equally, and a
-                weight whose unit wraps — "kg assistance" — ran over the reserve under it. */}
+          <Stack direction="row" gap="label" align="flex-start">
             {fieldsOf(tracking).map((field) => (
               <Stepper
                 key={field.dimension}
@@ -125,6 +126,7 @@ export function FocusLogger({
             <LogSlot
               after={after}
               action={next.action}
+              value={formatEffort(effort, tracking, unit)}
               busy={busy}
               onLog={() => {
                 onLog({ effort, isWarmup: next.isWarmup, reserve: asked ? reserve : null })
@@ -132,7 +134,7 @@ export function FocusLogger({
               testID={`${testID}-log`}
             />
             {last === null ? null : (
-              <Text variant="caption" tone="faint" align="center" testID={`${testID}-last`}>
+              <Text variant="meta" tone="faint" align="center" testID={`${testID}-last`}>
                 {last}
               </Text>
             )}
@@ -159,18 +161,20 @@ function ReserveAsked({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack gap="tight">
+    <Stack gap="label">
       {asks === null ? null : (
-        <Text variant="caption" tone="muted" testID={`${testID}-asks`}>
+        <Text variant="meta" tone="muted" testID={`${testID}-asks`}>
           {`Leave ${formatReserve(asks)} in reserve`}
         </Text>
       )}
-      <ReserveSegments
-        label="Reps in reserve"
-        reserve={reserve}
-        onChange={onChange}
-        testID={`${testID}-reserve`}
-      />
+      <Stack direction="row" align="center" gap="group">
+        <Text variant="meta" tone="muted">
+          Reps in reserve
+        </Text>
+        <Stack grow>
+          <ReserveSegments reserve={reserve} onChange={onChange} testID={`${testID}-reserve`} />
+        </Stack>
+      </Stack>
     </Stack>
   )
 }

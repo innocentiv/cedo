@@ -44,9 +44,6 @@ export const color = {
   /** What is written on yellow: the floor's colour, for contrast in a dim room. */
   accentText: '#1b1c1e',
 
-  /** Blue — rest. Goes with the train phase, when a rest becomes a chalk bar (ADR-0033). */
-  rest: plate.blue,
-
   /** Green — a personal best, always with its trophy, and nothing else. */
   best: plate.green,
 
@@ -214,8 +211,11 @@ export const SET_MARK = 32
  */
 export const AREA_BLOCK = { radius: 24, top: 12, side: 16, bottom: 20 } as const
 
-/** Where a set is logged — the step buttons, Log — nothing is smaller: a thumb, between sets. */
-export const LOG_CONTROL_HEIGHT = 56
+/** One of the next set's numbers, in its well under − and +: its corner, and its inset. */
+export const STEPPER = { radius: 14, inset: 10 } as const
+
+/** The rest's bar along the foot of its control: how much of the rest is still to run. */
+export const REST_BAR = 3
 
 /**
  * How wide content is allowed to get. Beyond this a line of text or a form field is harder to read,
