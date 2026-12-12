@@ -185,6 +185,11 @@ time and cannot hold them, so each one has a check of its own in the gate (#83):
 - **Units: `test/unit-conversions.test.ts`.** No conversion factor sits beside `*`, `/` or `%`
   outside `packages/contract/src/units.ts`, time included (`docs/02-conventions.md`, "Units").
 - **Raw SQL: `db/raw-sql.test.ts`**, above.
+- **The look: `test/ui-style.test.ts`.** Only the kit styles, space belongs to the parent, and
+  colour keeps one meaning each (ADR-0034): no colour outside `tokens.ts`, no `StyleSheet`,
+  `View` or `Text` from `react-native` outside `src/ui/`, no margin and no negative value in the
+  kit, no area's colour outside the tile, the mix and the area block, no `style` handed to a kit
+  part. An exception is listed with its reason, and one nothing needs any more fails.
 
 ## Coverage
 

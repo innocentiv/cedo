@@ -59,6 +59,13 @@ is designed to prevent.
    `docs/dependencies.md`; `test/dependencies.test.ts` fails without one. Bun refuses a version
    published in the last seven days (`minimumReleaseAge`): never lower it to get past one. See
    `docs/02-conventions.md`, "Dependencies".
+9. **Only the kit styles, space belongs to the parent, and colour keeps one meaning each.**
+   `StyleSheet`, `View` and `Text` come from `react-native` only in `apps/app/src/ui/`; a part
+   has no outer margin and no negative value, the `Stack` holding it sets one of four gaps; a screen
+   hands a part no `style`; colours are written only in `tokens.ts`, and an area's colour fills
+   only a tile, a mix or the session's area block. `test/ui-style.test.ts` holds it, with each
+   exception's reason. See `docs/adr/0034-space-belongs-to-the-parent.md` and
+   `docs/design/README.md`.
 
 ## Public repository
 

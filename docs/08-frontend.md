@@ -135,9 +135,9 @@ on:
 | Primitive | For |
 | --- | --- |
 | `Screen` | the outermost element of every route: safe area, background, padding, optional footer. Under a status bar its title sits just below it; nothing scrolls under the clock, where iOS 26+ blurs the page (#61) |
-| `Stack` | every layout. There is no other container |
-| `Text` | all text. Variants `title` / `heading` / `body` / `label` / `caption` / `mono`, and `wordmark` — the product's name, under its mark |
-| `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL |
+| `Stack` | every layout. There is no other container. Its `gap` is one of four — `tight`, `label`, `group`, `section` — and a part inside it has no margin of its own (ADR-0034) |
+| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`, and `wordmark` — the product's name, under its mark |
+| `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact`, `regular` or `large` |
 | `NavItem` | one tab of the shell's tab bar or sidebar — used only by `app/(app)/_layout.tsx` |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
 | `PinButton` | pinning what you can see, for its list's "Pinned" filter: a pin, struck through and in chalk while pinned — the glyph is what a tap does — small on the line saying which group it is in |
@@ -145,7 +145,9 @@ on:
 | `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
-| `Card`, `ListRow` | the one row shape every list uses |
+| `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list. `List` draws the rules between rows; `Meta` is a line of separate pieces, never joined with " · " |
+| `Card`, `ListRow` | a surface on the floor — `list` when it holds a `List`, its rows edge to edge; `ListRow` is a `Row` ruled under, for the lists each screen's phase of the redesign has not yet moved to `List` |
+| `Section` | a part of a screen: its heading, a muted line under it, an action at the heading's end |
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
 | `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar of equal segments (`segmented`, the look reps in reserve set) |
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
@@ -162,7 +164,7 @@ on:
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
 | `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
 | `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
-| `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); `small` beside a line of caption text, its touch area still a full control; `busy`, inert, while what it did is in flight |
+| `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); boxed — 44 square, a line round it, the glyph in chalk, or red for `tone="danger"` — or `small`, borderless, beside a line of text, its touch area still a full control; `busy`, inert, while what it did is in flight |
 | `Screen` `onBack` | a way back beside the title, on a screen reached from another with no other way out |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
@@ -763,10 +765,12 @@ from type and space, a card only around something acted on as one. Where a set i
 is smaller than 56px. Dark only, still.
 
 **Space says what belongs together** (#24 review — "it is not clear which element is connected with
-which"). Three distances, no others: the widest (`xxl`) between groups — the set just logged, the
-exercise in focus, the day, the session's sets; a middle one inside a group; the closest between a
-label and what it labels. One left edge: every line of text on a screen starts on it, and a list
-row's ground bleeds into the gutter rather than pushing its text in. A number shown large has its
+which"), and **it belongs to the parent** (ADR-0034). Four gaps, no others: `section` between the
+parts of a screen — the set just logged, the exercise in focus, the day, the session's sets;
+`group` between the items of one; `label` between a label and what it labels; `tight` between a
+title and its meta. A part has no margin: the `Stack` holding it says the gap. One left edge: every
+line of text on a screen starts on it — a row pads only above and below — and the row open beside
+its list has its ground raised past that edge rather than pushing its text in. A number shown large has its
 unit after it on the same line, smaller and quieter — "102.5 kg" — and the line is level with the
 − and + either side. (Centred under it was tried: the number read low, and apart from its unit.)
 
@@ -776,7 +780,7 @@ session, the pin and the transfer moving something to another group — the desi
 (`IconButton`'s `label`). Undo is an arrow turning back, never a circle, which reads as reload;
 removing something from what is being edited is the minus. What cannot be taken back — deleting a workout, revoking a
 token, removing a member — keeps its words and is asked twice (`ConfirmButton`). Its touch area is a
-full control, pulled past the content's edge so the glyph lines up with the text beside it. What
+full control: boxed, 44 square, where it stands alone; borderless and small in a line of text. What
 the screen is for keeps its words: Log set 2, Finish session, Add exercise. Every value is in `src/ui/tokens.ts`; the primitives are the
 only thing that reads them.
 

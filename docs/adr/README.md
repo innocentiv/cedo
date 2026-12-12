@@ -32,6 +32,7 @@ that says so and links back.
 | [0031](0031-login-limit.md) | Failed logins are limited per address and per address and username, in Postgres | Accepted |
 | [0032](0032-iphone-app-through-altstore.md) | The iPhone app goes out through AltStore Classic, one build for every instance, with numbered releases | Accepted |
 | [0033](0033-colour-and-the-body-area.md) | Colour says one thing each, and an exercise is shown by its body area | Accepted |
+| [0034](0034-space-belongs-to-the-parent.md) | Space belongs to the parent, and only the kit styles | Accepted |
 | [0035](0035-design-assets-compiled.md) | Design assets are SVG files compiled to path data | Accepted |
 
 The numbering has gaps: decisions that were planned an ADR (such as 0005, the three-container

@@ -8,6 +8,8 @@ export interface StackProps {
   readonly justify?: ViewStyle['justifyContent']
   readonly wrap?: boolean
   readonly grow?: boolean
+  /** Said to assistive tech while what it holds is on its way, not drawn: `aria-busy`. */
+  readonly busy?: boolean
   readonly children?: React.ReactNode
   readonly testID?: string | undefined
   /** Escape hatch for layout only — never for colour, spacing or type. */
@@ -22,6 +24,7 @@ export function Stack({
   justify,
   wrap = false,
   grow = false,
+  busy,
   children,
   testID,
   style,
@@ -29,6 +32,7 @@ export function Stack({
   return (
     <View
       testID={testID}
+      aria-busy={busy}
       style={[
         styles.base,
         {

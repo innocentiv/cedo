@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { View } from 'react-native'
 import { type Workout, type WorkoutUpdate, nameToKeep } from '@cedo/contract'
 import { useUpdateWorkout } from '../api/queries.ts'
 import { IconButton, Input, Stack, Text } from '../ui/index.ts'
@@ -130,34 +129,29 @@ function PlanStatus({ status }: { readonly status: PlanEditor['status'] }): Reac
   return (
     // Busy while a change is on its way — said to assistive tech, not on screen: a plan saved as
     // it is edited says nothing until something is wrong, as notes kept as they are left do.
-    <View aria-busy={saving} testID="plan-status">
-      <Stack gap="tight">
-        {issues.length === 0 ? null : (
-          <Text variant="caption" tone="danger">
-            Not saved
-          </Text>
-        )}
-        {said === null ? null : (
-          <Text variant="caption" tone="danger" testID="plan-said">
-            {said}
-          </Text>
-        )}
-        {issues.length === 0 ? null : (
-          <Stack gap="tight" testID="plan-issues">
-            {issues.slice(0, 3).map((issue) => (
-              <Text key={issue} variant="caption" tone="danger">
-                {issue}
-              </Text>
-            ))}
-            {issues.length > 3 ? (
-              <Text
-                variant="caption"
-                tone="danger"
-              >{`…and ${String(issues.length - 3)} more`}</Text>
-            ) : null}
-          </Stack>
-        )}
-      </Stack>
-    </View>
+    <Stack gap="tight" busy={saving} testID="plan-status">
+      {issues.length === 0 ? null : (
+        <Text variant="caption" tone="danger">
+          Not saved
+        </Text>
+      )}
+      {said === null ? null : (
+        <Text variant="caption" tone="danger" testID="plan-said">
+          {said}
+        </Text>
+      )}
+      {issues.length === 0 ? null : (
+        <Stack gap="tight" testID="plan-issues">
+          {issues.slice(0, 3).map((issue) => (
+            <Text key={issue} variant="caption" tone="danger">
+              {issue}
+            </Text>
+          ))}
+          {issues.length > 3 ? (
+            <Text variant="caption" tone="danger">{`…and ${String(issues.length - 3)} more`}</Text>
+          ) : null}
+        </Stack>
+      )}
+    </Stack>
   )
 }
