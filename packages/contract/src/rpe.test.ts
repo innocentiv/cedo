@@ -6,7 +6,6 @@ import {
   Reserve,
   formatReserve,
   effortPieces,
-  inReserve,
   reserveOf,
   rpeOf,
 } from './rpe.ts'
@@ -53,17 +52,6 @@ describe('the stored RPE', () => {
   test('covers every reserve a person can be asked, and no more', () => {
     expect(RESERVE_CHOICES.map((reserve) => rpeOf(reserve))).toEqual([10, 9, 8, 7, 6, 5])
     expect([RPE_MIN, RPE_MAX]).toEqual([5, 10])
-  })
-})
-
-describe('inReserve', () => {
-  test('says the reserve after a separator', () => {
-    expect(inReserve(2)).toBe(' · 2 in reserve')
-    expect(inReserve(0)).toBe(' · 0 in reserve')
-  })
-
-  test('says nothing for a set without one', () => {
-    expect(inReserve(null)).toBe('')
   })
 })
 

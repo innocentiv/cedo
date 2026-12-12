@@ -44,10 +44,6 @@ export const RESERVE_CHOICES: readonly number[] = Array.from(
   (_, i) => RESERVE_MIN + i,
 )
 
-/** ` · 2 in reserve` after a set with a reserve, prescribed or logged, and nothing after one without. */
-export const inReserve = (reserve: number | null): string =>
-  reserve === null ? '' : ` · ${formatReserve(reserve)} in reserve`
-
 /**
  * `['5 × 60 kg', '1 in reserve']`: a set, prescribed or logged, and the reserve it asks or left —
  * as pieces, laid out by a screen and joined by MCP (`joinMeta`).
