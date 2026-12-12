@@ -2047,7 +2047,7 @@ test(
       await app.planEditor.open(plan.id)
       const entry = app.planEditor.entry(0, 0)
       expect(await entry.unavailable()).toBe(true)
-      expect(await entry.target()).toBe('1 set · 1:00')
+      expect(await entry.target()).toBe('1 set, 1:00')
       const issues = await page.until(
         async () => await app.planEditor.issues(),
         (shown) => shown !== null,
