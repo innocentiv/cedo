@@ -26,6 +26,11 @@ const ExerciseHistoryEntry = z.object({
       durationS: LoggedDurationS.nullable(),
       distanceMm: LoggedDistanceMm.nullable(),
       isWarmup: z.boolean(),
+      /**
+       * Better than every earlier working set of the exercise when it was done (GLOSSARY.md,
+       * "Personal best") — judged as the session's own read judges its sets (`SetLog`).
+       */
+      personalBest: z.boolean(),
     }),
   ),
 })

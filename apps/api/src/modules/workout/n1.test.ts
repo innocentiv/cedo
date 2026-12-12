@@ -181,7 +181,8 @@ describe('reads do not N+1', () => {
     expect(one.result.sessions).toHaveLength(1)
     expect(many.result.sessions).toHaveLength(15)
     expect(many.count).toBe(one.count)
-    expect(many.count).toBeLessThanOrEqual(2)
+    // Its tracking, its sessions' sets, and the bests before the oldest — to mark personal bests.
+    expect(many.count).toBeLessThanOrEqual(3)
   })
 
   /** A live session reads the day it follows: the cost of a day, not of the plan it is in. */

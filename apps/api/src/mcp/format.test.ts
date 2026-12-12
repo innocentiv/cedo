@@ -298,6 +298,7 @@ describe('an exercise’s history', () => {
         sets: sets.map((set, setIndex) => ({
           reserve: null,
           isWarmup: false,
+          personalBest: false,
           ...set,
           setIndex,
         })),

@@ -330,7 +330,9 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'GET /exercises/:id/history',
     why: 'Reads the largest table in the system, and is what a progress chart will consume.',
     dimension: 'logs for the exercise (tens vs tens of thousands)',
-    maxQueries: 2,
+    // Its tracking; its latest sessions' sets; and what came before the oldest of them, to mark a
+    // personal best as each session's own read does (#25).
+    maxQueries: 3,
     budgetMs: 80,
     noSeqScan: ['set_logs', 'workout_sessions'],
     // The exercise's sets by `set_logs_exercise_time_idx` pick the sessions; each one's sets by id.
