@@ -186,6 +186,9 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
   whose clock ran ahead of the browser's: a 5-second rest first counted down from 0:06. Anything
   timed from `logged_at` clamps where it can — `restLeft` never exceeds the rest — and a server
   clock behind the device still shortens it, unseen.
+- **The WebView answers one `evaluate` at a time.** A driver that reads several things with
+  `Promise.all` fails with `ERR_INVALID_STATE: an evaluate() is already pending`, so read in
+  turn: `nav.offered()` asked about five tabs at once and failed three journeys.
 - **The WebView's `press('Enter')` sends no `keydown`**, only the `insertLineBreak` it would type,
   so a key handler is never reached in a journey: dispatch the `keydown` from the screen
   (`cueKeyboardEnter` in `e2e/screens/plan.ts`). And react-native-web reads no `submitBehavior`; a
