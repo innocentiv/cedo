@@ -117,7 +117,9 @@ function UpNextDay({
             {next.dayName}
           </Text>
           <Text tone="muted">
-            {next.exercises.length === 0 ? 'No exercises yet' : next.exercises.join(', ')}
+            {next.entries.length === 0
+              ? 'No exercises yet'
+              : next.entries.map((entry) => entry.name).join(', ')}
           </Text>
         </Stack>
         <Stack gap="xs">

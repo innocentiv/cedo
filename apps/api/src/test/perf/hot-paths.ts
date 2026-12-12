@@ -255,11 +255,20 @@ export const HOT_PATHS: readonly HotPath[] = [
     why: "The first screen (#25): the session in progress, the next day of the current workout and its exercises, and this week — a fixed number of reads however long the history, the next day's plan or the week.",
     dimension: 'sessions the person has finished (5 vs 200)',
     // The session in progress as history reads it (six); the current workout, its days, the day
-    // trained last that is still in it, the next day's exercises (four); the week, and what its
-    // sessions worked, as history reads it (three).
-    maxQueries: 13,
+    // trained last that is still in it (three); the next day's targets as the plan editor reads
+    // them — its entries, their sets, the reader's steps, what they can load — and its exercises'
+    // muscles (five); the week, and what its sessions worked, as history reads it (three).
+    maxQueries: 17,
     budgetMs: 80,
-    noSeqScan: ['workout_sessions', 'set_logs', 'workout_days', 'workout_entries', 'exercises'],
+    noSeqScan: [
+      'workout_sessions',
+      'set_logs',
+      'workout_days',
+      'workout_entries',
+      'exercises',
+      'exercise_muscles',
+      'progression_steps',
+    ],
     // No `ordered`: the session in progress is found by its own index, at most one row, and that
     // row "sorted" — as on `GET /sessions?inProgress=true`, which is why that path has none either.
     indexes: ['workout_sessions_user_time_idx', 'workout_sessions_in_progress_idx'],

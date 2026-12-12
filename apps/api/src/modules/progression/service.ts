@@ -30,6 +30,18 @@ export async function targetsForWorkout(caller: Caller, workoutId: string): Prom
   return targetsOf(loaded.entries, loaded.prescribed, loaded.steps, loadFor)
 }
 
+/** One day's entries' targets, as `targetsForWorkout` reads a plan's: what Today's next day asks. */
+export async function targetsForDay(
+  caller: Caller,
+  workoutId: string,
+  dayId: string,
+): Promise<EntryTarget[]> {
+  const loaded = await loadEntries(caller, workoutId, { dayId })
+  if (loaded === null) return []
+  const loadFor = await loadsOf(caller.userId, caller.weightUnit)
+  return targetsOf(loaded.entries, loaded.prescribed, loaded.steps, loadFor)
+}
+
 /**
  * Progression's service, as other modules reach it: a person sets a target by hand, and the
  * session module takes and re-takes steps — always through here (docs/02-conventions.md).

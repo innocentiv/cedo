@@ -1,6 +1,8 @@
 import { z } from 'zod'
-import { MuscleSets } from './area.ts'
+import { Area, MuscleSets } from './area.ts'
+import { TrackingMode } from './exercise.ts'
 import { WorkoutSessionSummary } from './log.ts'
+import { SetTarget } from './progression.ts'
 import { Id, Timestamp } from './primitives.ts'
 
 /**
@@ -18,8 +20,23 @@ export const NextDay = z.object({
   workoutName: z.string(),
   dayId: Id,
   dayName: z.string(),
-  /** The day's exercises in plan order, by name — those the reader can still see. */
-  exercises: z.array(z.string()),
+  /**
+   * The day's entries in plan order — those whose exercise the reader can still see — each with its
+   * area, its working sets, and what a working set of it asks next: the reader's target, as the
+   * plan editor and the logger read it (`EntryTarget.target`).
+   */
+  entries: z.array(
+    z.object({
+      entryId: Id,
+      name: z.string(),
+      tracking: TrackingMode,
+      area: Area.nullable(),
+      sets: z.int().nonnegative(),
+      target: SetTarget,
+    }),
+  ),
+  /** What the day works, as planned: its working sets per muscle, most first (`muscleSets`). */
+  muscleSets: z.array(MuscleSets),
 })
 export type NextDay = z.output<typeof NextDay>
 
