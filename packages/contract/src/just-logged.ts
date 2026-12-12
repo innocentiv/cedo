@@ -4,7 +4,7 @@ import { type RestHeld, extensionsOf } from './rest-held.ts'
 import { type RestAfter, type RestPhase, type SessionRest, chimesAtEnd, restPhase } from './rest.ts'
 import type { SeriesMember } from './series.ts'
 import { effortPieces } from './rpe.ts'
-import { loggedLabel } from './set-marks.ts'
+import { loggedTitle } from './set-marks.ts'
 import type { WeightUnit } from './units.ts'
 
 /**
@@ -53,10 +53,6 @@ interface Shown {
   readonly log: Effort & { readonly id: string; readonly reserve: number | null }
   readonly exercise: { readonly name: string; readonly tracking: TrackingMode } | null
 }
-
-/** `Set 2 of Bench Press logged`: the set just logged, said by which it was and of what. */
-const saidLogged = (label: string, exercise: { readonly name: string } | null): string =>
-  `${label.charAt(0).toUpperCase()}${label.slice(1)} of ${exerciseName(exercise)} logged`
 
 /**
  * What stands in Log's place, `now`.
@@ -108,7 +104,7 @@ function shownSet<S extends Logged>(
     restLeft: running?.left ?? null,
     restOf: running?.of ?? null,
     stored,
-    title: saidLogged(stored === null ? 'a set' : loggedLabel(stored, server), exercise),
+    title: `${stored === null ? 'A set' : loggedTitle(stored, server)} of ${exerciseName(exercise)} logged`,
     effort: effortPieces(log, exercise?.tracking ?? null, unit),
     best: stored?.personalBest === true,
     waiting: stored === null,

@@ -138,14 +138,16 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected` | multi-select: muscles, equipment |
 | `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
-| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `opens`, `chosen`, `current` | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it |
+| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `opens`, `chosen`, `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it; boxed, the session's day and its sets |
+| `AddRow` | `title` | adding one to a list at its foot: a plan's day, an entry |
+| `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
 | `Card` | `list`, `onPress` | a surface acted on as one |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
 | `Sheet` | `title`, `onClose` | menus, how-to, filters |
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |
-| `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size` | the art (ADR-0033, ADR-0035) |
+| `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size`; an `Icon`'s `said`, where the glyph alone says it | the art (ADR-0033, ADR-0035) |
 
 ## Navigation
 

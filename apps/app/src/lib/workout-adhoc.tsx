@@ -5,7 +5,7 @@ import {
   adHocSetsOf,
   progressOf,
 } from '@cedo/contract'
-import { AddRow, Stack, UpNext } from '../ui/index.ts'
+import { Button, Stack, UpNext } from '../ui/index.ts'
 import { type RestOfSession, useJustLogged } from './just-logged.ts'
 import { useWeightUnit } from './weight-unit.ts'
 import { Focus } from './workout-focus.tsx'
@@ -68,7 +68,13 @@ export function AdHocSide({
             onChoose({ added: id })
           }}
         />
-        <AddRow title="Add exercise" onPress={onAdd} testID="adhoc-add-exercise" />
+        <Button
+          title="Add exercise"
+          kind="secondary"
+          icon="add"
+          onPress={onAdd}
+          testID="adhoc-add-exercise"
+        />
       </Stack>
       {record}
     </>
@@ -99,8 +105,9 @@ export function AddedExercises({
         const progress = progressOf(adHocSetsOf(exercise.id, sets.all), false)
         return {
           id: exercise.id,
+          area: exercise.area,
           name: exercise.name,
-          detail: '',
+          detail: [],
           progress,
           done: false,
           superset: null,

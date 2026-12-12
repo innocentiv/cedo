@@ -3,12 +3,13 @@ import {
   type Exercise,
   type SessionDay,
   type SessionExercise,
+  areaOfExercise,
   exerciseName,
-  formatPrescription,
   nextSet,
   progressOf,
+  runPieces,
 } from '@cedo/contract'
-import { AddRow, Stack, UpNext } from '../ui/index.ts'
+import { Button, Stack, UpNext } from '../ui/index.ts'
 import { type RestOfSession, useJustLogged } from './just-logged.ts'
 import { AddedExercises } from './workout-adhoc.tsx'
 import { InFocus } from './workout-focus.tsx'
@@ -96,7 +97,15 @@ export function PlannedSide({
 }: PlannedSideProps): React.JSX.Element {
   const unit = useWeightUnit()
   const { current, setsFor } = view
-  const add = <AddRow title="Add exercise" onPress={onAdd} testID="session-add-exercise" />
+  const add = (
+    <Button
+      title="Add exercise"
+      kind="secondary"
+      icon="add"
+      onPress={onAdd}
+      testID="session-add-exercise"
+    />
+  )
 
   return (
     <>
@@ -104,8 +113,9 @@ export function PlannedSide({
         <UpNext
           items={day.entries.map((entry) => ({
             id: String(entry.index),
+            area: areaOfExercise(entry.exercise),
             name: exerciseName(entry.exercise),
-            detail: formatPrescription(entry.sets, entry.exercise?.tracking ?? null, unit),
+            detail: runPieces(entry.sets, entry.exercise?.tracking ?? null, unit),
             progress: progressOf(setsFor(entry)),
             done: nextSet(setsFor(entry)) === null,
             superset: entry.supersetGroup,

@@ -4,7 +4,7 @@ import { Icon } from '../art/icon.tsx'
 import { Meta, type MetaPiece } from '../meta.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { ROW_HEIGHT, ROW_PADDING, color, radius, space, stroke } from '../tokens.ts'
+import { ROW_BOX, ROW_HEIGHT, ROW_PADDING, color, radius, space, stroke } from '../tokens.ts'
 
 export interface RowProps {
   /** What it is, before its title: an area's tile, an avatar, a glyph. Never text. */
@@ -25,6 +25,11 @@ export interface RowProps {
   readonly current?: boolean
   /** A rule under it, for a row not yet in a `List` (ADR-0034: the list draws the rules). */
   readonly ruled?: boolean
+  /**
+   * Boxed on its own, padded all round: a step of the session's day (`plain`, or `ringed` in chalk
+   * when it is the one in focus), or a set logged (`lined`).
+   */
+  readonly box?: 'plain' | 'ringed' | 'lined' | undefined
   readonly onPress?: (() => void) | undefined
   readonly testID?: string | undefined
 }
@@ -45,6 +50,7 @@ export function Row({
   chosen = false,
   current = false,
   ruled = false,
+  box,
   onPress,
   testID,
 }: RowProps): React.JSX.Element {
@@ -63,7 +69,12 @@ export function Row({
       {opens ? <Icon name="chevron" size="small" tone="muted" /> : null}
     </>
   )
-  const look = [styles.row, ruled ? styles.ruled : null, current ? styles.current : null]
+  const look = [
+    styles.row,
+    ruled ? styles.ruled : null,
+    current ? styles.current : null,
+    box === undefined ? null : [styles.box, BOX[box]],
+  ]
   if (onPress === undefined) {
     return (
       <View testID={testID} aria-selected={chosen} style={look}>
@@ -76,7 +87,7 @@ export function Row({
       testID={testID}
       accessibilityRole="button"
       aria-selected={chosen}
-      aria-current={current ? true : undefined}
+      aria-current={current || box === 'ringed' ? true : undefined}
       onPress={onPress}
       style={({ pressed }) => [look, pressed ? styles.pressed : null]}
     >
@@ -84,6 +95,12 @@ export function Row({
     </Pressable>
   )
 }
+
+const BOX = StyleSheet.create({
+  plain: {},
+  ringed: { backgroundColor: color.surface, borderColor: color.text },
+  lined: { borderWidth: stroke.hairline, borderColor: color.border },
+})
 
 /** Rows one under another, a rule between each: never boxed one by one. */
 export function List({
@@ -115,6 +132,13 @@ const styles = StyleSheet.create({
     paddingVertical: ROW_PADDING,
   },
   ruled: { borderBottomWidth: stroke.hairline, borderBottomColor: color.border },
+  box: {
+    paddingVertical: space.sm,
+    paddingHorizontal: ROW_BOX.side,
+    borderRadius: ROW_BOX.radius,
+    borderWidth: stroke.bold,
+    borderColor: 'transparent',
+  },
   rule: { height: stroke.hairline, backgroundColor: color.border },
   pressed: { backgroundColor: color.surface },
   /**

@@ -148,6 +148,9 @@ export const ROW_HEIGHT = 56
 /** A row's own space above and below its text: it pads nothing at the sides (ADR-0034). */
 export const ROW_PADDING = 10
 
+/** A row boxed on its own — a step of the session's day, a set logged — padded all round. */
+export const ROW_BOX = { radius: 14, side: 12 } as const
+
 /**
  * A segmented choice (`Segmented`): a bar a step shorter than a field, its segments inset in it,
  * the chosen one a chalk pill with corners that follow the bar's.

@@ -373,6 +373,16 @@ export const session = (page: Page) => {
       const text = await page.evaluate(`${VISIBLE_ROWS}.map((e) => e.innerText).join('\\n')`)
       return typeof text === 'string' ? text.split('\n').map((line) => line.trim()) : []
     },
+    /**
+     * Each logged set's row, its lines in order, joined: `Bench Press | Set 1 | 8 × 60 kg | 1 in
+     * reserve` — its exercise, which set, and its pieces.
+     */
+    loggedRows: async (): Promise<string[]> => {
+      const rows = await page.evaluate(
+        `${VISIBLE_ROWS}.map((e) => e.innerText.split('\\n').map((l) => l.trim()).filter((l) => l !== '').join(' | '))`,
+      )
+      return Array.isArray(rows) ? rows.filter((row): row is string => typeof row === 'string') : []
+    },
     /** The set just logged, its pieces in order: "8 × 60 kg | 1 in reserve". */
     lastSetText: async (): Promise<string> => {
       await page.waitFor('last-set-effort')

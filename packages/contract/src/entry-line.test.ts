@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { entryLine } from './entry-line.ts'
+import { entryLine, runPieces } from './entry-line.ts'
 import type { Progression, SetTarget } from './progression.ts'
 
 const at = (reps: number, kg: number, reserve: number | null = null): SetTarget => ({
@@ -77,5 +77,25 @@ describe('entryLine', () => {
     expect(entryLine([warmup(at(5, 10))], MANUAL, 'weight_reps', 'kg', null)).toBe(
       'no working sets · Manual',
     )
+  })
+})
+
+/** The day's list in a session: each run of equal working sets, its count and what each asks. */
+describe('the working sets as runs, in pieces', () => {
+  test('is one run when every working set asks the same, warm-ups aside', () => {
+    expect(
+      runPieces([warmup(at(5, 40)), ...working(at(5, 100), at(5, 100))], 'weight_reps', 'kg'),
+    ).toEqual(['2 × 5 × 100 kg'])
+  })
+
+  test('is a top set and its back-offs, each a piece', () => {
+    expect(runPieces(working(at(6, 90), at(8, 80), at(8, 80)), 'weight_reps', 'kg')).toEqual([
+      '1 × 6 × 90 kg',
+      '2 × 8 × 80 kg',
+    ])
+  })
+
+  test('says when there is nothing to do', () => {
+    expect(runPieces([warmup(at(5, 40))], 'weight_reps', 'kg')).toEqual(['no working sets'])
   })
 })

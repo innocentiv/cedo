@@ -22,16 +22,44 @@ export function workingRuns(
   tracking: TrackingMode | null,
   unit: WeightUnit,
 ): string {
-  const efforts = sets.filter((s) => !s.isWarmup).map((s) => formatEffort(s.target, tracking, unit))
-  if (efforts.length === 0) return 'no working sets'
+  const grouped = runsOf(sets, tracking, unit)
+  const [only] = grouped
+  if (only === undefined) return 'no working sets'
+  if (grouped.length === 1) return `${count(only.n)} · ${only.effort}`
+  return grouped.map((g) => `${count(g.n)} ${g.effort}`).join(' · ')
+}
+
+/**
+ * The same runs as pieces, each its count and what each set asks — `5 × 5 × 100 kg`, or a top set
+ * and its back-offs, `1 × 6 × 90 kg` and `2 × 8 × 80 kg` — as Today says an entry (`plannedLine`):
+ * the day's list in a session.
+ */
+export const runPieces = (
+  sets: readonly LineSet[],
+  tracking: TrackingMode | null,
+  unit: WeightUnit,
+): string[] => {
+  const grouped = runsOf(sets, tracking, unit)
+  return grouped.length === 0
+    ? ['no working sets']
+    : grouped.map((g) => `${String(g.n)} × ${g.effort}`)
+}
+
+/** The working sets, said, as runs of equal ones in order. */
+function runsOf(
+  sets: readonly LineSet[],
+  tracking: TrackingMode | null,
+  unit: WeightUnit,
+): { effort: string; n: number }[] {
   const grouped: { effort: string; n: number }[] = []
-  for (const effort of efforts) {
+  for (const set of sets) {
+    if (set.isWarmup) continue
+    const effort = formatEffort(set.target, tracking, unit)
     const last = grouped.at(-1)
     if (last?.effort === effort) last.n += 1
     else grouped.push({ effort, n: 1 })
   }
-  if (grouped.length === 1) return `${count(efforts.length)} · ${efforts[0] ?? ''}`
-  return grouped.map((g) => `${count(g.n)} ${g.effort}`).join(' · ')
+  return grouped
 }
 
 /**

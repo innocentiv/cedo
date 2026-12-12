@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import Svg from 'react-native-svg'
 import { ArtShape } from './art.tsx'
 import { ICONS } from './icons.generated.ts'
@@ -45,15 +45,25 @@ export function Icon({
   name,
   tone = 'default',
   size = 'regular',
+  said,
 }: {
   readonly name: IconName
   readonly tone?: keyof typeof TINT
   readonly size?: IconSize
+  /** What it means, said aloud, where the glyph alone says it: a set's trophy. */
+  readonly said?: string | undefined
 }): React.JSX.Element {
-  return (
+  const glyph = (
     <Svg width={ICON_SIZES[size]} height={ICON_SIZES[size]} viewBox="0 0 24 24" color={TINT[tone]}>
       <ArtShape node={ICONS[name]} />
     </Svg>
+  )
+  return said === undefined ? (
+    glyph
+  ) : (
+    <View role="img" aria-label={said}>
+      {glyph}
+    </View>
   )
 }
 

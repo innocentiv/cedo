@@ -931,8 +931,8 @@ test(
       await squats.fill('reps', '5')
       await squats.log()
       await page.until(
-        async () => await app.session.loggedLines(),
-        (lines) => lines.includes('Barbell Back Squat · set 2'),
+        async () => await app.session.loggedRows(),
+        (rows) => rows.some((row) => row.startsWith('Barbell Back Squat | Set 2 | ')),
       )
     })
   },
@@ -974,10 +974,10 @@ test(
       const stored = (await mine.sessions.get(await app.session.id())).logs
       expect(stored.map((l) => l.setIndex)).toEqual([0, 2, 3])
       // The screen counts the working sets as the athlete reads them (#24): 1, 2, 3, no gap.
-      const sets = (await app.session.loggedLines()).flatMap(
-        (line) => / · (set \d+)$/u.exec(line)?.[1] ?? [],
+      const sets = (await app.session.loggedRows()).flatMap(
+        (row) => / \| (Set \d+) \| /u.exec(row)?.[1] ?? [],
       )
-      expect(sets).toEqual(['set 1', 'set 2', 'set 3'])
+      expect(sets).toEqual(['Set 1', 'Set 2', 'Set 3'])
     })
   },
   E2E_TIMEOUT_MS,
@@ -1774,9 +1774,9 @@ test(
       // no way to log the next set until the exercise was picked again. The log names it now.
       await app.session.reopen()
       await bench.shown()
-      const lines = (await app.session.loggedLines()).filter((line) => line.includes(' · set '))
-      expect(lines).toHaveLength(1)
-      expect(lines[0]).toMatch(/^.*Bench.* · set 1$/u)
+      const rows = (await app.session.loggedRows()).filter((row) => / \| Set \d+ \| /u.test(row))
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatch(/^[^|]*Bench[^|]* \| Set 1 \| /u)
     })
   },
   E2E_TIMEOUT_MS,
@@ -2900,7 +2900,9 @@ test(
       expect(await bench.reserveChosen()).toBe('none')
       expect(await app.session.lastSetText()).toBe('8 × 60 kg | 1 in reserve')
       await bench.log()
-      expect(await app.session.loggedLines()).toContain('8 × 60 kg · 1 in reserve')
+      expect(
+        (await app.session.loggedRows()).some((row) => row.endsWith(' | 8 × 60 kg | 1 in reserve')),
+      ).toBe(true)
 
       const mine = await page.client()
       const [latest] = (await mine.sessions.list({ limit: 1 })).items

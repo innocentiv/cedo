@@ -91,11 +91,6 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
       why: 'A row open beside its list: its ground raised past the text, as the mocks draw it, so its title keeps the edge.',
     },
     {
-      file: `${KIT}session/up-next.tsx`,
-      rule,
-      why: "The current entry, raised as a current row is, until the train phase draws the day's list as rows.",
-    },
-    {
       file: `${KIT}controls/filters.tsx`,
       rule,
       why: "A filter's segment laid over its neighbour's line, so two borders read as one, until the exercises phase redraws the filters.",
@@ -106,9 +101,6 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
     rule: 'margin',
     why: "The mark beside a title, centred on the title's capitals rather than its line box (#61).",
   },
-  ...(['session/up-next.tsx', 'session/week-strip.tsx'] as const).map((file) =>
-    untilPhase(file, 'train'),
-  ),
   ...(
     [
       'library/muscle-picker.tsx',
