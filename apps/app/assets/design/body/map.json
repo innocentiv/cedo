@@ -1,0 +1,172 @@
+{
+  "deltoid_anterior": {
+    "front": true,
+    "back": false,
+    "note": "Front of the shoulder cap, inner half of the deltoid, beside the pec (deltopectoral groove)."
+  },
+  "deltoid_lateral": {
+    "front": true,
+    "back": true,
+    "note": "Outer half of the shoulder cap; seen from both sides."
+  },
+  "deltoid_posterior": {
+    "front": false,
+    "back": true,
+    "note": "Back half of the shoulder cap, inner to the side delt."
+  },
+  "pectoralis_major": {
+    "front": true,
+    "back": false,
+    "note": "One fan per side, from the collarbone and the midline to the armpit, under the front delt."
+  },
+  "serratus_anterior": {
+    "front": true,
+    "back": false,
+    "note": "One panel per side on the ribs below the pec's outer end, between the lat sliver and the obliques."
+  },
+  "rotator_cuff": {
+    "front": false,
+    "back": true,
+    "note": "Drawn as infraspinatus, the part that shows: a panel on the shoulder blade."
+  },
+  "latissimus_dorsi": {
+    "front": true,
+    "back": true,
+    "note": "Back: the large wing from the armpit to the low back. Front: a sliver under the armpit, where a lean torso shows it."
+  },
+  "trapezius_upper": {
+    "front": true,
+    "back": true,
+    "note": "Slope from neck to shoulder; seen above the collarbone from the front."
+  },
+  "trapezius_middle": {
+    "front": false,
+    "back": true,
+    "note": "Horizontal band between the shoulder blades, below the upper traps."
+  },
+  "trapezius_lower": {
+    "front": false,
+    "back": true,
+    "note": "Downward-pointing triangle along the spine below the rhomboids, its upper edge sloping down and out."
+  },
+  "rhomboids": {
+    "front": false,
+    "back": true,
+    "note": "Deep, under the traps: shown as the panel between the spine and the shoulder blade, below the mid traps; its lower edge slopes down and out."
+  },
+  "teres_major": {
+    "front": false,
+    "back": true,
+    "note": "Small panel from the lower outer shoulder blade to the armpit, below the rotator cuff."
+  },
+  "biceps_brachii": {
+    "front": true,
+    "back": false,
+    "note": "Teardrop on the front of the upper arm."
+  },
+  "brachialis": {
+    "front": true,
+    "back": false,
+    "note": "Outer edge of the upper arm, low, between biceps and triceps, where it shows."
+  },
+  "brachioradialis": {
+    "front": true,
+    "back": false,
+    "note": "Thumb-side strip of the forearm from just above the elbow (palms forward)."
+  },
+  "triceps_brachii": {
+    "front": true,
+    "back": true,
+    "note": "Back: one panel covering the back of the upper arm. Front: the inner sliver of the upper arm."
+  },
+  "forearm_flexors": {
+    "front": true,
+    "back": true,
+    "note": "Front: the inner, palm-side forearm. Back: a sliver on the inner edge."
+  },
+  "forearm_extensors": {
+    "front": false,
+    "back": true,
+    "note": "Back of the forearm."
+  },
+  "neck_flexors": {
+    "front": true,
+    "back": false,
+    "note": "Sternocleidomastoid strap from behind the ear to the top of the sternum."
+  },
+  "neck_extensors": {
+    "front": false,
+    "back": true,
+    "note": "One panel per side on the back of the neck, from the skull to the upper traps."
+  },
+  "rectus_abdominis": {
+    "front": true,
+    "back": false,
+    "note": "One long panel per side from the pec to the pubis; three thin tendinous lines cross it (lines, not seams)."
+  },
+  "obliques": {
+    "front": true,
+    "back": true,
+    "note": "Front: the flank beside the abs, from under the pec down to the hip line. Back: a small flank panel between the lat and the hip."
+  },
+  "transverse_abdominis": {
+    "front": true,
+    "back": false,
+    "note": "Deep and never seen: drawn as the small lower-belly wedge between the abs, the obliques and the hip crease, where bracing is felt. A documented choice."
+  },
+  "erector_spinae": {
+    "front": false,
+    "back": true,
+    "note": "Two columns either side of the lower spine, from the lower traps to the sacrum."
+  },
+  "quadratus_lumborum": {
+    "front": false,
+    "back": true,
+    "note": "Deep: shown as the small panel beside the erectors just above the hip, below the lat."
+  },
+  "gluteus_maximus": {
+    "front": false,
+    "back": true,
+    "note": "One rounded panel per buttock: its upper-outer edge meets glute med on a diagonal, its lower edge is the gluteal fold."
+  },
+  "gluteus_medius": {
+    "front": true,
+    "back": true,
+    "note": "Back: the upper-outer wedge above glute max, below the iliac crest (glute max overlaps its lower part). Front: the outer hip (with TFL) below the hip bone."
+  },
+  "quadriceps": {
+    "front": true,
+    "back": false,
+    "note": "One panel per thigh, hip to knee; a thin inner line marks the inner head without splitting it."
+  },
+  "hamstrings": {
+    "front": false,
+    "back": true,
+    "note": "One panel per thigh, gluteal fold to knee; a thin centre line marks the two sides without splitting them."
+  },
+  "adductors": {
+    "front": true,
+    "back": true,
+    "note": "Front: the inner thigh. Back: a sliver of adductor magnus on the inner edge."
+  },
+  "hip_flexors": {
+    "front": true,
+    "back": false,
+    "note": "Iliopsoas where it shows: the triangle at the front hip crease below the hip line."
+  },
+  "gastrocnemius": {
+    "front": true,
+    "back": true,
+    "note": "Back: one panel per calf with a thin centre line between the heads. Front: the inner calf."
+  },
+  "soleus": {
+    "front": true,
+    "back": true,
+    "note": "Back: one band wrapping below the gastrocnemius, above the Achilles. Front: the inner low shin."
+  },
+  "tibialis_anterior": {
+    "front": true,
+    "back": false,
+    "note": "Long panel on the outer front of the shin."
+  }
+}

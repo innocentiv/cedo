@@ -1,0 +1,214 @@
+[
+  {
+    "name": "tab-today",
+    "meaning": "Today: the training for today. A weight plate seen face-on, with three grip slots and the sleeve hole; the app's home."
+  },
+  {
+    "name": "tab-workouts",
+    "meaning": "Workouts: plans made of days in sequence. Day 1, 2, 3 as a running order, the next one solid (not a calendar)."
+  },
+  {
+    "name": "tab-exercises",
+    "meaning": "Exercises: the exercise library. A dumbbell: two plates a side and a short handle, all solid."
+  },
+  {
+    "name": "tab-progress",
+    "meaning": "Progress: review over weeks. Rising tinted bars with a solid trend arrow."
+  },
+  {
+    "name": "settings",
+    "meaning": "Settings. A gear with a tinted hub."
+  },
+  {
+    "name": "start",
+    "meaning": "Start or resume a workout. A play triangle."
+  },
+  {
+    "name": "log-set",
+    "meaning": "Log the set: confirm it. A solid disc with a check cut through it."
+  },
+  {
+    "name": "rest-timer",
+    "meaning": "Rest timer: the rest counting down. A stopwatch whose remaining time is the solid wedge."
+  },
+  {
+    "name": "add-time",
+    "meaning": "Add 30 seconds to the rest. A tinted stopwatch with a solid plus."
+  },
+  {
+    "name": "skip-rest",
+    "meaning": "Skip the rest. A play triangle against a stop bar."
+  },
+  {
+    "name": "undo",
+    "meaning": "Undo the last action. A hooked arrow turning back, with the same open arrowhead as back."
+  },
+  {
+    "name": "how-to",
+    "meaning": "How to do the exercise. An open manual: left page solid, right page tinted."
+  },
+  {
+    "name": "cue",
+    "meaning": "A coaching cue. A coach's whistle on a tinted lanyard ring."
+  },
+  {
+    "name": "notes",
+    "meaning": "Notes on the session or exercise. A tinted sheet with solid lines."
+  },
+  {
+    "name": "finish-session",
+    "meaning": "Finish the session. A chequered flag on a pole."
+  },
+  {
+    "name": "personal-best",
+    "meaning": "Personal best: a set better than every earlier one. A trophy."
+  },
+  {
+    "name": "warm-up",
+    "meaning": "A warm-up set. A thermometer, the bulb hot and the tube tinted."
+  },
+  {
+    "name": "superset",
+    "meaning": "A superset: two exercises alternated. Two exercises, one solid one tinted, held by one bracket."
+  },
+  {
+    "name": "missing-equipment",
+    "meaning": "You lack the gear for this. A tinted kettlebell struck through with a solid bar."
+  },
+  {
+    "name": "add",
+    "meaning": "Add."
+  },
+  {
+    "name": "remove",
+    "meaning": "Remove."
+  },
+  {
+    "name": "edit",
+    "meaning": "Edit. A pencil, body solid, point tinted."
+  },
+  {
+    "name": "close",
+    "meaning": "Close."
+  },
+  {
+    "name": "back",
+    "meaning": "Back."
+  },
+  {
+    "name": "more",
+    "meaning": "More options."
+  },
+  {
+    "name": "search",
+    "meaning": "Search. A lens, its glass tinted."
+  },
+  {
+    "name": "move-up",
+    "meaning": "Move up the list. An arrow rising from a tinted row."
+  },
+  {
+    "name": "move-down",
+    "meaning": "Move down the list. An arrow falling onto a tinted row."
+  },
+  {
+    "name": "move-to-day",
+    "meaning": "Move to another day of the plan. An arrow going into one day (solid) of a tinted running order of days."
+  },
+  {
+    "name": "pin",
+    "meaning": "Pin: keep as a favourite. A push pin."
+  },
+  {
+    "name": "unpin",
+    "meaning": "Unpin: drop the favourite. A push pin struck through."
+  },
+  {
+    "name": "swap-day",
+    "meaning": "Swap day: start another day instead. Two opposed arrows."
+  },
+  {
+    "name": "video",
+    "meaning": "Watch the video. A camera body with a tinted lens."
+  },
+  {
+    "name": "filter-group",
+    "meaning": "Filter by whose items: mine or a group's. One solid person, one tinted."
+  },
+  {
+    "name": "filter-muscle",
+    "meaning": "Filter by muscle. The front body-map figure (option B) with chest and abs solid: pick a region of the body."
+  },
+  {
+    "name": "filter-equipment",
+    "meaning": "Filter by what I can do with my gear. A kettlebell, handle tinted, with a check cut through the bell."
+  },
+  {
+    "name": "bodyweight",
+    "meaning": "Bodyweight. A bathroom scale with its dial cut out."
+  },
+  {
+    "name": "streak",
+    "meaning": "Streak: days in a row. A flame."
+  },
+  {
+    "name": "stalled",
+    "meaning": "Stalled: no progress. Tinted bars that rose and then went flat, under a solid line that levels off."
+  },
+  {
+    "name": "falling",
+    "meaning": "Falling: the estimated max is dropping. Falling tinted bars with a solid arrow down."
+  },
+  {
+    "name": "harder",
+    "meaning": "Harder: more effort for the same work. A gauge whose needle has moved toward the solid top of its range."
+  },
+  {
+    "name": "equipment",
+    "meaning": "Equipment you have. A kettlebell."
+  },
+  {
+    "name": "groups",
+    "meaning": "Groups you train with. Three people, the front one solid."
+  },
+  {
+    "name": "rest-alert",
+    "meaning": "Rest alert: the alarm when the rest is over. A bell ringing."
+  },
+  {
+    "name": "year-of-birth",
+    "meaning": "Year of birth. A birthday cake: dripping frosting solid over a tinted sponge, one candle."
+  },
+  {
+    "name": "tokens",
+    "meaning": "Access tokens. A key."
+  },
+  {
+    "name": "connect-ai",
+    "meaning": "Connect an AI assistant. Two sparks, the large one solid."
+  },
+  {
+    "name": "server",
+    "meaning": "Your server. Two stacked units with their lights cut out."
+  },
+  {
+    "name": "sign-out",
+    "meaning": "Sign out. An arrow leaving a tinted door."
+  },
+  {
+    "name": "chevron",
+    "meaning": "Opens another screen: a forward chevron, 16 px muted at the right end of a row that navigates, and nowhere else."
+  },
+  {
+    "name": "check",
+    "meaning": "Chosen or done: a check mark on the chosen option of a list or the chosen chip."
+  },
+  {
+    "name": "transfer",
+    "meaning": "Transfer to another group: an item (solid) with an arrow going into a tinted person."
+  },
+  {
+    "name": "athletes",
+    "meaning": "Athletes: the people who share their training with you. A lifter under a barbell, plates solid, bar and arms tinted."
+  }
+]
