@@ -90,7 +90,7 @@ function Group({ group }: { readonly group: GroupMembership }): React.JSX.Elemen
 
       <Loaded query={members} testID="group-members">
         {(list) => (
-          <Stack gap="sm" testID="member-list">
+          <Stack gap="label" testID="member-list">
             {list.map((member) => (
               <MemberRow
                 key={member.user.id}
@@ -139,7 +139,7 @@ function MemberRow({
   const remove = useRemoveMember(groupId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <ListRow
         title={member.user.displayName}
         subtitle={`@${member.user.username}${member.readsYourTraining ? ' · reads your training' : ''}`}
@@ -171,7 +171,7 @@ function ShareTraining({ group }: { readonly group: GroupMembership }): React.JS
   const share = useShareTraining(group.id)
   const { submit, error } = useSubmit()
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Text variant="caption" tone="muted">
         Your training
       </Text>
@@ -203,7 +203,7 @@ function AddMember({ groupId }: { readonly groupId: string }): React.JSX.Element
   const [role, setRole] = useState<GroupRole>('reader')
 
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Field label="Add a member" error={fieldError('username')}>
         <Input
           value={username}

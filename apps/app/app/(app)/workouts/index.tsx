@@ -54,7 +54,7 @@ export default function WorkoutList(): React.JSX.Element {
           data.length === 0 ? (
             <Empty title="No plans yet" detail="Name one below to start." testID="workouts-empty" />
           ) : (
-            <Stack gap="sm" testID="workout-list">
+            <Stack gap="label" testID="workout-list">
               {data.map((workout) => (
                 <ListRow
                   key={workout.id}
@@ -79,7 +79,7 @@ export default function WorkoutList(): React.JSX.Element {
       </Loaded>
 
       <Field label="New plan" error={saveError ?? undefined}>
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input
               value={name}

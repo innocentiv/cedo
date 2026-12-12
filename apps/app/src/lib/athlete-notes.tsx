@@ -31,14 +31,14 @@ export function Notes({
   const readerId = useAuth().me?.user.id ?? ''
   return (
     <Card testID={testID}>
-      <Stack gap="md">
+      <Stack gap="group">
         <Text variant="label" tone="muted">
           Notes
         </Text>
         <NewNote athleteId={athleteId} testID={`${testID}-new`} />
         <Loaded query={useNotes(athleteId)} testID={`${testID}-list`}>
           {(notes) => (
-            <Stack gap="lg" testID={`${testID}-list`}>
+            <Stack gap="group" testID={`${testID}-list`}>
               {notes.length === 0 ? <Text tone="muted">Nothing noted yet.</Text> : null}
               {notes.map((note, at) => (
                 <Note
@@ -69,7 +69,7 @@ function NewNote({
   const write = useWriteNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Input
         value={text}
         onChangeText={setText}
@@ -111,7 +111,7 @@ function Note({
   const remove = useRemoveNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="xs" testID={testID}>
+    <Stack gap="tight" testID={testID}>
       <Text variant="caption" tone="muted">
         {noteByline(note, readerId)}
       </Text>
@@ -127,7 +127,7 @@ function Note({
       ) : (
         <>
           <Prose text={note.text} testID={`${testID}-text`} />
-          <Stack direction="row" gap="sm">
+          <Stack direction="row" gap="label">
             {note.canEdit ? (
               <Button
                 title="Edit"
@@ -176,10 +176,10 @@ function Reword({
   const reword = useRewordNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Input value={text} onChangeText={setText} multiline autoFocus testID={`${testID}-text`} />
       <FormError message={error} testID={`${testID}-error`} />
-      <Stack direction="row" gap="sm">
+      <Stack direction="row" gap="label">
         <Button
           title="Cancel"
           variant="secondary"

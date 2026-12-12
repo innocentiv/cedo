@@ -53,7 +53,7 @@ export function DayHead({
     else onRename(kept)
   }
   return (
-    <Stack direction="row" align="center" gap="sm">
+    <Stack direction="row" align="center" gap="label">
       <Stack grow>
         {canEdit ? (
           <Input
@@ -128,8 +128,8 @@ export function EntryLine({
   const id = `plan-entry-${place}`
   if (exercise === undefined) {
     return (
-      <Stack direction="row" align="center" gap="sm" testID={id}>
-        <Stack grow gap="xs">
+      <Stack direction="row" align="center" gap="label" testID={id}>
+        <Stack grow gap="tight">
           <Text variant="label" tone="muted" testID={`${id}-unavailable`}>
             {`${exerciseName(null)} — remove it to save`}
           </Text>

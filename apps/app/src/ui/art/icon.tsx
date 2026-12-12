@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     height: CONTROL_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
   raised: {
     width: LOG_CONTROL_HEIGHT,

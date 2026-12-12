@@ -35,7 +35,7 @@ export function OptionRow({
         pressed ? styles.pressed : null,
       ]}
     >
-      <Stack grow gap="xs">
+      <Stack grow gap="tight">
         <Text numberOfLines={1}>{label}</Text>
         {detail === undefined ? null : (
           <Text variant="caption" tone="muted">
@@ -114,7 +114,7 @@ export function OptionSection({
   readonly children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Text variant="label" tone="muted">
         {title}
       </Text>
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
   chosen: { backgroundColor: color.surfaceRaised },
   grid: { gap: space.sm },
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: color.border,
   },

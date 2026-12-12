@@ -29,7 +29,7 @@ export default function Register(): React.JSX.Element {
 
   return (
     <FrontDoor testID="register-screen">
-      <Stack gap="lg">
+      <Stack gap="group">
         <Text variant="heading" accessibilityRole="header">
           Create an account
         </Text>

@@ -100,7 +100,7 @@ function Shortcuts({
   readonly onTick: (items: readonly EquipmentSlug[]) => void
 }): React.JSX.Element {
   return (
-    <Stack direction="row" gap="xs" wrap>
+    <Stack direction="row" gap="tight" wrap>
       {EQUIPMENT_SHORTCUTS.map((shortcut, at) => (
         <Chip
           key={shortcut.name}
@@ -131,11 +131,11 @@ function Group({
   const inGroup = EQUIPMENT.filter((e) => e.group === group)
   const weighted = items.filter((i) => isWeighted(i.slug) && inGroup.some((e) => e.slug === i.slug))
   return (
-    <Stack gap="sm" testID={`equipment-group-${group}`}>
+    <Stack gap="label" testID={`equipment-group-${group}`}>
       <Text variant="label" tone="muted">
         {EQUIPMENT_GROUP_LABELS[group]}
       </Text>
-      <Stack direction="row" gap="xs" wrap>
+      <Stack direction="row" gap="tight" wrap>
         {inGroup.map((item) => (
           <Chip
             key={item.slug}
@@ -190,9 +190,9 @@ function Weights({
     </Stack>
   )
   return (
-    <Stack gap="xs" testID={`weights-${slug}`}>
+    <Stack gap="tight" testID={`weights-${slug}`}>
       <Text variant="caption">{name}</Text>
-      <Stack direction="row" gap="sm">
+      <Stack direction="row" gap="label">
         {field('minG', 'From')}
         {field('stepG', 'Step')}
         {field('maxG', 'To')}

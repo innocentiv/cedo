@@ -28,7 +28,7 @@ function Unavailable({
 }): React.JSX.Element {
   const asked = prescriptionOf(entry)?.target
   return (
-    <Stack gap="sm" testID={`log-entry-${entry.index}`}>
+    <Stack gap="label" testID={`log-entry-${entry.index}`}>
       <Text variant="title">{exerciseName(null)}</Text>
       <Text tone="muted" testID={`log-entry-${entry.index}-target`}>
         {`Prescribed ${asked === undefined ? 'nothing' : formatEffort(asked, null, unit)}`}
@@ -152,7 +152,7 @@ export function InFocus({
   }
   if (focus.kind === 'done') {
     return (
-      <Stack gap="md" testID="day-done">
+      <Stack gap="group" testID="day-done">
         <Text variant="heading">Every set of the day is logged.</Text>
         {justLogged}
         <ConfirmButton

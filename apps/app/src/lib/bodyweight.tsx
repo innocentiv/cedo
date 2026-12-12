@@ -42,7 +42,7 @@ export function BodyweightCard({
   const unit = useWeightUnit()
   return (
     <Card testID={testID}>
-      <Stack gap="md">
+      <Stack gap="group">
         <Text variant="label" tone="muted">
           Bodyweight
         </Text>
@@ -51,13 +51,13 @@ export function BodyweightCard({
             const trend = bodyweightTrend(bodyweight)
             const parts = trend === null ? null : trendParts(trend, unit)
             return (
-              <Stack gap="md">
+              <Stack gap="group">
                 {parts === null ? (
                   <Text tone="muted" testID={`${testID}-none`}>
                     No weigh-ins yet.
                   </Text>
                 ) : (
-                  <Stack gap="xs">
+                  <Stack gap="tight">
                     <Text variant="number" testID={`${testID}-latest`}>
                       {parts.weight}
                     </Text>
@@ -98,8 +98,8 @@ function Today({
   const take = useWeighIn(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
-      <Stack direction="row" gap="sm" align="flex-end">
+    <Stack gap="label">
+      <Stack direction="row" gap="label" align="flex-end">
         <Stack grow>
           <DimensionInput
             dimension="weight"
@@ -146,7 +146,7 @@ function Past({
   if (weighIns.length === 0) return null
   const shown = all ? weighIns : weighIns.slice(0, SHOWN)
   return (
-    <Stack gap="sm" testID={`${testID}-list`}>
+    <Stack gap="label" testID={`${testID}-list`}>
       {shown.map((weighIn, at) => (
         <PastWeighIn
           key={weighIn.id}
@@ -185,7 +185,7 @@ function PastWeighIn({
   const remove = useRemoveWeighIn(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack direction="row" align="center" gap="sm" testID={testID}>
+    <Stack direction="row" align="center" gap="label" testID={testID}>
       <Stack grow>
         <Text testID={`${testID}-text`}>
           {weighInRow(weighIn, unit, { readerId, athleteId: athleteId ?? readerId })}

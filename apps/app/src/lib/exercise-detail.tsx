@@ -108,7 +108,7 @@ export function ExerciseDetailView({
     />
   )
   const contents = (
-    <Stack gap="md">
+    <Stack gap="group">
       {data.description === '' ? null : <Prose text={data.description} tone="muted" />}
 
       <About exercise={data} />
@@ -134,7 +134,7 @@ export function ExerciseDetailView({
   )
   if (place === 'sheet') {
     return (
-      <Stack gap="lg" testID="exercise-detail-sheet">
+      <Stack gap="group" testID="exercise-detail-sheet">
         {ownership}
         {action}
         {contents}
@@ -142,8 +142,8 @@ export function ExerciseDetailView({
     )
   }
   return (
-    <Stack gap="lg" testID="exercise-detail-pane">
-      <Stack direction="row" align="center" gap="md">
+    <Stack gap="group" testID="exercise-detail-pane">
+      <Stack direction="row" align="center" gap="group">
         <Stack grow>
           <Text variant="title">{data.name}</Text>
         </Stack>

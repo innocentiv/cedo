@@ -47,7 +47,7 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
   }
 
   return (
-    <Stack gap="sm" testID="media-links">
+    <Stack gap="label" testID="media-links">
       {value.map((media) => (
         <ListRow
           key={media.id}
@@ -68,7 +68,7 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
         />
       ))}
 
-      <Stack direction="row" gap="sm" align="center">
+      <Stack direction="row" gap="label" align="center">
         <Stack grow>
           <Input
             value={url}

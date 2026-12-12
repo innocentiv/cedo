@@ -103,7 +103,7 @@ export function PlannedSide({
 
   return (
     <>
-      <Stack gap="xs">
+      <Stack gap="tight">
         <UpNext
           items={day.entries.map((entry) => ({
             id: String(entry.index),
@@ -123,7 +123,7 @@ export function PlannedSide({
         {added.length === 0 ? add : null}
       </Stack>
       {added.length === 0 ? null : (
-        <Stack gap="xs">
+        <Stack gap="tight">
           <AddedExercises
             title="Added today"
             exercises={added}

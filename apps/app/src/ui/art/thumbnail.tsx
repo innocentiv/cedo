@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     aspectRatio: 16 / 9,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     backgroundColor: color.surfaceRaised,
   },
   row: { borderRadius: radius.sm },

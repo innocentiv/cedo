@@ -40,7 +40,7 @@ export function ReserveRows({
 
   if (!bySet && !varies) {
     return (
-      <Stack gap="xs">
+      <Stack gap="tight">
         <Label>Reps in reserve</Label>
         <Text variant="caption" tone="muted">
           All sets
@@ -65,10 +65,10 @@ export function ReserveRows({
     )
   }
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Label>Reps in reserve</Label>
       {working.map(({ set, at }, n) => (
-        <Stack key={at} gap="xs">
+        <Stack key={at} gap="tight">
           <Text variant="caption" tone="muted">
             {names[at] ?? ''}
           </Text>
@@ -82,11 +82,11 @@ export function ReserveRows({
         </Stack>
       ))}
       {asking ? (
-        <Stack gap="sm">
+        <Stack gap="label">
           <Help>
             {`Use set 1’s — ${first === null ? 'none asked' : `${formatReserve(first)} in reserve`} — for every set?`}
           </Help>
-          <Stack direction="row" gap="sm">
+          <Stack direction="row" gap="label">
             <Button
               title="Use set 1’s"
               size="small"

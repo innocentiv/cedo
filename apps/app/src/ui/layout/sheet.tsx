@@ -36,7 +36,7 @@ export function Sheet({ open, onClose, title, children, testID }: SheetProps): R
           testID={testID}
           style={[styles.sheet, desk ? styles.dialog : { paddingBottom: insets.bottom + space.lg }]}
         >
-          <Stack direction="row" align="center" gap="md" style={styles.gutter}>
+          <Stack direction="row" align="center" gap="group" style={styles.gutter}>
             <Stack grow>
               <Text variant="heading">{title}</Text>
             </Stack>
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
     alignSelf: 'center',
     backgroundColor: color.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     paddingTop: space.md,
     gap: space.md,
   },
@@ -80,6 +80,6 @@ const styles = StyleSheet.create({
    * the sheet's edge and its bar sits in the gutter, not over the content (#61).
    */
   gutter: { paddingHorizontal: space.lg },
-  dialog: { borderRadius: radius.lg, paddingBottom: space.lg },
+  dialog: { borderRadius: radius.card, paddingBottom: space.lg },
   body: { gap: space.lg, paddingBottom: space.md },
 })

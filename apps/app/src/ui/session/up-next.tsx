@@ -38,7 +38,7 @@ export function UpNext({
   if (items.length === 0) return null
   const groups = bySuperset(items)
   return (
-    <Stack gap="sm" testID={testID}>
+    <Stack gap="label" testID={testID}>
       <Text variant="label" tone="muted">
         {title}
       </Text>
@@ -68,7 +68,7 @@ export function UpNext({
                 pressed ? styles.pressed : null,
               ]}
             >
-              <Stack grow gap="xs">
+              <Stack grow gap="tight">
                 <Text variant="label" tone={item.done ? 'faint' : 'default'}>
                   {item.done ? `✓ ${item.name}` : item.name}
                 </Text>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     marginHorizontal: -space.md,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
   current: { backgroundColor: color.surface },
   pressed: { backgroundColor: color.surfaceRaised },

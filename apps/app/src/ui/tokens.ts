@@ -1,23 +1,23 @@
 /**
- * The entire visual vocabulary. A screen may use these values and nothing else — no literal colours,
- * no magic pixel numbers. See docs/08-frontend.md, "The look".
+ * The entire visual vocabulary: every colour, size and space the kit draws with, and the only
+ * numbers it uses. See docs/design/README.md and ADR-0033.
  *
  * Dark only, deliberately: this is used in a gym, usually in poor light. A single palette means
  * every primitive is one style object rather than a themed one resolved per render.
  *
- * The look is the gym's own (#24): chalk on a rubber floor, and the colour code of calibrated plates
- * — red 25, blue 20, yellow 15, green 10, white 5 — which every lifter already reads. A plate colour
- * is used ONLY for state, and means ONE thing on every screen; everything else is chalk and grey.
- * The one exception is the mark (`brand`, #61): a yellow plate that is the product's name, drawn
- * only where the name is — never as a control, so it is not taken for the next thing to do.
+ * Chalk on a rubber floor, and each colour one meaning (ADR-0033): yellow is the one main action on
+ * a screen, an area's colour which body area an exercise trains (`art`), chalk's brightness an
+ * amount of work, green a personal best, red what cannot be taken back or went wrong. Everything
+ * else is neutral. The mark (`brand`, #61) is a yellow plate that is the product's name, drawn only
+ * where the name is — never as a control, so it is not taken for the next thing to do.
  */
 
-/** The plates, as stamped. Read through `color`'s meanings below, never directly by a primitive. */
+/** The plates the colours were taken from, as stamped. Read through `color`, never directly. */
 const plate = {
   red: '#e0393e',
   blue: '#2f6fd6',
   yellow: '#f2b90f',
-  green: '#22a35a',
+  green: '#2fbf6c',
   white: '#ece8e1',
 } as const
 
@@ -25,10 +25,11 @@ const plate = {
 const floor = '#1b1c1e'
 
 export const color = {
-  /** The floor; one step up for what sits on it; one more for what is pressed or raised. */
+  /** The floor; a card on it; what is pressed, raised, or open beside its list. */
   bg: floor,
-  surface: '#232427',
-  surfaceRaised: '#2c2d31',
+  surface: '#25262a',
+  surfaceRaised: '#303136',
+  /** Every line: a border, the rule between rows. */
   border: '#3a3b40',
   /** Over the screen behind a sheet: dimmed, still there. */
   scrim: 'rgba(0, 0, 0, 0.55)',
@@ -39,20 +40,20 @@ export const color = {
   textFaint: '#77736c',
 
   /**
-   * Yellow — act now: the next set, the action to take, the session waiting for you. Never a
-   * selection, never a decoration: what is chosen is chalk.
+   * Yellow — the one main action on a screen: the primary button, the set being logged, the tab you
+   * are on, the start button. Never a selection, never a decoration: what is chosen is chalk.
    */
   accent: plate.yellow,
   /** What is written on yellow: the floor's colour, for contrast in a dim room. */
   accentText: '#1b1c1e',
 
-  /** Blue — rest. */
+  /** Blue — rest. Goes with the train phase, when a rest becomes a chalk bar (ADR-0033). */
   rest: plate.blue,
 
-  /** Green — a personal best, and nothing else. */
+  /** Green — a personal best, always with its trophy, and nothing else. */
   best: plate.green,
 
-  /** White — a warm-up: the lightest plate, a set that is ramp, not work. */
+  /** White — a warm-up. Goes with the train phase, when a warm-up is its icon (ADR-0033). */
   warmup: plate.white,
 
   /** Red — careful: something went wrong, or a change cannot be taken back. */
@@ -91,9 +92,9 @@ export const art = {
   },
   /** As `assets/design/body/body.svg` draws it: skin, a muscle not worked, the seams between them. */
   body: {
-    skin: '#303136',
+    skin: color.surfaceRaised,
     unlit: '#3e3f45',
-    seam: '#25262a',
+    seam: color.surface,
     seamWidth: 1.2,
     /** Chalk, from the least work to the most. */
     chalk: ['#6f6b64', '#ece8e1'],
@@ -109,10 +110,22 @@ export const art = {
   mix: { thickness: 8, gap: 3, corner: 4, dot: 8, dotCorner: 2 },
 } as const
 
-/** A four-point scale. Anything between two steps is a design decision nobody made on purpose. */
+/**
+ * The gaps a screen or an area's part may put between things, named for what they separate: a
+ * title and its meta line; a label and what it labels, an icon and its text; the items of one group;
+ * the sections of a screen. Space belongs to the parent (ADR-0034): a part has no outer margin, and
+ * the `Stack` holding it sets the gap.
+ */
+export const gap = { tight: 2, label: 8, group: 12, section: 24 } as const
+
+/**
+ * The kit's own measurements, inside its parts: a four-point scale. A screen chooses a `gap`, never
+ * one of these. Anything between two steps is a design decision nobody made on purpose.
+ */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const
 
-export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const
+/** Corners: a small picture or bar; every control; a card, a sheet. */
+export const radius = { sm: 6, control: 12, card: 20, pill: 999 } as const
 
 /** Lines: a hairline divides, a bold one marks — the next set, a superset. */
 export const stroke = { hairline: 1, bold: 2 } as const
@@ -146,10 +159,19 @@ export const type = {
   number: { fontSize: 28, lineHeight: 32, fontFamily: font.numeral, fontVariant: tabular },
   /** The product's name, under its mark where you come in (#61). */
   wordmark: { fontSize: 44, lineHeight: 44, fontFamily: font.numeralBold },
-  title: { fontSize: 32, lineHeight: 36, fontFamily: font.numeralBold },
+  /** A top-level screen's title. */
+  title: { fontSize: 34, lineHeight: 38, fontFamily: font.numeralBold },
+  /** A pushed screen's title, and a sheet's. */
+  titleCompact: { fontSize: 26, lineHeight: 30, fontFamily: font.numeralBold },
+  /** A section of a screen. */
   heading: { fontSize: 20, lineHeight: 26, fontFamily: font.semibold },
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular },
+  /** A row's title, a button's words: the line read first. */
   label: { fontSize: 15, lineHeight: 20, fontFamily: font.semibold },
+  /** A row's meta pieces, a line under a heading: read after the title, muted. */
+  meta: { fontSize: 14, lineHeight: 20, fontFamily: font.regular },
+  /** What a field or a group of things is: over it, muted. */
+  fieldLabel: { fontSize: 14, lineHeight: 18, fontFamily: font.semibold },
   caption: { fontSize: 13, lineHeight: 18, fontFamily: font.medium },
   mono: { fontSize: 17, lineHeight: 22, fontFamily: font.numeral, fontVariant: tabular },
 } as const

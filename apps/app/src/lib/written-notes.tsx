@@ -75,7 +75,7 @@ export function WrittenNotes({
     if (!canEdit) return null
     return (
       <Card>
-        <Stack direction="row" align="center" gap="sm">
+        <Stack direction="row" align="center" gap="label">
           <Stack grow>
             <Text tone="faint">{placeholder}</Text>
           </Stack>

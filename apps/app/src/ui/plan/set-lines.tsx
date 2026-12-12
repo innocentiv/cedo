@@ -45,7 +45,7 @@ function SetFields({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack direction="row" gap="sm" wrap>
+    <Stack direction="row" gap="label" wrap>
       {fieldsOf(tracking).map((field) => (
         <DimensionInput
           key={field.dimension}
@@ -73,7 +73,7 @@ export function Warmups({ entry, tracking, onChange, own, testID }: LinesProps):
         const n = i + 1
         const next = own?.warmups[i]
         return (
-          <Stack key={at} gap="xs">
+          <Stack key={at} gap="tight">
             <Label>{names[at] ?? ''}</Label>
             <SetFields
               set={set}
@@ -100,9 +100,9 @@ export function ManualLines({ entry, tracking, onChange, testID }: LinesProps): 
   const lines = workingAt(entry)
   const names = setNames(entry.sets)
   return (
-    <Stack gap="md">
+    <Stack gap="group">
       {lines.map(({ set, at }, n) => (
-        <Stack key={at} gap="xs" testID={`${testID}-set-${String(n + 1)}`}>
+        <Stack key={at} gap="tight" testID={`${testID}-set-${String(n + 1)}`}>
           <Label>{names[at] ?? ''}</Label>
           <SetFields
             set={set}

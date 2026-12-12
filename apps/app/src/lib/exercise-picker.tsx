@@ -67,7 +67,7 @@ export function ExercisePicker({
       title="Add exercises"
       testID="exercise-picker"
       footer={
-        <Stack direction="row" gap="sm">
+        <Stack direction="row" gap="label">
           <Button
             title="Cancel"
             variant="secondary"
@@ -96,7 +96,7 @@ export function ExercisePicker({
       />
       <ExerciseFilters filters={filters} testID="picker" />
       {narrowed || recent.data === undefined || recent.data.length === 0 ? null : (
-        <Stack gap="xs" testID="picker-recent">
+        <Stack gap="tight" testID="picker-recent">
           <Text variant="label" tone="muted">
             Logged lately
           </Text>
@@ -108,7 +108,7 @@ export function ExercisePicker({
           data.length === 0 ? (
             <Empty title="No match" testID="picker-empty" />
           ) : (
-            <Stack gap="xs" testID="picker-library">
+            <Stack gap="tight" testID="picker-library">
               {narrowed ? null : (
                 <Text variant="label" tone="muted">
                   All exercises

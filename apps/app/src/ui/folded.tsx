@@ -38,7 +38,7 @@ export function Folded({
   // Half a line over is not worth a control: it is shown.
   const folds = height > folded + type.body.lineHeight / 2
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <View style={folds && !open ? [styles.clip, { maxHeight: folded }] : null}>
         <View
           onLayout={(event) => {

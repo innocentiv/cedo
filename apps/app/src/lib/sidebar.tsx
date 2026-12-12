@@ -17,7 +17,7 @@ export function SidebarFoot(): React.JSX.Element {
   const { me } = useAuth()
   const router = useRouter()
   return (
-    <Stack gap="md" justify="flex-end" grow>
+    <Stack gap="group" justify="flex-end" grow>
       {me === null ? null : (
         <SidebarAccount
           name={me.user.displayName}

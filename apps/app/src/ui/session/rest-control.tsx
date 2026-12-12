@@ -47,7 +47,7 @@ export function AfterSet({
 }): React.JSX.Element {
   const { rest, onUndo } = after
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <View style={styles.row} testID="rest-control">
         {onUndo === null ? null : (
           <IconButton
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingVertical: space.sm,
     paddingHorizontal: space.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     backgroundColor: color.rest,
   },
   pressed: { opacity: 0.75 },

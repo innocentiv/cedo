@@ -22,7 +22,7 @@ import { useSubmit } from '../../../src/lib/use-submit.ts'
 function Secret({ token }: { readonly token: string }): React.JSX.Element {
   return (
     <Card testID="token-secret">
-      <Stack gap="xs">
+      <Stack gap="tight">
         <Text variant="label">Copy this now — it is never shown again.</Text>
         <Text variant="mono" selectable>
           {token}
@@ -39,7 +39,7 @@ function TokenRow({ token }: { readonly token: PersonalAccessToken }): React.JSX
   // live is the one mistake this screen must not let someone make.
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <ListRow
         title={token.name}
         subtitle={
@@ -71,7 +71,7 @@ function TokenList({
 }): React.JSX.Element {
   if (tokens.length === 0) return <Empty title="No tokens yet" testID="tokens-empty" />
   return (
-    <Stack gap="sm" testID="token-list">
+    <Stack gap="label" testID="token-list">
       {tokens.map((token) => (
         <TokenRow key={token.id} token={token} />
       ))}
@@ -115,7 +115,7 @@ export default function Tokens(): React.JSX.Element {
       </Loaded>
 
       <Field label="New token">
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input value={name} onChangeText={setName} placeholder="claude" testID="token-name" />
           </Stack>

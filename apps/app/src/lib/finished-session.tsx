@@ -42,8 +42,8 @@ export function FinishedSide({
   const goBack = useGoBack('/today')
   return (
     // Delete last, under the sets: on a phone, the bottom of the page, past what is fixed.
-    <Stack gap="xl">
-      <Stack gap="md">
+    <Stack gap="section">
+      <Stack gap="group">
         {logs.length === 0 ? null : (
           <Text variant="caption" tone="muted">
             Tap a set to correct or remove it.

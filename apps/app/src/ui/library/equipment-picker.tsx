@@ -28,7 +28,7 @@ export function EquipmentPicker({ value, onChange }: EquipmentPickerProps): Reac
     onChange(withEquipmentToggled(value, choice))
   }
   return (
-    <Stack gap="sm" testID="equipment-picker">
+    <Stack gap="label" testID="equipment-picker">
       <Text variant="caption" tone="muted" testID="equipment-summary">
         {sayEquipment(value, {
           unsaid: 'Not described yet: offered to everyone, whatever they train with.',
@@ -36,7 +36,7 @@ export function EquipmentPicker({ value, onChange }: EquipmentPickerProps): Reac
           listed: () => 'Needs all of what is chosen.',
         })}
       </Text>
-      <Stack direction="row" gap="xs" wrap>
+      <Stack direction="row" gap="tight" wrap>
         <Chip
           label="No equipment"
           selected={value !== null && value.length === 0}
@@ -45,11 +45,11 @@ export function EquipmentPicker({ value, onChange }: EquipmentPickerProps): Reac
         />
       </Stack>
       {EQUIPMENT_GROUPS.map((group) => (
-        <Stack key={group} gap="xs">
+        <Stack key={group} gap="tight">
           <Text variant="caption" tone="muted">
             {EQUIPMENT_GROUP_LABELS[group]}
           </Text>
-          <Stack direction="row" gap="xs" wrap>
+          <Stack direction="row" gap="tight" wrap>
             {NEEDABLE_EQUIPMENT.filter((item) => item.group === group).map((item) => (
               <Chip
                 key={item.slug}

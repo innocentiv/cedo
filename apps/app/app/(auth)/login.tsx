@@ -32,7 +32,7 @@ export default function Login(): React.JSX.Element {
 
   return (
     <FrontDoor testID="login-screen">
-      <Stack gap="lg">
+      <Stack gap="group">
         <Field label="Username" error={fieldError('username')}>
           <Input
             value={username}
@@ -60,7 +60,7 @@ export default function Login(): React.JSX.Element {
         )}
         {/* One server at a time; changing it is done signed out, from here (#78). */}
         {server.base === null ? null : (
-          <Stack gap="xs" align="center">
+          <Stack gap="tight" align="center">
             <Text variant="caption" tone="faint" testID="login-server">
               {hostOf(server.base)}
             </Text>

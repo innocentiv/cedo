@@ -51,7 +51,7 @@ export function UnsentSets({
   const count = `${unsent.length} ${unsent.length === 1 ? 'set' : 'sets'}`
   return (
     <Card testID="session-unsent">
-      <Stack gap="xs">
+      <Stack gap="tight">
         {heldUp ? (
           <Text variant="label" tone="accent">
             {`Keep cedo open — ${count} will be sent when the signal is back.`}
@@ -113,7 +113,7 @@ export function LoggedSets({
   const fixing = useOpenSet()
   if (logs.length === 0) return null
   return (
-    <Stack gap="xs" testID="session-logs">
+    <Stack gap="tight" testID="session-logs">
       <Text variant="label" tone="muted">
         This session
       </Text>
@@ -164,9 +164,9 @@ export function SetsByExercise({
   const router = useRouter()
   const fixing = useOpenSet()
   return (
-    <Stack gap="xl" testID="session-logs">
+    <Stack gap="section" testID="session-logs">
       {byExercise(logs).map((sets) => (
-        <Stack key={sets[0]?.exerciseId} gap="xs">
+        <Stack key={sets[0]?.exerciseId} gap="tight">
           {historyHref === undefined || sets[0]?.exercise == null ? (
             <Text variant="label" tone="muted">
               {exerciseName(sets[0]?.exercise ?? null)}

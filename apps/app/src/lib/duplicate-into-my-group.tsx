@@ -29,7 +29,7 @@ export function DuplicateIntoMyGroup({
   const router = useRouter()
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Text variant="caption" tone="faint" align="center">
         Shared with you as a reader.
       </Text>

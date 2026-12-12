@@ -41,7 +41,7 @@ export default function Groups(): React.JSX.Element {
           data.length === 0 ? (
             <Empty title="No groups" testID="groups-empty" />
           ) : (
-            <Stack gap="sm" testID="group-list">
+            <Stack gap="label" testID="group-list">
               {data.map((group) => (
                 <ListRow
                   key={group.id}
@@ -64,7 +64,7 @@ export default function Groups(): React.JSX.Element {
       </Loaded>
 
       <Field label="New group">
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input value={name} onChangeText={setName} placeholder="Squad" testID="group-name" />
           </Stack>

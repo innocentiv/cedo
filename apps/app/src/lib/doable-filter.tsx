@@ -60,7 +60,7 @@ export function EquipmentFilter({
       testID={testID}
     >
       {(choose) => (
-        <Stack gap="xs">
+        <Stack gap="tight">
           {SHOWING.map((choice) => (
             <OptionRow
               key={choice.value}
@@ -85,7 +85,7 @@ export function EquipmentFilter({
 export function EquipmentPrompt(): React.JSX.Element {
   return (
     <Card testID="equipment-prompt">
-      <Stack gap="sm">
+      <Stack gap="label">
         <Text>Tell cedo what you train with, and it offers only the exercises you can do.</Text>
         <NavButton
           title="Your equipment"

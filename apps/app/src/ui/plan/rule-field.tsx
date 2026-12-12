@@ -45,7 +45,7 @@ export function RuleField({
   // A switch that would overwrite a set's numbers, waiting to be asked.
   const [asking, setAsking] = useState<EntryDraft | null>(null)
   return (
-    <Stack gap="md">
+    <Stack gap="group">
       <Choice
         options={rulesFor(tracking).map((kind) => ({ value: kind, label: ruleLabel(kind) }))}
         value={rule.kind}
@@ -57,11 +57,11 @@ export function RuleField({
         testID={`${testID}-progression`}
       />
       {asking === null ? null : (
-        <Stack gap="sm" testID={`${testID}-align`}>
+        <Stack gap="label" testID={`${testID}-align`}>
           <Help>
             {`Under ${ruleLabel(asking.progression.kind)}, every working set asks the same. Use set 1’s numbers for every set? Each keeps its own reps in reserve.`}
           </Help>
-          <Stack direction="row" gap="sm">
+          <Stack direction="row" gap="label">
             <Button
               title="Use set 1’s"
               size="small"
@@ -115,7 +115,7 @@ function Settings({
   const settings = ruleSettings(entry, unit, load)
   if (settings.length === 0) return null
   return (
-    <Stack direction="row" gap="sm" wrap>
+    <Stack direction="row" gap="label" wrap>
       {settings.map((setting) => {
         const id = `${testID}-${SETTING_IDS[setting.name]}`
         const onChange = (value: number | null) => {

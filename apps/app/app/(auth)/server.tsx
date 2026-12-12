@@ -30,7 +30,7 @@ export default function ServerScreen(): React.JSX.Element {
 
   return (
     <FrontDoor testID="server-screen">
-      <Stack gap="lg">
+      <Stack gap="group">
         <Field label="Your server" hint="The address you open cedo at in a browser.">
           <Input
             value={typed}

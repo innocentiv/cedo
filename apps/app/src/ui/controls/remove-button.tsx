@@ -33,7 +33,7 @@ export function RemoveButton({
     )
   }
   return (
-    <Stack direction="row" align="center" gap="xs">
+    <Stack direction="row" align="center" gap="tight">
       <Button
         title="Cancel"
         variant="ghost"

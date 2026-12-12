@@ -18,7 +18,7 @@ export function Section({
   readonly testID?: string | undefined
 }): React.JSX.Element {
   return (
-    <Stack gap="md" testID={testID}>
+    <Stack gap="group" testID={testID}>
       <Text variant="heading">{title}</Text>
       {children}
     </Stack>

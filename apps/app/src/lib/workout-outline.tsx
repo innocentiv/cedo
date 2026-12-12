@@ -59,9 +59,9 @@ export function Outline({
       : undefined,
   })
   return (
-    <Stack gap="xxl" testID="plan-outline">
+    <Stack gap="section" testID="plan-outline">
       {days.map((day, d) => (
-        <Stack key={day.key} gap="xs" testID={`plan-day-${String(d)}`}>
+        <Stack key={day.key} gap="tight" testID={`plan-day-${String(d)}`}>
           <DayHead
             name={day.name}
             index={d}

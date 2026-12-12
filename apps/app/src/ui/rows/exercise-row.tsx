@@ -55,7 +55,7 @@ export function ExerciseRow({
       ) : (
         <Thumbnail uri={thumbnail} label={`${name}, video`} size="row" />
       )}
-      <Stack grow gap="xs">
+      <Stack grow gap="tight">
         <Text variant="label" numberOfLines={1} testID={`${testID}-name`}>
           {name}
         </Text>
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     marginHorizontal: -space.md,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
   slot: {
     aspectRatio: 16 / 9,

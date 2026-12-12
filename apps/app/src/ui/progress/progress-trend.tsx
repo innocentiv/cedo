@@ -35,8 +35,8 @@ export function ProgressTrend({
 
   return (
     <Card testID={testID}>
-      <Stack gap="sm">
-        <Stack direction="row" gap="sm" align="center">
+      <Stack gap="label">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Text variant="label" tone="muted">
               {points.length === 0 ? 'Progress' : trendName(points)}
@@ -84,7 +84,7 @@ function Bars({
           <View key={p.sessionId} style={[styles.bar, { height: heightOf(p.value) }]} />
         ))}
       </View>
-      <Stack direction="row" gap="sm">
+      <Stack direction="row" gap="label">
         <Stack grow>
           <Text variant="caption" tone="faint" testID={`${testID}-first`}>
             {`${said(first)} at first`}

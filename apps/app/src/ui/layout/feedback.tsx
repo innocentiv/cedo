@@ -22,7 +22,7 @@ export interface EmptyProps {
 /** Empty states are a designed screen, not an accident. Every list has one. */
 export function Empty({ title, detail, action, testID }: EmptyProps): React.JSX.Element {
   return (
-    <Stack gap="md" align="center" justify="center" testID={testID} style={styles.centre}>
+    <Stack gap="group" align="center" justify="center" testID={testID} style={styles.centre}>
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -70,7 +70,7 @@ export function ErrorNotice({
   testID = 'error-notice',
 }: ErrorNoticeProps): React.JSX.Element {
   return (
-    <Stack gap="md" align="center" justify="center" testID={testID} style={styles.centre}>
+    <Stack gap="group" align="center" justify="center" testID={testID} style={styles.centre}>
       <Text tone="danger" align="center">
         {message}
       </Text>

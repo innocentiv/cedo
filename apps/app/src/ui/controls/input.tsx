@@ -24,7 +24,7 @@ export interface FieldProps {
 /** Label, control, and the one place an error message is allowed to appear under a control. */
 export function Field({ label, error, hint, children }: FieldProps): React.JSX.Element {
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Text variant="label" tone="muted">
         {label}
       </Text>
@@ -56,7 +56,7 @@ export function CompactField({
   readonly children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <Stack gap="xs" grow>
+    <Stack gap="tight" grow>
       {label === null ? null : (
         <Text variant="caption" tone="faint">
           {label}
@@ -237,7 +237,7 @@ export function TypedNumber({
    * the number: the number's own text, unseen, sizes the box the input fills.
    */
   return (
-    <Stack direction="row" align="baseline" justify="center" gap="xs">
+    <Stack direction="row" align="baseline" justify="center" gap="tight">
       <View>
         <View style={styles.unseen} aria-hidden>
           <Text variant="display">{shown === '' ? (placeholder ?? ' ') : shown}</Text>
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     backgroundColor: color.surfaceRaised,
     borderWidth: 1,
     borderColor: color.border,

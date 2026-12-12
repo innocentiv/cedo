@@ -26,12 +26,12 @@ export function FinishedSummary({
   const summary = sessionSummary(session)
   return (
     <Card testID="session-finished">
-      <Stack gap="md">
+      <Stack gap="group">
         <Text variant="label" tone="muted">
           {formatDay(new Date(session.startedAt))}
         </Text>
-        <Stack direction="row" gap="xl">
-          <Stack gap="xs">
+        <Stack direction="row" gap="section">
+          <Stack gap="tight">
             <Text variant="caption" tone="muted">
               Time
             </Text>
@@ -39,7 +39,7 @@ export function FinishedSummary({
               {summary.durationS === null ? '—' : formatDuration(summary.durationS)}
             </Text>
           </Stack>
-          <Stack gap="xs">
+          <Stack gap="tight">
             <Text variant="caption" tone="muted">
               Working sets
             </Text>
@@ -49,7 +49,7 @@ export function FinishedSummary({
           </Stack>
         </Stack>
         {summary.personalBests.length === 0 ? null : (
-          <Stack gap="xs" testID="session-finished-bests">
+          <Stack gap="tight" testID="session-finished-bests">
             <Text variant="label" tone="best">
               {personalBestsLabel(summary.personalBests.length)}
             </Text>
@@ -69,7 +69,7 @@ export function FinishedSummary({
 export function ReadNotes({ notes }: { readonly notes: string | null }): React.JSX.Element | null {
   if (notes === null) return null
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Text variant="label" tone="muted">
         Notes
       </Text>
@@ -91,7 +91,7 @@ export function SessionNotes({
   readonly onSave: (notes: string | null) => Promise<void>
 }): React.JSX.Element {
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Text variant="label" tone="muted">
         Notes
       </Text>

@@ -93,7 +93,7 @@ export function Screen({
         <Text variant="title">{title}</Text>
       )
     ) : (
-      <Stack direction="row" align="center" gap="sm">
+      <Stack direction="row" align="center" gap="label">
         <IconButton
           name="back"
           label="Back"
@@ -109,7 +109,7 @@ export function Screen({
       </Stack>
     ))
   const body = (
-    <Stack gap="lg" grow>
+    <Stack gap="group" grow>
       {heading}
       {columns === undefined ? null : beside === null ? (
         columns.main

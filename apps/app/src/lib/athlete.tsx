@@ -42,9 +42,9 @@ export function AthleteView({
   useReadAgainOnReturn(id)
 
   const contents = shared ? (
-    <Stack gap="xxl">
+    <Stack gap="section">
       <TrainingNow id={id} />
-      <Stack gap="lg">
+      <Stack gap="group">
         <Period weeks={weeks} onChange={setWeeks} />
         <Review query={review} testID="athlete-progress" />
         <BodyweightCard athleteId={id} weeks={weeks} testID="athlete-bodyweight" />
@@ -68,8 +68,8 @@ export function AthleteView({
 
   if (pane) {
     return (
-      <Stack gap="lg" testID="athlete-pane">
-        <Stack gap="xs">
+      <Stack gap="group" testID="athlete-pane">
+        <Stack gap="tight">
           <Text variant="title">{athlete?.user.displayName ?? ''}</Text>
           {athlete === undefined ? null : (
             <Text tone="muted" testID="athlete-about">
@@ -125,7 +125,7 @@ function TrainingNow({ id }: { readonly id: string }): React.JSX.Element {
         const session = page.items[0]
         if (session === undefined) return null
         return (
-          <Stack gap="xs">
+          <Stack gap="tight">
             <Text variant="label" tone="accent">
               Training now
             </Text>

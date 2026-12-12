@@ -16,7 +16,7 @@ export function WeekStrip({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack direction="row" gap="sm" testID={testID}>
+    <Stack direction="row" gap="label" testID={testID}>
       {days.map((day) => (
         <View
           key={day.index}

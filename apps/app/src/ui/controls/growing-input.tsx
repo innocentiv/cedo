@@ -96,7 +96,7 @@ export function GrowingInput({
   if (line) return field
   // Text in paragraphs is drawn as prose (`Prose`, #51): what a person can mark, said once, briefly.
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {field}
       <Text variant="caption" tone="faint">
         {PROSE_HINT}
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   box: {
     paddingHorizontal: space.md,
     paddingVertical: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: stroke.hairline,
     fontSize: type.body.fontSize,
     lineHeight: type.body.lineHeight,

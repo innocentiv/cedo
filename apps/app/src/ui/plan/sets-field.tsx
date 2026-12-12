@@ -48,8 +48,8 @@ export function SetsField(props: SetsFieldProps): React.JSX.Element {
     onChange(resizeSets(entry, band, count))
   }
   return (
-    <Stack gap="lg">
-      <Stack direction="row" gap="sm">
+    <Stack gap="group">
+      <Stack direction="row" gap="label">
         <CompactField label="Warm-ups">
           <NumberInput
             value={counts.warmup}
@@ -88,15 +88,15 @@ function Ruled({
   const plan = entry.sets.find((s) => !s.isWarmup)
   const choices = startAtChoices(entry.progression)
   return (
-    <Stack gap="lg">
-      <Stack direction="row" gap="lg">
-        <Stack grow gap="sm">
+    <Stack gap="group">
+      <Stack direction="row" gap="group">
+        <Stack grow gap="label">
           <Label>Plan</Label>
           {plan === undefined
             ? null
             : fieldsOf(tracking).map((field) =>
                 field.dimension === 'reps' && choices.length > 0 ? (
-                  <Stack key={field.dimension} gap="xs">
+                  <Stack key={field.dimension} gap="tight">
                     <Help>Start at</Help>
                     <Choice
                       options={choices.map((n) => ({ value: String(n), label: String(n) }))}
@@ -123,7 +123,7 @@ function Ruled({
                 ),
               )}
         </Stack>
-        <Stack grow gap="sm">
+        <Stack grow gap="label">
           <Label>Your next session</Label>
           <NextSession
             rule={entry.progression}

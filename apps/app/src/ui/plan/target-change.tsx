@@ -52,7 +52,7 @@ export function NextSession({
     return <Help>Saved, it starts from the plan.</Help>
   }
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Text variant="mono" testID={`${testID}-next`}>
         {formatEffort(target, tracking, unit)}
       </Text>
@@ -104,10 +104,10 @@ function ChangeForm({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack gap="sm" testID={testID}>
+    <Stack gap="label" testID={testID}>
       {settableByHand(rule).map((dimension) =>
         dimension === 'reps' && rule.kind === 'double' ? (
-          <Stack key={dimension} gap="xs">
+          <Stack key={dimension} gap="tight">
             <Label>Reps</Label>
             <Choice
               options={startAtChoices(rule).map((n) => ({ value: String(n), label: String(n) }))}
@@ -137,7 +137,7 @@ function ChangeForm({
           {change.error}
         </Text>
       )}
-      <Stack direction="row" gap="sm">
+      <Stack direction="row" gap="label">
         <Button
           title="Set"
           size="small"

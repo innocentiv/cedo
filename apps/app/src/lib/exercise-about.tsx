@@ -40,7 +40,7 @@ export function RecentHistory({
   const router = useRouter()
   const unit = useWeightUnit()
   return (
-    <Stack gap="sm" testID="exercise-history">
+    <Stack gap="label" testID="exercise-history">
       <Text variant="label" tone="muted">
         Recent history
       </Text>
@@ -51,7 +51,7 @@ export function RecentHistory({
               Nothing logged yet.
             </Text>
           ) : (
-            <Stack gap="xs">
+            <Stack gap="tight">
               <ProgressTrend history={history} testID="exercise-trend" />
               {history.sessions.map((entry) => (
                 <ListRow
@@ -76,7 +76,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
   return (
     <>
       <Card testID="exercise-muscles">
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Text variant="label" tone="muted">
             Muscles
           </Text>
@@ -87,7 +87,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
       </Card>
 
       <Card testID="exercise-equipment">
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Text variant="label" tone="muted">
             Equipment
           </Text>
@@ -102,7 +102,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
 
       {exercise.instructions === '' ? null : (
         <Card testID="exercise-instructions">
-          <Stack gap="xs">
+          <Stack gap="tight">
             <Text variant="label" tone="muted">
               How to
             </Text>
@@ -112,7 +112,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
       )}
 
       {exercise.media.length === 0 ? null : (
-        <Stack gap="sm" testID="exercise-media">
+        <Stack gap="label" testID="exercise-media">
           <Text variant="label" tone="muted">
             Media
           </Text>

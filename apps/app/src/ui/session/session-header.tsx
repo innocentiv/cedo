@@ -34,7 +34,7 @@ export function SessionHeader({
   const elapsed = elapsedS(startedAt, endedAt === null ? now : Date.parse(endedAt))
   return (
     <View style={[styles.header, { paddingTop: insets.top + space.xs }]} testID={testID}>
-      <Stack direction="row" align="center" gap="sm">
+      <Stack direction="row" align="center" gap="label">
         <IconButton
           name="back"
           label="Back"

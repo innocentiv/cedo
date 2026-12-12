@@ -41,7 +41,7 @@ export function VideoPlayer({
     )
   }
   return (
-    <Stack gap="sm" testID={testID}>
+    <Stack gap="label" testID={testID}>
       {playable ? (
         <Pressable
           accessibilityRole="button"
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   frame: {
     width: '100%',
     aspectRatio: 16 / 9,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     overflow: 'hidden',
     backgroundColor: color.surfaceRaised,
   },

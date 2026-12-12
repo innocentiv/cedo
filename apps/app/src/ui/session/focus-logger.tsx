@@ -90,13 +90,13 @@ export function FocusLogger({
   const [reserve, setReserve] = useState<number | null>(from?.reserve ?? null)
   const asked = asksReserveOf(next, tracking)
   return (
-    <Stack gap="lg" testID={testID}>
+    <Stack gap="group" testID={testID}>
       <FocusHeading name={name} cue={cue} onHowTo={onHowTo} testID={testID} />
       <SetMarks sets={sets} testID={`${testID}-sets`} />
 
       <Card>
-        <Stack gap="lg">
-          <Stack gap="xs">
+        <Stack gap="group">
+          <Stack gap="tight">
             <Text
               variant="label"
               tone={next.isWarmup ? 'warmup' : 'accent'}
@@ -110,7 +110,7 @@ export function FocusLogger({
               </Text>
             )}
           </Stack>
-          <Stack gap="md">
+          <Stack gap="group">
             {/* Each as tall as it is: `grow` in a column shared the height out equally, and a
                 weight whose unit wraps — "kg assistance" — ran over the reserve under it. */}
             {fieldsOf(tracking).map((field) => (
@@ -135,7 +135,7 @@ export function FocusLogger({
               testID={testID}
             />
           ) : null}
-          <Stack gap="sm">
+          <Stack gap="label">
             <LogSlot
               after={after}
               action={next.action}
@@ -173,7 +173,7 @@ function ReserveAsked({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {asks === null ? null : (
         <Text variant="caption" tone="muted" testID={`${testID}-asks`}>
           {`Leave ${formatReserve(asks)} in reserve`}

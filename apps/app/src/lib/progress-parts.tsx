@@ -82,7 +82,7 @@ export function Review({
             </>
           }
           side={
-            <Stack gap="xxl">
+            <Stack gap="section">
               <Days review={review} />
               <Muscles review={review} />
             </Stack>
@@ -95,7 +95,7 @@ export function Review({
 
 /** One number of the period, and what it counts. */
 const stat = (label: string, value: string, testID: string) => (
-  <Stack gap="xs">
+  <Stack gap="tight">
     <Text variant="caption" tone="muted">
       {label}
     </Text>
@@ -110,8 +110,8 @@ function Consistency({ review }: { readonly review: TrainingReview }): React.JSX
   const a = review.adherence
   return (
     <Card testID="progress-consistency">
-      <Stack gap="md">
-        <Stack direction="row" gap="xl" wrap>
+      <Stack gap="group">
+        <Stack direction="row" gap="section" wrap>
           {stat('A week', String(a.perWeek), 'progress-per-week')}
           {stat('Streak', counted(a.currentStreakDays, 'day'), 'progress-streak')}
           {stat('Longest gap', counted(a.longestGapDays, 'day'), 'progress-gap')}
@@ -162,9 +162,9 @@ function Attention({ review }: { readonly review: TrainingReview }): React.JSX.E
     )
   }
   return (
-    <Stack gap="xl" testID="progress-attention">
+    <Stack gap="section" testID="progress-attention">
       {groups.map((g) => (
-        <Stack key={g.title} gap="xs">
+        <Stack key={g.title} gap="tight">
           <Text variant="heading">{g.title}</Text>
           <Text variant="caption" tone="muted">
             {g.hint}
@@ -182,7 +182,7 @@ function Attention({ review }: { readonly review: TrainingReview }): React.JSX.E
 function Days({ review }: { readonly review: TrainingReview }): React.JSX.Element | null {
   if (review.dayBalance.length === 0) return null
   return (
-    <Stack gap="xs" testID="progress-days">
+    <Stack gap="tight" testID="progress-days">
       <Text variant="label" tone="muted">
         Days trained
       </Text>
@@ -214,8 +214,8 @@ function Muscles({ review }: { readonly review: TrainingReview }): React.JSX.Ele
     )
   }
   return (
-    <Stack gap="xl" testID="progress-muscles">
-      <Stack gap="sm">
+    <Stack gap="section" testID="progress-muscles">
+      <Stack gap="label">
         <Text variant="label" tone="muted">
           {`Work per muscle, against the ${counted(review.weeks, 'week')} before`}
         </Text>
@@ -229,7 +229,7 @@ function Muscles({ review }: { readonly review: TrainingReview }): React.JSX.Ele
         )}
       </Stack>
       {declined.length === 0 ? null : (
-        <Stack gap="sm" testID="progress-declined">
+        <Stack gap="label" testID="progress-declined">
           <Text variant="label" tone="muted">
             Down sharply — half or less of the period before
           </Text>
@@ -245,8 +245,8 @@ function Muscles({ review }: { readonly review: TrainingReview }): React.JSX.Ele
 /** A muscle's name, sets and change, and its bar — in red wherever it declined, top list or not. */
 function MuscleLine({ row }: { readonly row: MuscleRow }): React.JSX.Element {
   return (
-    <Stack gap="xs" testID={`progress-muscle-${row.muscle}`}>
-      <Stack direction="row" align="baseline" gap="sm">
+    <Stack gap="tight" testID={`progress-muscle-${row.muscle}`}>
+      <Stack direction="row" align="baseline" gap="label">
         <Stack grow>
           <Text variant="label">{row.name}</Text>
         </Stack>

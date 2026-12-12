@@ -44,7 +44,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
   // When an earlier superset entry's rest counts: only when it ends the round (#48).
   const note = restNote(entry.restSeconds, props.rest)
   return (
-    <Stack gap="xxl" testID={testID}>
+    <Stack gap="section" testID={testID}>
       <Section title="Progression">
         <RuleField
           entry={entry}
@@ -66,7 +66,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
         />
       </Section>
       <Section title="Rest & superset">
-        <Stack direction="row" gap="sm">
+        <Stack direction="row" gap="label">
           <DimensionInput
             dimension="duration"
             label="Rest"
@@ -78,7 +78,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
           />
         </Stack>
         {note === null ? null : <Help testID={`${testID}-rest-note`}>{note}</Help>}
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Label>Superset</Label>
           <Choice
             options={SUPERSET_OPTIONS}

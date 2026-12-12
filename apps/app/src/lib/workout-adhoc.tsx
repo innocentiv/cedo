@@ -66,7 +66,7 @@ export function AdHocSide({
 }: AdHocSideProps): React.JSX.Element {
   return (
     <>
-      <Stack gap="xs">
+      <Stack gap="tight">
         <AddedExercises
           exercises={exercises}
           sets={sets}

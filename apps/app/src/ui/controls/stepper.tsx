@@ -33,7 +33,7 @@ export function Stepper({
   }
   // Level with the number's line, not with an assistance choice under it.
   return (
-    <Stack direction="row" align="flex-start" gap="sm">
+    <Stack direction="row" align="flex-start" gap="label">
       <Stack justify="center" style={styles.level}>
         <IconButton
           name="remove"

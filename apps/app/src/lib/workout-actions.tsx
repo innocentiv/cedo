@@ -55,7 +55,7 @@ export function InProgress({
   if (resume === undefined) return null
   return (
     <Card testID="workout-in-progress">
-      <Stack gap="sm">
+      <Stack gap="label">
         <Text tone="muted">A session is in progress. Finish it before starting another.</Text>
         <Button title="Resume" onPress={resume} testID="workout-resume" />
       </Stack>

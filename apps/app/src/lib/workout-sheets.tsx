@@ -26,7 +26,7 @@ export function HowTo({
       {cue === null ? null : <InlineProse text={cue} variant="label" />}
       {description === '' ? null : <Prose text={description} tone="muted" />}
       {instructions === '' ? null : (
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Text variant="label" tone="muted">
             How to
           </Text>
@@ -91,7 +91,7 @@ export function WorkoutMenu({
   return (
     <Sheet open={open} onClose={close} title="Session" testID="session-menu">
       {workoutNotes === null ? null : (
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Text variant="label" tone="muted">
             Workout notes
           </Text>

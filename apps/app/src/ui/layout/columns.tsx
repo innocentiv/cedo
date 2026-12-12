@@ -35,11 +35,11 @@ export function Columns({
 }): React.JSX.Element {
   const desk = useLayout() === 'tablet'
   return (
-    <Stack direction={desk ? 'row' : 'column'} align="stretch" gap="xxl" testID={testID}>
-      <Stack gap="xxl" style={desk ? WIDTHS[narrow].main : null}>
+    <Stack direction={desk ? 'row' : 'column'} align="stretch" gap="section" testID={testID}>
+      <Stack gap="section" style={desk ? WIDTHS[narrow].main : null}>
         {main}
       </Stack>
-      <Stack gap="xxl" style={desk ? WIDTHS[narrow].side : null}>
+      <Stack gap="section" style={desk ? WIDTHS[narrow].side : null}>
         {side}
       </Stack>
     </Stack>

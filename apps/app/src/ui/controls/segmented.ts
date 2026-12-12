@@ -8,7 +8,7 @@ import { color, radius, stroke } from '../tokens.ts'
 export const segmented = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: stroke.hairline,
     borderColor: color.border,
     overflow: 'hidden',

@@ -39,7 +39,7 @@ export function ReturnBar({
         pressed ? styles.pressed : null,
       ]}
     >
-      <Stack direction="row" align="center" gap="md">
+      <Stack direction="row" align="center" gap="group">
         <Stack grow>
           <Text variant="label" tone="onAccent" numberOfLines={1}>
             {title}

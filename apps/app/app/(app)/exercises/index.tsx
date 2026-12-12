@@ -44,8 +44,8 @@ export default function ExerciseList(): React.JSX.Element {
   })
 
   const list = (
-    <Stack gap="lg">
-      <Stack gap="sm">
+    <Stack gap="group">
+      <Stack gap="label">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -65,7 +65,7 @@ export default function ExerciseList(): React.JSX.Element {
               testID="exercises-empty"
             />
           ) : (
-            <Stack gap="xs" testID="exercise-list">
+            <Stack gap="tight" testID="exercise-list">
               {data.map((exercise) => (
                 <ExerciseListRow
                   key={exercise.id}

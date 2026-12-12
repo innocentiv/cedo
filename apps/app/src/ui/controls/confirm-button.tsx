@@ -33,9 +33,9 @@ export function ConfirmButton({
 }: ConfirmButtonProps): React.JSX.Element {
   const [asking, setAsking] = useState(false)
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {asking ? (
-        <Stack direction="row" gap="sm">
+        <Stack direction="row" gap="label">
           <Button
             title="Cancel"
             variant="secondary"

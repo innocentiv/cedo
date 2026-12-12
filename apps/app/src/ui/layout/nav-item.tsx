@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   item: {
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

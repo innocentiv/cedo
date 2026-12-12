@@ -35,16 +35,16 @@ export function MusclePicker({ value, onChange }: MusclePickerProps): React.JSX.
   }
 
   return (
-    <Stack gap="sm" testID="muscle-picker">
+    <Stack gap="label" testID="muscle-picker">
       <Text variant="caption" tone={total === 100 ? 'default' : 'muted'} testID="muscle-total">
         {`Load total ${total}% of 100%`}
       </Text>
 
-      <Stack gap="xs">
+      <Stack gap="tight">
         {value.map((m) => (
-          <Stack key={m.muscle} direction="row" gap="sm" align="center">
+          <Stack key={m.muscle} direction="row" gap="label" align="center">
             {/* Width lives on a Stack, not the Text: `Text` takes no style by design. */}
-            <Stack gap="xs" style={styles.name}>
+            <Stack gap="tight" style={styles.name}>
               <Text variant="caption">
                 {MUSCLES.find((x) => x.slug === m.muscle)?.name ?? m.muscle}
               </Text>
@@ -78,7 +78,7 @@ function MuscleOptions({
   readonly onToggle: (slug: MuscleSlug) => void
 }): React.JSX.Element {
   return (
-    <Stack direction="row" gap="xs" wrap testID="muscle-options">
+    <Stack direction="row" gap="tight" wrap testID="muscle-options">
       {MUSCLES.map((muscle) => (
         <Chip
           key={muscle.slug}

@@ -55,8 +55,8 @@ export function ListRow({
   testID,
 }: ListRowProps): React.JSX.Element {
   const content = (
-    <Stack direction="row" gap="md" align="center">
-      <Stack gap="xs" grow>
+    <Stack direction="row" gap="group" align="center">
+      <Stack gap="tight" grow>
         <Text variant="label" numberOfLines={1}>
           {title}
         </Text>
@@ -101,7 +101,7 @@ export function ListRow({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: color.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     padding: space.lg,
   },
   pressed: { backgroundColor: color.surfaceRaised },
@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     marginHorizontal: -space.md,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
 })

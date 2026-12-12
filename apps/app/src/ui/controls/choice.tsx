@@ -109,7 +109,7 @@ function Select<T extends string>({
   const [open, setOpen] = useState(false)
   const chosen = options.find((o) => o.value === value)
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <Pressable
         accessibilityRole="button"
         aria-expanded={open}
@@ -172,13 +172,13 @@ const styles = StyleSheet.create({
     gap: space.sm,
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
   },
   list: {
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: color.border,
     overflow: 'hidden',

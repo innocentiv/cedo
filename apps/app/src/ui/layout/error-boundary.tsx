@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <Screen scroll={false} testID="error-boundary">
-        <Stack gap="md" grow justify="center">
+        <Stack gap="group" grow justify="center">
           <Text variant="heading" tone="danger">
             Something broke
           </Text>

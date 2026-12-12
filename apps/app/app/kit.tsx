@@ -51,10 +51,10 @@ const LOADS = bodyLoads(DAY)
 export default function Kit(): React.JSX.Element {
   return (
     <Screen title="The design kit" testID="kit-screen">
-      <Stack gap="xl">
+      <Stack gap="section">
         <Section title="Body areas">
           {AREAS.map((area) => (
-            <Stack key={area} direction="row" align="flex-end" gap="sm">
+            <Stack key={area} direction="row" align="flex-end" gap="label">
               <AreaTile area={area} size="page" testID={`kit-tile-${area}`} />
               <AreaTile area={area} size="card" />
               <AreaTile area={area} size="row" />
@@ -68,7 +68,7 @@ export default function Kit(): React.JSX.Element {
           <AreaLegend mix={MIX} />
         </Section>
         <Section title="Body map">
-          <Stack direction="row" align="flex-end" gap="md" wrap>
+          <Stack direction="row" align="flex-end" gap="group" wrap>
             <BodyMap loads={LOADS} size="hero" testID="kit-body" />
             <BodyMap loads={LOADS} size="card" />
             <BodyMap loads={LOADS} size="row" />
@@ -76,9 +76,9 @@ export default function Kit(): React.JSX.Element {
           </Stack>
         </Section>
         <Section title="Icons">
-          <Stack direction="row" gap="md" wrap>
+          <Stack direction="row" gap="group" wrap>
             {ICON_NAMES.map((name) => (
-              <Stack key={name} align="center" gap="xs">
+              <Stack key={name} align="center" gap="tight">
                 <Icon name={name} />
                 <Text variant="caption" tone="muted">
                   {name}
@@ -100,7 +100,7 @@ function Section({
   readonly children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <Stack gap="md">
+    <Stack gap="group">
       <Text variant="heading">{title}</Text>
       {children}
     </Stack>

@@ -60,10 +60,10 @@ export default function Settings(): React.JSX.Element {
 
   return (
     <Screen title="Settings" testID="settings-screen">
-      <Stack gap="lg">
+      <Stack gap="group">
         <Text tone="muted">{me === null ? '' : `Signed in as ${me.user.displayName}`}</Text>
 
-        <Stack gap="sm">
+        <Stack gap="label">
           <ListRow
             title="Weights"
             subtitle="How weights read and are typed"
@@ -86,7 +86,7 @@ export default function Settings(): React.JSX.Element {
 
         <BirthYear />
 
-        <Stack gap="sm">
+        <Stack gap="label">
           <ListRow
             title="Equipment"
             subtitle={equipment.data === undefined ? undefined : equipmentCount(equipment.data)}
@@ -100,7 +100,7 @@ export default function Settings(): React.JSX.Element {
           />
         </Stack>
 
-        <Stack gap="sm">
+        <Stack gap="label">
           <ListRow
             title="Groups"
             // The groups read, not the sign-in's snapshot of them: creating or leaving one
@@ -116,7 +116,7 @@ export default function Settings(): React.JSX.Element {
           />
         </Stack>
 
-        <Stack gap="sm">
+        <Stack gap="label">
           <ListRow
             title="Access tokens"
             subtitle="For MCP clients, so an AI can act as you"
@@ -162,7 +162,7 @@ function SignUpSetting(): React.JSX.Element {
   const setSignUp = useSetSignUp()
   const { submit, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <ListRow
         title="Sign-up"
         subtitle="Whether anyone who reaches this instance can create an account"
@@ -193,7 +193,7 @@ function RestAlertSetting(): React.JSX.Element {
   const chosen = useAlertKind()
   const { choose, refused } = useChooseAlertKind()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <ListRow
         title="Rest over"
         subtitle="How this phone tells you, with cedo closed"
@@ -215,13 +215,13 @@ function BirthYear(): React.JSX.Element {
   const [year, setYear] = useState(saved)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <ListRow
         title="Year of birth"
         subtitle="So whoever plans your training knows your age"
         testID="settings-birth-year"
       />
-      <Stack direction="row" gap="sm" align="center">
+      <Stack direction="row" gap="label" align="center">
         <Stack grow>
           <NumberInput value={year} onChange={setYear} placeholder="1990" testID="birth-year" />
         </Stack>
@@ -255,7 +255,7 @@ function ServerSetting(): React.JSX.Element | null {
   if (server.base === null) return null
   const notice = instance.data === undefined ? null : versionNotice(VERSION, instance.data.version)
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <ListRow title="Server" subtitle={hostOf(server.base)} testID="settings-server" />
       <Text tone={notice === null ? 'faint' : 'default'} testID="settings-version">
         {instance.isError

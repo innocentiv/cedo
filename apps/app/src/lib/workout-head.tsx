@@ -41,8 +41,8 @@ export function WorkoutTitle({
   const { keep, error } = useWorkoutPatch(workout.id)
   const [name, setName] = useState(workout.name)
   return (
-    <Stack gap="xs">
-      <Stack direction="row" align="center" gap="sm">
+    <Stack gap="tight">
+      <Stack direction="row" align="center" gap="label">
         <IconButton
           name="back"
           label="Back"
@@ -100,7 +100,7 @@ export function WorkoutHead({
   const { keep, error } = useWorkoutPatch(workout.id)
 
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <WrittenNotes
         notes={workout.notes}
         onKeep={(notes) => {
@@ -132,7 +132,7 @@ function PlanStatus({ status }: { readonly status: PlanEditor['status'] }): Reac
     // Busy while a change is on its way — said to assistive tech, not on screen: a plan saved as
     // it is edited says nothing until something is wrong, as notes kept as they are left do.
     <View aria-busy={saving} testID="plan-status">
-      <Stack gap="xs">
+      <Stack gap="tight">
         {issues.length === 0 ? null : (
           <Text variant="caption" tone="danger">
             Not saved
@@ -144,7 +144,7 @@ function PlanStatus({ status }: { readonly status: PlanEditor['status'] }): Reac
           </Text>
         )}
         {issues.length === 0 ? null : (
-          <Stack gap="xs" testID="plan-issues">
+          <Stack gap="tight" testID="plan-issues">
             {issues.slice(0, 3).map((issue) => (
               <Text key={issue} variant="caption" tone="danger">
                 {issue}

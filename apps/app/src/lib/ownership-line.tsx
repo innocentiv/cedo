@@ -81,8 +81,8 @@ export function OwnershipLine({
   const [choosing, setChoosing] = useState(false)
   const movable = targets.length > 0
   return (
-    <Stack gap="xs">
-      <Stack direction="row" align="center" gap="sm">
+    <Stack gap="tight">
+      <Stack direction="row" align="center" gap="label">
         <Stack grow>
           {owner === undefined ? null : (
             <Text variant="caption" tone="muted" numberOfLines={1} testID={`${testID}-owner`}>
@@ -123,7 +123,7 @@ export function OwnershipLine({
       )}
       <FormError message={pin.error} testID={`${pin.testID}-error`} />
       {movable && choosing ? (
-        <Stack gap="xs" testID={`${testID}-targets`}>
+        <Stack gap="tight" testID={`${testID}-targets`}>
           {targets.map((group) => (
             <ConfirmButton
               key={group.id}

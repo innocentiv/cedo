@@ -26,7 +26,7 @@ export function Prose({
 }): React.JSX.Element {
   const blocks = useMemo(() => prose(text), [text])
   return (
-    <Stack gap="sm" testID={testID}>
+    <Stack gap="label" testID={testID}>
       {blocks.map((block, at) => (
         <Block key={at} block={block} tone={tone} />
       ))}
@@ -78,11 +78,11 @@ function Block({
     }
     case 'list': {
       return (
-        <Stack gap="xs">
+        <Stack gap="tight">
           {block.items.map((item, at) => (
-            <Stack key={at} direction="row" gap="sm">
+            <Stack key={at} direction="row" gap="label">
               <Text tone="muted">{block.ordered ? `${String(block.start + at)}.` : '•'}</Text>
-              <Stack gap="xs" grow>
+              <Stack gap="tight" grow>
                 {item.map((inner, i) => (
                   <Block key={i} block={inner} tone={tone} />
                 ))}
@@ -122,11 +122,11 @@ function Table({
   )
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-      <Stack direction="row" gap="lg">
+      <Stack direction="row" gap="group">
         {block.head.map((head, column) => {
           const align = block.align[column] ?? 'left'
           return (
-            <Stack key={column} gap="xs" align={COLUMN[align]}>
+            <Stack key={column} gap="tight" align={COLUMN[align]}>
               {cell(head, true, align)}
               {block.rows.map((row, at) => (
                 <Stack key={at}>{cell(row[column] ?? [], false, align)}</Stack>

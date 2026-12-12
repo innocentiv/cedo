@@ -1,9 +1,9 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native'
-import { space } from '../tokens.ts'
+import { gap as GAP } from '../tokens.ts'
 
 export interface StackProps {
   readonly direction?: 'row' | 'column'
-  readonly gap?: keyof typeof space
+  readonly gap?: keyof typeof GAP
   readonly align?: ViewStyle['alignItems']
   readonly justify?: ViewStyle['justifyContent']
   readonly wrap?: boolean
@@ -17,7 +17,7 @@ export interface StackProps {
 /** Every layout in the app is a Stack. There is no other container. */
 export function Stack({
   direction = 'column',
-  gap = 'md',
+  gap = 'group',
   align,
   justify,
   wrap = false,
@@ -33,7 +33,7 @@ export function Stack({
         styles.base,
         {
           flexDirection: direction,
-          gap: space[gap],
+          gap: GAP[gap],
           ...(align === undefined ? {} : { alignItems: align }),
           ...(justify === undefined ? {} : { justifyContent: justify }),
           flexWrap: wrap ? 'wrap' : 'nowrap',

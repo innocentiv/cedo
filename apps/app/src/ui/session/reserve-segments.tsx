@@ -28,7 +28,7 @@ export function ReserveSegments({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {label === undefined ? null : (
         <Text variant="label" tone="muted">
           {label}

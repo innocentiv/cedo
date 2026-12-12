@@ -91,7 +91,7 @@ export function WorkoutBody({
   )
 
   const page = (
-    <Stack gap="lg">
+    <Stack gap="group">
       <WorkoutOwnership workout={workout} />
       <WorkoutHead
         // Notes saved elsewhere are shown by `WrittenNotes` itself — unless they are being written
@@ -99,7 +99,7 @@ export function WorkoutBody({
         workout={workout}
         status={workout.canEdit ? editor.status : null}
       />
-      <Stack gap="xxl">{outline}</Stack>
+      <Stack gap="section">{outline}</Stack>
     </Stack>
   )
   return (
@@ -155,7 +155,7 @@ function EntryPane({
       {children === null ? (
         <Text tone="muted">Choose an exercise to change what it asks.</Text>
       ) : (
-        <Stack gap="lg">
+        <Stack gap="group">
           <Text variant="heading">{name}</Text>
           {children}
         </Stack>

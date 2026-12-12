@@ -34,7 +34,7 @@ export function ScopePicker({
   const { fixed, yours } = optionsOf(useGroups().data ?? [])
   const chosen = [...fixed, ...yours].find((option) => same(option.choice, value))
   const rows = (options: readonly ScopeOption[], choose: (take: () => void) => void) => (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {options.map((option) => (
         <OptionRow
           key={option.id}

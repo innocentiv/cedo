@@ -20,8 +20,8 @@ export function FocusHeading({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Stack gap="sm">
-      <Stack direction="row" align="center" gap="sm">
+    <Stack gap="label">
+      <Stack direction="row" align="center" gap="label">
         <Stack grow>
           <Text variant="title" testID={`${testID}-name`}>
             {name}

@@ -45,9 +45,9 @@ export function Now({
 }): React.JSX.Element {
   const adHoc = { workoutId: null, dayId: null }
   return (
-    <Stack gap="xl">
+    <Stack gap="section">
       {today.inProgress === null ? (
-        <Stack gap="sm">
+        <Stack gap="label">
           {today.next === null ? (
             <NothingNext />
           ) : (
@@ -75,8 +75,8 @@ function InProgress({ session }: { readonly session: WorkoutSessionSummary }): R
   const router = useRouter()
   return (
     <Card testID="today-resume">
-      <Stack gap="lg">
-        <Stack gap="xs">
+      <Stack gap="group">
+        <Stack gap="tight">
           <Text variant="label" tone="accent">
             In progress
           </Text>
@@ -108,8 +108,8 @@ function UpNextDay({
 }): React.JSX.Element {
   return (
     <Card testID="today-next">
-      <Stack gap="lg">
-        <Stack gap="xs">
+      <Stack gap="group">
+        <Stack gap="tight">
           <Text variant="caption" tone="muted">
             {`Next in ${next.workoutName}`}
           </Text>
@@ -122,7 +122,7 @@ function UpNextDay({
               : next.entries.map((entry) => entry.name).join(', ')}
           </Text>
         </Stack>
-        <Stack gap="xs">
+        <Stack gap="tight">
           <Button
             title={`Start ${next.dayName}`}
             size="large"
@@ -147,8 +147,8 @@ function UpNextDay({
 function NothingNext(): React.JSX.Element {
   return (
     <Card testID="today-start">
-      <Stack gap="lg">
-        <Stack gap="xs">
+      <Stack gap="group">
+        <Stack gap="tight">
           <Text variant="heading">Nothing to follow yet</Text>
           <Text tone="muted">Start a day of a workout, and the next one waits here.</Text>
         </Stack>
@@ -167,7 +167,7 @@ function ThisWeek({
   readonly weekStart: string
 }): React.JSX.Element {
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Text variant="label" tone="muted" testID="today-week-count">
         {`${counted(week.length, 'session')} this week`}
       </Text>
@@ -195,10 +195,10 @@ function History({
     )
   }
   return (
-    <Stack gap="lg">
+    <Stack gap="group">
       <Text variant="heading">History</Text>
       {byWeek(sessions, new Date()).map((week) => (
-        <Stack key={week.label} gap="xs">
+        <Stack key={week.label} gap="tight">
           <Text variant="label" tone="muted">
             {week.label}
           </Text>

@@ -49,22 +49,22 @@ export function EntryRead({
     said: formatWithReserve(setTargetOf(set), tracking, unit),
   }))
   return (
-    <Stack gap="xxl" testID={testID}>
+    <Stack gap="section" testID={testID}>
       <Section title="Progression">
         <Text testID={`${testID}-rule`}>{describeProgression(rule, kg)}</Text>
         <Help testID={`${testID}-progression-summary`}>{ruleSentence(rule, kg)}</Help>
       </Section>
       <Section title="Sets">
-        <Stack gap="xs">
+        <Stack gap="tight">
           {lines.map((line) => (
-            <Stack key={line.name} direction="row" gap="sm">
+            <Stack key={line.name} direction="row" gap="label">
               <Label>{line.name}</Label>
               <Text>{line.said}</Text>
             </Stack>
           ))}
         </Stack>
         {hasTarget(rule) ? (
-          <Stack gap="sm">
+          <Stack gap="label">
             <Label>Your next session</Label>
             <NextSession
               rule={rule}

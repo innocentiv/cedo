@@ -28,13 +28,13 @@ export function LastSet({
 }: LastSetProps): React.JSX.Element {
   return (
     <Card testID={testID}>
-      <Stack gap="md">
-        <Stack direction="row" align="center" gap="sm">
-          <Stack grow gap="xs">
+      <Stack gap="group">
+        <Stack direction="row" align="center" gap="label">
+          <Stack grow gap="tight">
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {title}
             </Text>
-            <Stack direction="row" align="baseline" gap="md" wrap>
+            <Stack direction="row" align="baseline" gap="group" wrap>
               <Text variant="number" testID={`${testID}-effort`}>
                 {effort}
               </Text>

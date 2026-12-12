@@ -75,7 +75,7 @@ function FixSetForm({
   // What is shown is what is sent; a set out of reach shows, and sends, no measures.
   const patch: SetLogUpdate = { ...(tracking === null ? {} : effort), reserve, isWarmup }
   return (
-    <Stack gap="lg">
+    <Stack gap="group">
       {tracking === null
         ? null
         : fieldsOf(tracking).map((field) => (
@@ -107,7 +107,7 @@ function FixSetForm({
         }}
         testID="fix-set-kind"
       />
-      <Stack gap="sm">
+      <Stack gap="label">
         <Button
           title="Save"
           busy={saving.busy}

@@ -10,7 +10,7 @@ export function AthleteEquipmentCard({ id }: { readonly id: string }): React.JSX
     <Loaded query={useAthleteEquipment(id)} testID="athlete-equipment">
       {(equipment) => (
         <Card testID="athlete-equipment">
-          <Stack gap="xs">
+          <Stack gap="tight">
             <Text variant="label" tone="muted">
               Equipment
             </Text>
