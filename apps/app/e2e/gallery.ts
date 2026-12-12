@@ -18,7 +18,7 @@ import { unique } from './screens/auth.ts'
 const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')].filter((e) => e.offsetParent != null)[0]`
 
 /**
- * `bun run gallery [--only <state>] [--layout mobile|desktop] [--out <dir>] [--before <dir>]` — every
+ * `bun run gallery [--only <state>] [--layout mobile|desktop|narrow] [--out <dir>] [--before <dir>]` — every
  * screen, in the states a person actually meets, at a phone's width and a laptop's, to
  * `.artifacts/gallery/`, or to `.artifacts/<dir>` with `--out`. `--before` names an earlier gallery
  * in `.artifacts/`, and `index.html` puts each of its frames beside the new one: a restyle is read
@@ -37,7 +37,11 @@ const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')
  */
 
 const ARTIFACTS = join(import.meta.dir, '..', '..', '..', '.artifacts')
-const LAYOUTS: Readonly<Record<string, Layout>> = { mobile: 'phone', desktop: 'desktop' }
+const LAYOUTS: Readonly<Record<string, Layout>> = {
+  mobile: 'phone',
+  desktop: 'desktop',
+  narrow: 'narrow',
+}
 const MAX_FRAMES = 6
 
 const args = Bun.argv.slice(2)
@@ -49,8 +53,9 @@ const layoutArg = flag('--layout')
 const outName = flag('--out') ?? 'gallery'
 const before = flag('--before')
 const OUT = join(ARTIFACTS, outName)
-const layouts = Object.entries(LAYOUTS).filter(
-  ([name]) => layoutArg === undefined || name === layoutArg,
+// The sidebar's narrowest width only when asked: every other run is phone beside laptop.
+const layouts = Object.entries(LAYOUTS).filter(([name]) =>
+  layoutArg === undefined ? name !== 'narrow' : name === layoutArg,
 )
 
 // ---------------------------------------------------------------------------------------------

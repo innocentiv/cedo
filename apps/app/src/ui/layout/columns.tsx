@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { Stack } from './stack.tsx'
 import { gap, space } from '../tokens.ts'
-import { useLayout } from '../use-layout.ts'
+import { useSideBySide } from '../use-layout.ts'
 
 /** The column that only leads to the other. */
 export type Narrow = 'main' | 'side'
@@ -33,7 +33,7 @@ export function Columns({
   readonly narrow?: Narrow | undefined
   readonly testID?: string | undefined
 }): React.JSX.Element {
-  const desk = useLayout() === 'tablet'
+  const desk = useSideBySide()
   return (
     <Stack direction={desk ? 'row' : 'column'} align="stretch" gap="section" testID={testID}>
       <View style={[styles.column, desk ? WIDTHS[narrow].main : null]}>{main}</View>

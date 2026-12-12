@@ -133,6 +133,9 @@ export { NUMERAL_METRICS, type TypeVariant, font, type } from './type-scale.ts'
  */
 export const TABLET_MIN_WIDTH = 768
 
+/** From here a screen's two columns stand side by side; below it, with the sidebar, one under the other. */
+export const SIDE_BY_SIDE_MIN_WIDTH = 1024
+
 /** Touch targets. 44 is the smallest reliably hittable control with a thumb, mid-set. */
 export const CONTROL_HEIGHT = 48
 

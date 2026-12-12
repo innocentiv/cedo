@@ -187,7 +187,7 @@ on:
 | `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
 | `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
 | `useAppFonts()` | the bundled faces `font` names, loaded beside the app at its root — never waited for |
-| `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches |
+| `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches. Inside the kit, `useSideBySide()` (`SIDE_BY_SIDE_MIN_WIDTH`, 1024) says whether two columns have room beside the sidebar: from 768 to 1024 a screen's side stands under its main, as the 768 mocks draw it, while a pane stays beside its list |
 
 `src/ui/index.ts` exports only what some screen imports, and `bun run deadcode` fails on a name in it
 no screen does. A primitive above that no screen uses is not in the barrel:

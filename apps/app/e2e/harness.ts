@@ -303,9 +303,13 @@ export interface RunOptions {
   readonly allowErrors?: readonly RegExp[]
 }
 
-/** A phone; the smallest width the sidebar shell takes; and a laptop's browser window. */
+/**
+ * A phone; the smallest width the sidebar shell takes, as the 768 mocks draw it; a tablet held
+ * sideways; and a laptop's browser window.
+ */
 const SIZE = {
   phone: { width: 420, height: 900 },
+  narrow: { width: 768, height: 1024 },
   tablet: { width: 1280, height: 900 },
   desktop: { width: 1440, height: 900 },
 } as const

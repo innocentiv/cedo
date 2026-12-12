@@ -5,7 +5,7 @@ import { useBottomInset } from './bottom-inset.ts'
 import { Columns, type Narrow, ScrollingColumns } from './columns.tsx'
 import { PushedHeader, TopHeader } from './header.tsx'
 import { Stack } from './stack.tsx'
-import { useLayout } from '../use-layout.ts'
+import { useLayout, useSideBySide } from '../use-layout.ts'
 
 export interface ScreenProps {
   readonly title?: string | undefined
@@ -88,6 +88,7 @@ export function Screen({
   const bottom = useBottomInset()
   const foot = footer === undefined ? { paddingBottom: space.lg + bottom } : null
   const desk = useLayout() === 'tablet'
+  const sideBySide = useSideBySide()
   const wide = wideAsked || columns !== undefined
   // What stands beside the main column here, if anything.
   const beside =
@@ -137,7 +138,10 @@ export function Screen({
     </Stack>
   )
 
-  const split = desk && columns !== undefined && beside !== null
+  // A pane stays beside its list wherever the sidebar is — a row opens into it; a side, only where
+  // two columns have room (`useSideBySide`), and under the main where they have not.
+  const split =
+    desk && columns !== undefined && beside !== null && ('pane' in columns || sideBySide)
   // Under a status bar drawn over the page, the title sits just below it, not a full step down
   // (#61). The page itself starts below the bar: nothing scrolls under the clock, where iOS 26+
   // blurs whatever page it finds.
