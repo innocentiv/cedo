@@ -245,6 +245,12 @@ WebView loses the session it was started from and every journey fails after seve
 
 ## T3 — UI verification
 
+The design's art is compiled from SVG files (ADR-0035), and `apps/app/scripts/design-assets.test.ts`
+holds it: the committed files are what `bun run design:assets` would write now, every muscle is on
+the body map, every area has a glyph, and the icons are exactly the manifest's. It reads data, not
+components. Every part of the kit is drawn on `/kit`, which the route sweep renders and the gallery
+photographs first.
+
 Planned with the frontend (`docs/08-frontend.md`). Deliberately not behaviour tests: they check that
 every route renders, that nothing throws, and what it looks like. Every e2e test fails automatically
 on any console error, and always writes a screenshot the AI reads back. See

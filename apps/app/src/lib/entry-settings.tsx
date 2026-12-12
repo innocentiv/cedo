@@ -141,7 +141,7 @@ function Placed({
         <Stack direction="row" align="center" gap="sm">
           {at.entry === 0 ? null : (
             <IconButton
-              name="up"
+              name="move-up"
               label="Earlier in the day"
               onPress={move(at.entry - 1)}
               testID={`${id}-up`}
@@ -149,7 +149,7 @@ function Placed({
           )}
           {at.entry === day.entries.length - 1 ? null : (
             <IconButton
-              name="down"
+              name="move-down"
               label="Later in the day"
               onPress={move(at.entry + 1)}
               testID={`${id}-down`}

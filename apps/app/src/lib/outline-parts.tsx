@@ -72,7 +72,7 @@ export function DayHead({
       {start}
       {canEdit && moves.up !== undefined ? (
         <IconButton
-          name="up"
+          name="move-up"
           label="Move the day up"
           onPress={moves.up}
           testID={`day-up-${String(index)}`}
@@ -80,7 +80,7 @@ export function DayHead({
       ) : null}
       {canEdit && moves.down !== undefined ? (
         <IconButton
-          name="down"
+          name="move-down"
           label="Move the day down"
           onPress={moves.down}
           testID={`day-down-${String(index)}`}

@@ -21,7 +21,7 @@ export function MuscleFilter({
   const columns = useLayout() === 'tablet' ? 3 : 2
   return (
     <FilterSheet
-      icon="muscle"
+      icon="filter-muscle"
       label="Muscles"
       // Unnarrowed, it says only what it narrows: short enough for a third of a phone's width.
       value={MUSCLES.find((m) => m.slug === value)?.name ?? 'Muscles'}

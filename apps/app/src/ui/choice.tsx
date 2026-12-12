@@ -125,7 +125,6 @@ function Select<T extends string>({
             {chosen?.label ?? 'Choose'}
           </Text>
         </Stack>
-        {disabled ? null : <Icon name={open ? 'up' : 'down'} />}
       </Pressable>
       {open ? (
         <View style={styles.list}>

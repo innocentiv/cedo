@@ -79,7 +79,7 @@ export function AfterSet({
         )}
         {rest === null ? null : (
           <IconButton
-            name="skip"
+            name="skip-rest"
             label="Skip the rest"
             raised
             onPress={rest.onSkip}

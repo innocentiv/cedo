@@ -53,7 +53,7 @@ export function EquipmentFilter({
   if (filter.described !== true) return null
   return (
     <FilterSheet
-      icon="equipment"
+      icon="filter-equipment"
       label="Equipment"
       value={SHOWING.find((s) => s.value === filter.showing)?.label ?? ''}
       active={filter.showing !== 'doable'}

@@ -59,7 +59,7 @@ export function VideoPlayer({
           )}
           <View style={styles.mark}>
             <View style={styles.disc}>
-              <Icon name="play" tone="onAccent" />
+              <Icon name="video" tone="onAccent" />
             </View>
           </View>
         </Pressable>

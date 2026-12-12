@@ -48,7 +48,7 @@ export function ReturnBar({
         <Text variant="mono" tone="onAccent">
           {clock}
         </Text>
-        <Icon name="forward" tone="onAccent" />
+        <Icon name="start" tone="onAccent" />
       </Stack>
     </Pressable>
   )

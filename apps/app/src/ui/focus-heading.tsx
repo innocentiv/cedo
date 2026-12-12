@@ -29,7 +29,7 @@ export function FocusHeading({
         </Stack>
         {onHowTo === undefined ? null : (
           <IconButton
-            name="info"
+            name="how-to"
             label="How to do it"
             edge="end"
             onPress={onHowTo}

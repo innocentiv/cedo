@@ -57,7 +57,7 @@ another screen, and the row open in the pane is marked with the raised colour. A
   one exception: the block at the top of the running session is filled with the current exercise's
   area colour, with ink text and ink icons on it. The rest of that screen stays dark.
 - **Chalk brightness** is an amount of work: the body map's fills, effort bars. Untouched is
-  `#3b3c42`.
+  `#3e3f45`, as `body.svg` draws it.
 - **Green** `#2fbf6c` is a personal best, always with the personal-best trophy. Never the letters
   "PB".
 - **Red** `#e0393e` is destructive or an error, nothing else.

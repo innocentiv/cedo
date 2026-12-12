@@ -9,9 +9,9 @@ export interface PinButtonProps {
 }
 
 /**
- * Pins what you can see, or unpins it — for the "Pinned" filter of the list it is in. A star, small
- * beside which group it is in: rarely used, so it takes no line of its own. Filled in the accent
- * while pinned, said aloud as what a tap does. Inert while the last tap is in flight, so a double tap
+ * Pins what you can see, or unpins it — for the "Pinned" filter of the list it is in. A pin, small
+ * beside which group it is in: rarely used, so it takes no line of its own. In the accent while
+ * pinned, said aloud as what a tap does. Inert while the last tap is in flight, so a double tap
  * does not pin and unpin. Its refusal is shown by the line it sits in.
  */
 export function PinButton({
@@ -23,7 +23,7 @@ export function PinButton({
 }: PinButtonProps): React.JSX.Element {
   return (
     <IconButton
-      name={pinned ? 'starred' : 'star'}
+      name="pin"
       label={pinned ? 'Unpin' : 'Pin'}
       tone={pinned ? 'accent' : 'muted'}
       size="small"

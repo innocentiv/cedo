@@ -36,7 +36,7 @@ export function Stepper({
     <Stack direction="row" align="flex-start" gap="sm">
       <Stack justify="center" style={styles.level}>
         <IconButton
-          name="minus"
+          name="remove"
           label="One step less"
           raised
           onPress={step(-1)}
@@ -55,7 +55,7 @@ export function Stepper({
       </Stack>
       <Stack justify="center" style={styles.level}>
         <IconButton
-          name="plus"
+          name="add"
           label="One step more"
           raised
           onPress={step(1)}

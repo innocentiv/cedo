@@ -423,12 +423,12 @@ export const planEditor = (page: Page) => {
     /** The workout's notes as they read, folded or not: all of their text is laid out. */
     notesRead: async (): Promise<string | null> => await page.text('workout-notes-read'),
     /**
-     * What the notes' fold offers, as its chevron is named aloud — `Show all`, `Show less` — or
-     * null, when nothing is folded.
+     * What the notes' fold offers, as its button says it — `Show all`, `Show less` — or null, when
+     * nothing is folded.
      */
     notesFold: async (): Promise<string | null> => {
       const said = await page.evaluate(
-        `document.querySelector('[data-testid="workout-notes-fold"]')?.getAttribute('aria-label') ?? null`,
+        `document.querySelector('[data-testid="workout-notes-fold"]')?.innerText.trim() ?? null`,
       )
       return typeof said === 'string' ? said : null
     },

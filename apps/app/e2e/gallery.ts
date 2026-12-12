@@ -717,7 +717,12 @@ for (const [name, layout] of layouts) {
       async (page) => {
         await page.goto('/login')
         await page.waitFor('login-screen')
-        await photograph(page, name, '00-login')      },
+        await photograph(page, name, '00-login')
+        // The kit's parts, read against docs/design/mocks/design-kit.html.
+        await page.goto('/kit')
+        await page.waitFor('kit-screen')
+        await photograph(page, name, '00-kit')
+      },
       { layout },
     )
     const world = await seed()

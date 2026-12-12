@@ -13,8 +13,10 @@
     ".artifacts",
     "apps/api/drizzle",
     "**/*.md",
-    "docs/design/mocks"
+    "docs/design/mocks",
+    "**/*.generated.ts"
   ],
+  "// generated": "A *.generated.ts file is written by a script and compared, byte for byte, with what that script would write now (apps/app/scripts/design-assets.ts): formatting it would make every comparison fail.",
   "// mocks": "docs/design/mocks holds the approved design as standalone pages, generated from the design canvas. They are a record, kept exactly as approved, and nobody edits them by hand.",
   "// markdown": "Markdown is excluded deliberately. oxfmt pads every table cell to align pipes, which is cosmetic but rewrites the exact text of the docs \u2014 the files edited most often in this repo \u2014 so every later edit misses its match. Prose has no correctness dimension for a formatter to enforce."
 }

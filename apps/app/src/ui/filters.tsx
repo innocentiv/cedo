@@ -147,7 +147,6 @@ function FilterTrigger({
           {value}
         </Text>
       </View>
-      <Icon name="down" size="small" tone={active ? 'onAccent' : 'muted'} />
     </Pressable>
   )
 }

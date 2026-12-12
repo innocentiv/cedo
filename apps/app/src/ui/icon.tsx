@@ -1,61 +1,20 @@
 import { Pressable, StyleSheet } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
-import { CONTROL_HEIGHT, ICON_SIZE, LOG_CONTROL_HEIGHT, color, radius, stroke } from './tokens.ts'
-
-/** A star's outline: drawn as `star`, filled as `starred`. */
-const STAR =
-  'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'
+import Svg from 'react-native-svg'
+import { ArtShape } from './art/art.tsx'
+import { ICONS } from './art/icons.generated.ts'
+import { CONTROL_HEIGHT, ICON_SIZE, LOG_CONTROL_HEIGHT, color, radius } from './tokens.ts'
 
 /**
- * The few glyphs the app draws, on a 24-point grid with a 2-point round stroke — one hand, so they
- * read as a set. Drawn here rather than taken from an icon font: a font is a download for a dozen
- * shapes, and one with a missing glyph falls back to whatever the device has.
+ * An icon of the set (`assets/design/icons/`), by the one meaning `manifest.json` gives its name:
+ * solid shapes in the colour of the text beside it, a part tinted. A name the set lacks fails `tsc`;
+ * a meaning it lacks is drawn into the set first, never borrowed (docs/design/README.md, "Icons").
  */
-const GLYPHS = {
-  back: ['M15 18l-6-6 6-6'],
-  close: ['M18 6L6 18', 'M6 6l12 12'],
-  // An arrow turning back, not a circle: a circle reads as reload.
-  undo: ['M9 17l-5-5 5-5', 'M4 12h11a5 5 0 0 1 5 5v2'],
-  remove: [
-    'M3 6h18',
-    'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6',
-    'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
-    'M10 11v6',
-    'M14 11v6',
-  ],
-  up: ['M18 15l-6-6-6 6'],
-  down: ['M6 9l6 6 6-6'],
-  forward: ['M5 12h14', 'M12 5l7 7-7 7'],
-  // Skip forward: a step ahead, and the bar it stops at — a player's, so it reads as "past this".
-  skip: ['M5 5l10 7-10 7z', 'M19 5v14'],
-  info: ['M12 16v-4', 'M12 8h.01', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'],
-  plus: ['M12 5v14', 'M5 12h14'],
-  minus: ['M5 12h14'],
-  check: ['M20 6L9 17l-5-5'],
-  // The list filters' (#52), after Lucide's (ISC): who owns it, what it works, what it needs.
-  group: [
-    'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
-    'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
-    'M22 21v-2a4 4 0 0 0-3-3.87',
-    'M16 3.13a4 4 0 0 1 0 7.75',
-  ],
-  muscle: [
-    'M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1',
-    'M15 14a5 5 0 0 0-7.584 2',
-    'M9.964 6.825C8.019 7.977 9.5 13 8 15',
-  ],
-  equipment: ['M6 12h12', 'M6 7v10', 'M3 9v6', 'M18 7v10', 'M21 9v6'],
-  // Pinned or not, and moved to another group — after Lucide's (ISC), small beside who owns it.
-  star: [STAR],
-  transfer: ['M16 3l4 4-4 4', 'M20 7H4', 'M8 21l-4-4 4-4', 'M4 17h16'],
-  // Writing what is read (#51) — after Lucide's pencil (ISC), small beside the notes.
-  edit: [
-    'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
-    'M15 5l4 4',
-  ],
-} as const
+export type IconName = keyof typeof ICONS
 
-export type IconName = keyof typeof GLYPHS | 'more' | 'play' | 'starred'
+/** Every icon of the set, in the manifest's order: what `/kit` shows. */
+export const ICON_NAMES: readonly IconName[] = Object.keys(ICONS).filter(
+  (name): name is IconName => name in ICONS,
+)
 
 const TINT = {
   default: color.text,
@@ -76,29 +35,9 @@ export function Icon({
   readonly tone?: keyof typeof TINT
   readonly size?: keyof typeof SIZE
 }): React.JSX.Element {
-  const tint = TINT[tone]
   return (
-    <Svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 24 24" fill="none">
-      {name === 'more' ? (
-        [5, 12, 19].map((cx) => <Circle key={cx} cx={cx} cy={12} r={1.75} fill={tint} />)
-      ) : name === 'play' ? (
-        // Filled, as every player's is: an outline reads as a shape, not as Play.
-        <Path d="M8 5v14l11-7z" fill={tint} />
-      ) : name === 'starred' ? (
-        // The star filled: pinned, where the outline is not.
-        <Path d={STAR} fill={tint} stroke={tint} strokeWidth={stroke.bold} strokeLinejoin="round" />
-      ) : (
-        GLYPHS[name].map((d) => (
-          <Path
-            key={d}
-            d={d}
-            stroke={tint}
-            strokeWidth={stroke.bold}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))
-      )}
+    <Svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 24 24" color={TINT[tone]}>
+      <ArtShape node={ICONS[name]} />
     </Svg>
   )
 }

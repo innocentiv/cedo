@@ -49,6 +49,7 @@
     ".tsbuild",
     "apps/api/drizzle",
     "**/*.d.ts",
+    "**/*.generated.ts",
     "apps/api/drizzle.config.ts"
   ],
   "overrides": [

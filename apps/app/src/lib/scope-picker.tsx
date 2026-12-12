@@ -52,7 +52,7 @@ export function ScopePicker({
   )
   return (
     <FilterSheet
-      icon="group"
+      icon="filter-group"
       label="Show"
       // Not among them only while your groups load, or after you leave the one chosen.
       value={chosen?.label ?? 'A group'}

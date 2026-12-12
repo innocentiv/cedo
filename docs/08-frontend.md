@@ -1102,6 +1102,7 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 bun run shot /exercises            # render, screenshot to .artifacts/, print console errors
 bun run shot /workouts --tablet
 bun run gallery                    # every screen in use, mobile and desktop, to .artifacts/gallery/
+bun run shot /kit --anonymous      # every part of the design kit, drawn by the app's own parts
 bun run e2e                        # static routes at phone width, the tablet shell, the journeys;
                                    # fails on any console error, including any failed read
 ```
@@ -1116,7 +1117,10 @@ session half done with rest running, an exercise with a video, a coach's club â€
 every screen and the states inside them (the picker open, a set mid-rest) at a phone's width and a
 laptop's, each down to its end, a frame per viewport â€” every scroller on screen scrolled together,
 so a desktop's two columns read side by side as they are laid out. `.artifacts/gallery/index.html`
-lays mobile and desktop side by side. `--only <state>` and `--layout mobile|desktop` narrow it. An
+lays mobile and desktop side by side. `--only <state>` and `--layout mobile|desktop` narrow it.
+`--out <dir>` writes to `.artifacts/<dir>` instead, and `--before <dir>` lays an earlier gallery's
+frames beside the new ones, state by state: a restyle is read against what it replaced. Its first
+state is `/kit`, the design kit drawn by the app's own parts (ADR-0017, amended). An
 empty account cut at the fold hid every problem in `docs/ux/2026-10-ui-review.md`; this is what
 found them.
 

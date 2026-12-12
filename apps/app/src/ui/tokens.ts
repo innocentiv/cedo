@@ -73,6 +73,37 @@ export const brand = {
   floor: color.bg,
 } as const
 
+/**
+ * The design's art (ADR-0033). An area's colour is only ever the fill of its tile, a segment of a
+ * mix, or a legend's dot — never text, a button or a border. The body map is lit in chalk, brighter
+ * for more work, never in an area's colour.
+ */
+export const art = {
+  /** What is drawn on an area's colour, as text is on yellow: the floor's colour. */
+  ink: color.accentText,
+  area: {
+    legs: '#ff6b3d',
+    hips: '#2ec4b6',
+    back: '#a98bff',
+    chest: '#4ea8ff',
+    arms: '#ff7eb8',
+    core: '#9bd55a',
+  },
+  /** As `assets/design/body/body.svg` draws it: skin, a muscle not worked, the seams between them. */
+  body: {
+    skin: '#303136',
+    unlit: '#3e3f45',
+    seam: '#25262a',
+    seamWidth: 1.2,
+    /** Chalk, from the least work to the most. */
+    chalk: ['#6f6b64', '#ece8e1'],
+  },
+  /** An area's tile: its glyph and its corner, each a share of the tile's side. */
+  tile: { glyph: 0.6, corner: 0.27 },
+  /** A mix of areas: a bar of segments, each with its corners, a little apart. */
+  mix: { thickness: 8, gap: 3, corner: 4, dot: 8, dotCorner: 2 },
+} as const
+
 /** A four-point scale. Anything between two steps is a design decision nobody made on purpose. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const
 

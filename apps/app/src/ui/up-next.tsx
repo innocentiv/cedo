@@ -107,7 +107,7 @@ export function AddRow({
       testID={testID}
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >
-      <Icon name="plus" tone="muted" />
+      <Icon name="add" tone="muted" />
       <Text variant="label" tone="muted">
         {title}
       </Text>

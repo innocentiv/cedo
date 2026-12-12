@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { IconButton } from './icon.tsx'
+import { Button } from './button.tsx'
 import { Stack } from './stack.tsx'
 import { color, type } from './tokens.ts'
 
@@ -53,9 +53,9 @@ export function Folded({
         <Stack direction="row" align="center">
           <View style={styles.side} />
           {folds ? (
-            <IconButton
-              name={open ? 'up' : 'down'}
-              label={open ? 'Show less' : 'Show all'}
+            <Button
+              title={open ? 'Show less' : 'Show all'}
+              variant="secondary"
               size="small"
               onPress={() => {
                 setOpen(!open)
