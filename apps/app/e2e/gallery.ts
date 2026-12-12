@@ -581,8 +581,17 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.waitFor('plan-entry-0-0')
   await snap('06-workout-entry')
   // A double ramping its reps in reserve by set, then Change open on it (ADR-0026).
+  // Gone before the next tap: closing hands focus back to the row that opened it, which scrolls.
+  const closeEntry = async () => {
+    if (!(await page.shown('entry-sheet'))) return
+    await page.click('[data-testid="entry-sheet-close"]')
+    await page.until(
+      async () => await page.shown('entry-sheet'),
+      (open) => !open,
+    )
+  }
   const entry = async (line: string, state: string) => {
-    if (await page.shown('entry-sheet')) await page.click('[data-testid="entry-sheet-close"]')
+    await closeEntry()
     await page.click(`[data-testid="plan-line-${line}"]`)
     await page.waitFor(`plan-entry-${line}`)
     await snap(state)
@@ -594,7 +603,7 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.click('[data-testid="plan-entry-0-1-change-cancel"]')
   // Manual: a top set and its back-offs, a line each.
   await entry('1-0', '06d-workout-entry-manual')
-  if (await page.shown('entry-sheet')) await page.click('[data-testid="entry-sheet-close"]')
+  await closeEntry()
   await page.click('[data-testid="add-entry-0"]')
   await page.waitFor('exercise-picker')
   await snap('07-workout-edit-picker')

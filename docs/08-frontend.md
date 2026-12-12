@@ -72,7 +72,7 @@ src/ui/controls/             button, nav-button, confirm-, remove- and pin-butto
                              segmented, input, number-input, use-focus, growing- and
                              dimension-input, done-bar, stepper, timer-button, filters
 src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options;
-                             add-row, set-row (a finished session's set), stats
+                             set-row (a finished session's set), stats
 src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
                              of their own once their phase of the redesign lands: the logger,
   library/ progress/         the entry editor, the pickers, the trend

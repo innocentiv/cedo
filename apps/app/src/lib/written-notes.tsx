@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { notesToKeep } from '@cedo/contract'
-import { Card, Folded, IconButton, Input, Prose, Stack, Text } from '../ui/index.ts'
+import { Card, Folded, Icon, IconButton, Input, Prose, Stack, Text } from '../ui/index.ts'
 
 /**
  * Notes read first, and written on request (#51): whoever may change them sees them as everyone
@@ -12,6 +12,7 @@ export function WrittenNotes({
   onKeep,
   canEdit,
   placeholder,
+  heading,
   fold,
   testID,
 }: {
@@ -20,6 +21,8 @@ export function WrittenNotes({
   readonly onKeep: (notes: string | null) => void
   readonly canEdit: boolean
   readonly placeholder: string
+  /** Said above them, beside their glyph, with Edit at its end: a plan's notes. */
+  readonly heading?: string
   /** The lines shown before Show all, where the notes would push what follows them away. */
   readonly fold?: number
   readonly testID: string
@@ -83,15 +86,29 @@ export function WrittenNotes({
       </Card>
     )
   }
+  const editButton = canEdit ? edit('Edit notes', 'edit') : undefined
   return (
     <Card>
-      <Folded
-        lines={fold ?? Number.POSITIVE_INFINITY}
-        action={canEdit ? edit('Edit notes', 'edit') : undefined}
-        testID={testID}
-      >
-        <Prose text={shown} testID={`${testID}-read`} />
-      </Folded>
+      <Stack gap="label">
+        {heading === undefined ? null : (
+          <Stack direction="row" align="center" gap="label">
+            <Icon name="notes" tone="muted" />
+            <Stack grow>
+              <Text variant="rowTitle" tone="muted">
+                {heading}
+              </Text>
+            </Stack>
+            {editButton}
+          </Stack>
+        )}
+        <Folded
+          lines={fold ?? Number.POSITIVE_INFINITY}
+          action={heading === undefined ? editButton : undefined}
+          testID={testID}
+        >
+          <Prose text={shown} testID={`${testID}-read`} />
+        </Folded>
+      </Stack>
     </Card>
   )
 }

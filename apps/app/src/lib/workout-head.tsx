@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { type Workout, type WorkoutUpdate, nameToKeep } from '@cedo/contract'
 import { useUpdateWorkout } from '../api/queries.ts'
-import { IconButton, Input, Stack, Text } from '../ui/index.ts'
+import { Card, IconButton, Input, Stack, Text } from '../ui/index.ts'
+import { PlanMenu, WorkoutPlace } from './workout-menu.tsx'
 import type { PlanEditor } from './use-plan-editor.ts'
 import { useSubmit } from './use-submit.ts'
 import { WrittenNotes } from './written-notes.tsx'
@@ -24,9 +25,10 @@ function useWorkoutPatch(workoutId: string): {
 }
 
 /**
- * A workout's page's heading (#26): back, and its name — edited where it is read, kept as the field
- * is left. The screen's heading, as any screen's title is: on a desktop across both columns, pinned
- * above them, never cut to the width of the outline.
+ * A workout's page's heading (#26): back, its name — edited where it is read, kept as the field is
+ * left — and its menu; under them, where it is and whether it is pinned. The screen's heading, as
+ * any screen's title is: on a desktop across both columns, pinned above them, never cut to the
+ * width of the outline.
  */
 export function WorkoutTitle({
   workout,
@@ -39,6 +41,7 @@ export function WorkoutTitle({
 }): React.JSX.Element {
   const { keep, error } = useWorkoutPatch(workout.id)
   const [name, setName] = useState(workout.name)
+  const [menu, setMenu] = useState(false)
   return (
     <Stack gap="tight">
       <Stack direction="row" align="center" gap="label">
@@ -55,7 +58,7 @@ export function WorkoutTitle({
               value={name}
               onChangeText={setName}
               autoCapitalize="sentences"
-              look="title"
+              look="titleCompact"
               onBlur={() => {
                 const kept = nameToKeep(name, workout.name)
                 if (kept === undefined) setName(workout.name)
@@ -64,10 +67,26 @@ export function WorkoutTitle({
               testID="workout-name-edit"
             />
           ) : (
-            <Text variant="title">{workout.name}</Text>
+            <Text variant="titleCompact">{workout.name}</Text>
           )}
         </Stack>
+        <IconButton
+          name="more"
+          label="Plan menu"
+          onPress={() => {
+            setMenu(true)
+          }}
+          testID="workout-menu-open"
+        />
       </Stack>
+      <WorkoutPlace workout={workout} />
+      <PlanMenu
+        workout={workout}
+        open={menu}
+        onClose={() => {
+          setMenu(false)
+        }}
+      />
       {error === null ? null : (
         <Text variant="caption" tone="danger" testID="workout-name-error">
           {error}
@@ -106,6 +125,7 @@ export function WorkoutHead({
         }}
         canEdit={status !== null}
         placeholder="How this workout is run: effort, progression, a bad day"
+        heading="Notes"
         fold={NOTES_FOLD}
         testID="workout-notes"
       />
@@ -126,12 +146,26 @@ export function WorkoutHead({
  */
 function PlanStatus({ status }: { readonly status: PlanEditor['status'] }): React.JSX.Element {
   const { issues, said, saving } = status
+  const told = <Told issues={issues} said={said} saving={saving} />
+  // Ringed in red while something is wrong: the plan on screen is not the one kept.
+  return issues.length > 0 || said !== null ? <Card refused>{told}</Card> : told
+}
+
+function Told({
+  issues,
+  said,
+  saving,
+}: {
+  readonly issues: readonly string[]
+  readonly said: string | null
+  readonly saving: boolean
+}): React.JSX.Element {
   return (
     // Busy while a change is on its way — said to assistive tech, not on screen: a plan saved as
     // it is edited says nothing until something is wrong, as notes kept as they are left do.
     <Stack gap="tight" busy={saving} testID="plan-status">
       {issues.length === 0 ? null : (
-        <Text variant="caption" tone="danger">
+        <Text variant="rowTitle" tone="danger">
           Not saved
         </Text>
       )}

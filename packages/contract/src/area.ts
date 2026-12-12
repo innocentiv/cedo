@@ -87,6 +87,24 @@ export function muscleSets(worked: readonly Worked[]): MuscleSets[] {
     .toSorted(byMostSets)
 }
 
+/**
+ * What a day of a plan works as it is written — in the editor, before it is saved: each entry's
+ * working sets by its exercise's muscles (`muscleSets`). An exercise out of reach has none, and adds
+ * nothing, as the server counts it.
+ */
+export const plannedSets = (
+  entries: readonly {
+    readonly muscles: readonly MuscleLoad[] | undefined
+    readonly sets: readonly { readonly isWarmup: boolean }[]
+  }[],
+): MuscleSets[] =>
+  muscleSets(
+    entries.map((e) => ({
+      muscles: e.muscles ?? [],
+      sets: e.sets.filter((s) => !s.isWarmup).length,
+    })),
+  )
+
 /** A muscle's bar: its name, its sets to a tenth, and its share of the most worked. */
 export interface MuscleBar {
   readonly muscle: MuscleSlug

@@ -1,17 +1,11 @@
 import { useState } from 'react'
 import type { Workout } from '@cedo/contract'
-import { Card, Screen, Sheet, Stack, Text, useLayout } from '../ui/index.ts'
-import { EntrySettings } from './entry-settings.tsx'
+import { Screen, Stack, Text, useLayout } from '../ui/index.ts'
+import { EntryPane, EntrySheet, chosenEntry } from './entry-place.tsx'
 import { ExercisePicker } from './exercise-picker.tsx'
-import { entryAt, withEntriesAdded } from './plan-draft.ts'
+import { withEntriesAdded } from './plan-draft.ts'
 import { usePlanEditor } from './use-plan-editor.ts'
-import {
-  CopyFooter,
-  DeleteWorkout,
-  InProgress,
-  WorkoutOwnership,
-  useStartDay,
-} from './workout-actions.tsx'
+import { CopyFooter, DeleteWorkout, InProgress, useStartDay } from './workout-actions.tsx'
 import { WorkoutHead, WorkoutTitle } from './workout-head.tsx'
 import { Outline } from './workout-outline.tsx'
 
@@ -56,21 +50,10 @@ export function WorkoutBody({
     )
   }
 
-  const at = selected === null ? null : entryAt(days, selected)
-  const chosen = at === null ? undefined : days[at.day]?.entries[at.entry]
-  const exercise = chosen === undefined ? undefined : editor.library.get(chosen.exerciseId)
-  const settings =
-    at === null || exercise === undefined ? null : (
-      <EntrySettings
-        key={selected ?? ''}
-        workoutId={workout.id}
-        canEdit={workout.canEdit}
-        days={days}
-        at={at}
-        exercise={exercise}
-        onChange={editor.change}
-      />
-    )
+  const { exercise, settings } = chosenEntry(workout, editor, selected)
+  const close = () => {
+    setSelected(null)
+  }
   const outline = (
     <>
       {starting.error === null ? null : <Text tone="danger">{starting.error}</Text>}
@@ -92,7 +75,6 @@ export function WorkoutBody({
 
   const page = (
     <Stack gap="group">
-      <WorkoutOwnership workout={workout} />
       <WorkoutHead
         // Notes saved elsewhere are shown by `WrittenNotes` itself — unless they are being written
         // here: no key on them, which would remount it and lose the words being typed (#51).
@@ -121,45 +103,19 @@ export function WorkoutBody({
       // height from the pane. A reader opens an entry too: the plan said, and their own target.
       columns={{
         main: page,
-        pane: <EntryPane name={exercise?.name}>{settings}</EntryPane>,
+        pane: (
+          <EntryPane exercise={exercise} onClose={close}>
+            {settings}
+          </EntryPane>
+        ),
         chosen: selected,
       }}
     >
       {desk ? null : (
-        <Sheet
-          open={settings !== null}
-          onClose={() => {
-            setSelected(null)
-          }}
-          title={exercise?.name ?? ''}
-          testID="entry-sheet"
-        >
+        <EntrySheet exercise={exercise} onClose={close}>
           {settings}
-        </Sheet>
+        </EntrySheet>
       )}
     </Screen>
-  )
-}
-
-/** The entry chosen, beside the outline on a desktop: its settings, or a line until there is one. */
-function EntryPane({
-  name,
-  children,
-}: {
-  readonly name: string | undefined
-  /** Its settings, or `null` while nothing is chosen. */
-  readonly children: React.ReactNode
-}): React.JSX.Element {
-  return (
-    <Card testID="entry-panel">
-      {children === null ? (
-        <Text tone="muted">Choose an exercise to change what it asks.</Text>
-      ) : (
-        <Stack gap="group">
-          <Text variant="heading">{name}</Text>
-          {children}
-        </Stack>
-      )}
-    </Card>
   )
 }

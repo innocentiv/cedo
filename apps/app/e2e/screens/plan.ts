@@ -37,9 +37,16 @@ const planEntry = (page: Page, day: number, index: number) => {
   return {
     /** Taps its line, opening its settings: in a sheet on a phone, the pane on a desktop. */
     open,
-    /** Its line in the outline, as it reads: the exercise, what it prescribes, how it progresses. */
-    text: async (): Promise<string> =>
-      (await page.text(`plan-line-${String(day)}-${String(index)}`)) ?? '',
+    /**
+     * Its row in the outline, as it reads, a line at a time joined by ` | `: the exercise, what it
+     * prescribes, how it progresses and its next target.
+     */
+    text: async (): Promise<string> => {
+      const said = await page.evaluate(
+        `document.querySelector('[data-testid="plan-line-${String(day)}-${String(index)}"]')?.innerText.split('\\n').map((l) => l.trim()).filter((l) => l !== '').join(' | ') ?? ''`,
+      )
+      return typeof said === 'string' ? said : ''
+    },
     has: async (field: EntryField): Promise<boolean> => {
       await open()
       return await page.exists(`${id}-${field}`)
@@ -232,7 +239,10 @@ export const workouts = (page: Page) => {
   }
   return {
     /** Which group the open plan is in, and transferring it to another. */
-    placement: placement(page, 'workout-transfer', 'workout-pin'),
+    placement: placement(page, 'workout-transfer', 'workout-pin', {
+      button: 'workout-menu-open',
+      sheet: 'workout-menu',
+    }),
     /** Opens the first plan in the list on screen. */
     openFirst: async (): Promise<void> => {
       const row = await page.waitForSelector('[data-testid^="workout-row-"]')

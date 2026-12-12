@@ -1,16 +1,12 @@
 import { useRouter } from 'expo-router'
-import type { Workout } from '@cedo/contract'
 import {
   useDeleteWorkout,
   useDuplicateWorkout,
-  useFavouriteWorkout,
   useSessions,
   useStartSession,
-  useTransferWorkout,
 } from '../api/queries.ts'
 import { Button, Card, ConfirmButton, Stack, Text } from '../ui/index.ts'
 import { DuplicateIntoMyGroup } from './duplicate-into-my-group.tsx'
-import { OwnershipLine, usePinning } from './ownership-line.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**
@@ -76,24 +72,6 @@ export function CopyFooter({ workoutId }: { readonly workoutId: string }): React
 }
 
 /**
- * Under a workout's name (#26): which group it is in, then a star pinning it and a transfer to
- * another group — one quiet line, both rarely used.
- */
-export function WorkoutOwnership({ workout }: { readonly workout: Workout }): React.JSX.Element {
-  const transfer = useTransferWorkout()
-  const pinning = usePinning(useFavouriteWorkout(), workout, 'workout-pin')
-  return (
-    <OwnershipLine
-      ownerGroupId={workout.ownerGroupId}
-      canEdit={workout.canEdit}
-      transfer={async (toGroupId) => await transfer.mutateAsync({ id: workout.id, toGroupId })}
-      pin={pinning}
-      testID="workout-transfer"
-    />
-  )
-}
-
-/**
  * Deleting a workout, under its outline (#26) — asked twice; the sessions trained from it stay in
  * history, no longer pointing at a plan. Only for who edits it.
  */
@@ -109,6 +87,7 @@ export function DeleteWorkout({
   return (
     <ConfirmButton
       title="Delete workout"
+      icon="remove"
       busy={busy}
       error={error}
       onConfirm={async () => {

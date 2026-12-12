@@ -139,7 +139,6 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Chip` | `selected` | multi-select: muscles, equipment |
 | `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
 | `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `note` (a line of its own: a session's bests), `opens`, `chosen`, `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it; boxed, the session's day and its sets |
-| `AddRow` | `title` | adding one to a list at its foot: a plan's day, an entry |
 | `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
 | `Card` | `list`, `onPress` | a surface acted on as one |
 | `Section` | `title`, `line`, `action` | the parts of a screen |

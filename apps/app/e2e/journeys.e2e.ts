@@ -1194,8 +1194,8 @@ test(
       await app.planEditor.save()
       await app.workouts.openFirst()
 
-      // "4 sets · …", and not "14 sets · …" — hence the digit boundary.
-      expect(await app.workouts.detailText()).toMatch(/(?:^|\D)4 sets · /u)
+      // "4 sets, …", and not "14 sets, …" — hence the digit boundary.
+      expect(await app.workouts.detailText()).toMatch(/(?:^|\D)4 sets, /u)
     })
   },
   E2E_TIMEOUT_MS,
@@ -2540,9 +2540,8 @@ test(
 
       await page.goto('/workouts')
       await app.workouts.openFirst()
-      // Where it is and its star, one quiet line under its name — not a button of its own.
-      expect(await app.workouts.placement.oneLine()).toBe(true)
-      expect(await app.workouts.placement.quiet()).toBe(true)
+      // Where it is, under its name; pinning it, from its menu — rarely done.
+      expect(await app.workouts.placement.owner()).toBe('In your personal group')
       await app.workouts.placement.pin()
       expect(await app.workouts.listed('favourites')).toEqual(['Push Day'])
     })
@@ -3355,7 +3354,7 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       expect(await bench.text()).toContain(
-        '3 sets · 8 × 60 kg · Double 8–12, +2.5 kg · next 10 × 60 kg',
+        '3 sets, 8 × 60 kg | Double 8–12, +2.5 kg | next 10 × 60 kg',
       )
       expect(await bench.next()).toBe('10 × 60 kg')
 
@@ -3370,7 +3369,7 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       await page.until(bench.next, (next) => next === '11 × 60 kg')
-      expect(await bench.text()).toContain('3 sets · 8 × 60 kg')
+      expect(await bench.text()).toContain('3 sets, 8 × 60 kg')
       // Change: where the athlete says they are, inside the range.
       await bench.changeReps(12)
       await page.until(bench.next, (next) => next === '12 × 60 kg')
@@ -3452,7 +3451,7 @@ test(
       expect(await bench.asksToAlign()).toBe(true)
       await bench.align('cancel')
       await app.planEditor.saved()
-      expect(await bench.text()).toContain('1 set 6 × 90 kg · 2 sets 8 × 80 kg · Manual')
+      expect(await bench.text()).toContain('1 set 6 × 90 kg, 2 sets 8 × 80 kg | Manual')
 
       await app.workouts.startDay(0)
       const logger = app.session.entry(0)

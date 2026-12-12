@@ -11,6 +11,7 @@ import {
   muscleBars,
   mixLegend,
   muscleSets,
+  plannedSets,
 } from './area.ts'
 import { MUSCLES, type MuscleSets } from './muscle.ts'
 
@@ -280,5 +281,26 @@ describe('what a session worked', () => {
       { muscle: 'gluteus_maximus', name: 'Glute max', sets: '1.3', share: 1.25 / 3 },
     ])
     expect(muscleBars([{ muscle: 'quadriceps', sets: 1 }], 0)).toEqual([])
+  })
+})
+
+describe('what a day works as written', () => {
+  test("counts each entry's working sets by its exercise's muscles; warm-ups and the unseen add none", () => {
+    expect(
+      plannedSets([
+        {
+          muscles: [
+            { muscle: 'quadriceps', loadPct: 60 },
+            { muscle: 'gluteus_maximus', loadPct: 40 },
+          ],
+          sets: [{ isWarmup: true }, { isWarmup: false }, { isWarmup: false }],
+        },
+        { muscles: undefined, sets: [{ isWarmup: false }] },
+        { muscles: [{ muscle: 'quadriceps', loadPct: 100 }], sets: [{ isWarmup: false }] },
+      ]),
+    ).toEqual([
+      { muscle: 'quadriceps', sets: 2.2 },
+      { muscle: 'gluteus_maximus', sets: 0.8 },
+    ])
   })
 })

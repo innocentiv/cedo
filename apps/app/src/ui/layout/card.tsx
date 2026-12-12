@@ -1,19 +1,27 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Row } from '../rows/row.tsx'
 import { Text } from '../text.tsx'
-import { color, radius, space } from '../tokens.ts'
+import { color, radius, space, stroke } from '../tokens.ts'
 
 export interface CardProps {
   readonly children: React.ReactNode
   /** It holds a `List`: its sides padded, its rows running edge to edge between them. */
   readonly list?: boolean
+  /** What it holds went wrong: a plan the server would refuse. Ringed in red, never filled. */
+  readonly refused?: boolean
   readonly onPress?: (() => void) | undefined
   readonly testID?: string | undefined
 }
 
 /** A surface on the floor: radius 20, padded 16 (docs/design/README.md, "Layout"). */
-export function Card({ children, list = false, onPress, testID }: CardProps): React.JSX.Element {
-  const look = [styles.card, list ? styles.list : null]
+export function Card({
+  children,
+  list = false,
+  refused = false,
+  onPress,
+  testID,
+}: CardProps): React.JSX.Element {
+  const look = [styles.card, list ? styles.list : null, refused ? styles.refused : null]
   if (onPress === undefined) {
     return (
       <View testID={testID} style={look}>
@@ -87,5 +95,6 @@ const styles = StyleSheet.create({
     padding: space.lg,
   },
   list: { paddingVertical: space.xs },
+  refused: { borderWidth: stroke.hairline, borderColor: color.danger },
   pressed: { backgroundColor: color.surfaceRaised },
 })

@@ -14,7 +14,7 @@ const count = (n: number): string => `${n} set${n === 1 ? '' : 's'}`
 
 /**
  * The working sets as runs of equal ones, in order — reps in reserve aside, which may ramp under
- * any rule: `3 sets · 10 × 20 kg`, or a top set and its back-offs, `1 set 6 × 90 kg · 2 sets 8 ×
+ * any rule: `3 sets, 10 × 20 kg`, or a top set and its back-offs, `1 set 6 × 90 kg, 2 sets 8 ×
  * 80 kg`. Under a rule every working set asks the same (ADR-0026), so it is one run.
  */
 export function workingRuns(
@@ -25,8 +25,8 @@ export function workingRuns(
   const grouped = runsOf(sets, tracking, unit)
   const [only] = grouped
   if (only === undefined) return 'no working sets'
-  if (grouped.length === 1) return `${count(only.n)} · ${only.effort}`
-  return grouped.map((g) => `${count(g.n)} ${g.effort}`).join(' · ')
+  if (grouped.length === 1) return `${count(only.n)}, ${only.effort}`
+  return grouped.map((g) => `${count(g.n)} ${g.effort}`).join(', ')
 }
 
 /**
@@ -62,23 +62,36 @@ function runsOf(
   return grouped
 }
 
+/** An entry as its outline row says it, in pieces the row lays out (`entryPieces`). */
+export interface EntryPieces {
+  /** Its working sets as runs: `3 sets, 10 × 20 kg` (`workingRuns`). */
+  readonly sets: string
+  /** Its rule in full, Manual too: `Double 8–12, +5 kg`. */
+  readonly rule: string
+  /** Under a rule, the viewer's own target, only when it moved off the plan: `12 × 40 kg`. */
+  readonly next: string | null
+}
+
 /**
- * An entry as its outline line says it (docs/08-frontend.md, "Editing a workout"): its working sets,
- * its rule in full — Manual too — and, under a rule, the viewer's own target after it, only when it
- * moved off the plan: `3 sets · 10 × 20 kg · Double 8–12, +5 kg · next 12 × 40 kg`. Whether it
- * moved is the server's `changed`, not a comparison here: its target is in a weight the equipment
- * loads (#36), the plan as written — 22.5 kg read as 22 has not progressed. A target says no reps
- * in reserve: each set asks the plan's own.
+ * An entry as its outline row says it (docs/08-frontend.md, "Editing a workout"): its working sets,
+ * its rule in full — Manual too — and, under a rule, the viewer's own target, only when it moved
+ * off the plan. Whether it moved is the server's `changed`, not a comparison here: its target is in
+ * a weight the equipment loads (#36), the plan as written — 22.5 kg read as 22 has not progressed.
+ * A target says no reps in reserve: each set asks the plan's own.
  */
-export function entryLine(
+export function entryPieces(
   sets: readonly LineSet[],
   rule: Progression,
   tracking: TrackingMode | null,
   unit: WeightUnit,
   own: { readonly target: Effort; readonly changed: boolean } | null,
-): string {
-  const words = describeProgression(rule, (grams) => formatWeight(grams, unit))
-  const line = `${workingRuns(sets, tracking, unit)} · ${words}`
-  if (rule.kind === 'none' || own === null || !own.changed) return line
-  return `${line} · next ${formatEffort(own.target, tracking, unit)}`
+): EntryPieces {
+  return {
+    sets: workingRuns(sets, tracking, unit),
+    rule: describeProgression(rule, (grams) => formatWeight(grams, unit)),
+    next:
+      rule.kind === 'none' || own === null || !own.changed
+        ? null
+        : formatEffort(own.target, tracking, unit),
+  }
 }

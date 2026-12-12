@@ -13,6 +13,8 @@ export type MetaPiece =
       readonly text: string
       readonly icon?: IconName
       readonly tone?: 'muted' | 'best' | 'default'
+      /** Where a driver reads this piece alone: where a plan is, under its name. */
+      readonly testID?: string
     }
 
 /**
@@ -29,7 +31,12 @@ export function Meta({
   return (
     <View style={styles.line} testID={testID}>
       {pieces.map((piece, at) => {
-        const { text, icon, tone = 'muted' } = typeof piece === 'string' ? { text: piece } : piece
+        const {
+          text,
+          icon,
+          tone = 'muted',
+          testID: pieceID,
+        } = typeof piece === 'string' ? { text: piece } : piece
         return (
           // A line's pieces keep their order: none moves, so its place is who it is.
           // oxlint-disable-next-line react/no-array-index-key
@@ -37,7 +44,7 @@ export function Meta({
             {icon === undefined ? null : (
               <Icon name={icon} size="small" tone={tone === 'best' ? 'best' : 'muted'} />
             )}
-            <Text variant="meta" tone={tone === 'default' ? 'default' : tone}>
+            <Text variant="meta" tone={tone === 'default' ? 'default' : tone} testID={pieceID}>
               {text}
             </Text>
           </View>

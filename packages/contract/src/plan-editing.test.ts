@@ -285,9 +285,9 @@ describe('a prescription in one line', () => {
       { isWarmup: false, target: target(6, 20_000) },
       { isWarmup: false, target: target(6, 20_000) },
     ]
-    expect(formatPrescription(sets, 'bodyweight_reps', 'kg')).toBe('2 sets · 6 × bodyweight +20 kg')
+    expect(formatPrescription(sets, 'bodyweight_reps', 'kg')).toBe('2 sets, 6 × bodyweight +20 kg')
     // An unavailable exercise: as measured.
-    expect(formatPrescription(sets, null, 'kg')).toBe('2 sets · 6 × 20 kg')
+    expect(formatPrescription(sets, null, 'kg')).toBe('2 sets, 6 × 20 kg')
   })
 
   /** A top set and its back-offs (ADR-0026): each run of equal sets, as the outline says them. */
@@ -297,12 +297,12 @@ describe('a prescription in one line', () => {
       { isWarmup: false, target: target(8, 80_000) },
       { isWarmup: false, target: target(8, 80_000) },
     ]
-    expect(formatPrescription(sets, 'weight_reps', 'kg')).toBe('1 set 6 × 90 kg · 2 sets 8 × 80 kg')
+    expect(formatPrescription(sets, 'weight_reps', 'kg')).toBe('1 set 6 × 90 kg, 2 sets 8 × 80 kg')
   })
 
   test('one set is a set, and warm-ups alone prescribe nothing', () => {
     expect(formatPrescription([{ isWarmup: false, target: target(5, null) }], null, 'kg')).toBe(
-      '1 set · 5 reps',
+      '1 set, 5 reps',
     )
     expect(formatPrescription([{ isWarmup: true, target: target(5, null) }], null, 'kg')).toBe(
       'no working sets',

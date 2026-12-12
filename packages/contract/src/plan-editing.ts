@@ -142,7 +142,7 @@ export const prescriptionOf = <S extends { readonly isWarmup: boolean }>(entry: 
 /**
  * `3 sets · 8 × 60 kg`: how many working sets, and what they ask, in its exercise's terms — a mode
  * of `null` for an unavailable exercise reads it as measured; sets that differ, each run of equal
- * ones, `1 set 6 × 90 kg · 2 sets 8 × 80 kg` (`workingRuns`). Over any shape of set, like
+ * ones, `1 set 6 × 90 kg, 2 sets 8 × 80 kg` (`workingRuns`). Over any shape of set, like
  * `prescriptionOf`: a plan as read, or a draft's sets through `setTargetOf`.
  */
 export const formatPrescription = workingRuns

@@ -64,10 +64,11 @@ export interface InputProps {
   /** When the field is left: where a text kept as it is written is saved. */
   readonly onBlur?: (() => void) | undefined
   /**
-   * A name edited where it is read (#26), with no box — tapping it is how it is renamed: `title`
-   * for a workout's, `heading` for a day's. `field`, the default, is a boxed input.
+   * A name edited where it is read (#26), with no box — tapping it is how it is renamed: a
+   * workout's and its days', in the display face (`titleCompact`). `field`, the default, is a
+   * boxed input.
    */
-  readonly look?: 'field' | 'title' | 'heading'
+  readonly look?: 'field' | 'titleCompact'
   readonly testID?: string | undefined
 }
 
