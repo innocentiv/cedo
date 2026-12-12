@@ -2,26 +2,28 @@ import {
   type MuscleRow,
   ReviewQuery,
   type TrainingReview,
+  bodyLoads,
   counted,
-  driftLine,
-  fallingLine,
   formatDay,
   muscleRows,
-  stallLine,
 } from '@cedo/contract'
 import {
+  BodyMap,
   Card,
   type ChoiceOption,
   Choice,
   Columns,
-  ListRow,
+  Icon,
+  type IconName,
+  List,
   Loaded,
   Meter,
   type QueryLike,
+  Row,
   Stack,
   Text,
 } from '../ui/index.ts'
-import { useWeightUnit } from './weight-unit.ts'
+import { Attention } from './attention-card.tsx'
 
 /** Bodyweight over the same period (#42), read beside the review it is weighed against. */
 export { BodyweightCard } from './bodyweight.tsx'
@@ -61,44 +63,58 @@ export function Period({
 }
 
 /**
- * A review laid out — your own (#28), or an athlete's read by their coach (#30): how consistently
- * and what needs attention, beside which days and the work per muscle.
+ * A review laid out — your own (#28), or an athlete's read by their coach (#30): the period, how
+ * consistently, what needs attention and the work per muscle; beside them which days, then what
+ * the page adds (`aside`) — bodyweight, notes. On a phone, one after the other.
  */
 export function Review({
   query,
+  period,
+  aside,
   testID,
 }: {
   readonly query: QueryLike<TrainingReview>
+  /** Over the review: the period it covers, chosen. */
+  readonly period: React.ReactNode
+  readonly aside?: React.ReactNode
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Loaded query={query} testID={testID}>
-      {(review) => (
-        <Columns
-          main={
-            <>
-              <Consistency review={review} />
-              <Attention review={review} />
-            </>
-          }
-          side={
-            <Stack gap="section">
-              <Days review={review} />
-              <Muscles review={review} />
-            </Stack>
-          }
-        />
-      )}
-    </Loaded>
+    <Columns
+      main={
+        <Stack gap="section">
+          {period}
+          <Loaded query={query} testID={testID}>
+            {(review) => (
+              <>
+                <Consistency review={review} />
+                <Attention review={review} />
+                <Muscles review={review} />
+              </>
+            )}
+          </Loaded>
+        </Stack>
+      }
+      side={
+        <Stack gap="section">
+          {/* Said once, by the main column, if the review cannot be read. */}
+          {query.data === undefined ? null : <Days review={query.data} />}
+          {aside}
+        </Stack>
+      }
+    />
   )
 }
 
 /** One number of the period, and what it counts. */
-const stat = (label: string, value: string, testID: string) => (
+const stat = (label: string, value: string, testID: string, icon?: IconName) => (
   <Stack gap="tight">
-    <Text variant="caption" tone="muted">
-      {label}
-    </Text>
+    <Stack direction="row" align="center" gap="tight">
+      {icon === undefined ? null : <Icon name={icon} size="small" tone="muted" />}
+      <Text variant="caption" tone="muted">
+        {label}
+      </Text>
+    </Stack>
     <Text variant="number" testID={testID}>
       {value}
     </Text>
@@ -113,7 +129,7 @@ function Consistency({ review }: { readonly review: TrainingReview }): React.JSX
       <Stack gap="group">
         <Stack direction="row" gap="section" wrap>
           {stat('A week', String(a.perWeek), 'progress-per-week')}
-          {stat('Streak', counted(a.currentStreakDays, 'day'), 'progress-streak')}
+          {stat('Streak', counted(a.currentStreakDays, 'day'), 'progress-streak', 'streak')}
           {stat('Longest gap', counted(a.longestGapDays, 'day'), 'progress-gap')}
         </Stack>
         <Text tone="muted">
@@ -126,119 +142,70 @@ function Consistency({ review }: { readonly review: TrainingReview }): React.JSX
   )
 }
 
-/** What has stalled, is falling, or is getting harder — or that nothing is. */
-function Attention({ review }: { readonly review: TrainingReview }): React.JSX.Element {
-  const unit = useWeightUnit()
-  // With nothing logged, nothing is judged: "nothing has stalled" would be an all-clear for nothing.
-  if (review.adherence.sessions === 0) {
-    return (
-      <Text tone="muted" testID="progress-attention">
-        Log a few sessions, and what needs attention shows here.
-      </Text>
-    )
-  }
-  const groups = [
-    {
-      title: 'Stalled',
-      hint: 'The same top set, session after session: change something.',
-      rows: review.stalled.map((s) => ({ name: s.exercise.name, line: stallLine(s, unit) })),
-    },
-    {
-      title: 'Falling',
-      hint: 'Less each time: a lighter week may be due.',
-      rows: review.falling.map((f) => ({ name: f.exercise.name, line: fallingLine(f, unit) })),
-    },
-    {
-      title: 'Harder each time',
-      hint: 'The same set, with less left in reserve.',
-      rows: review.effortDrift.map((d) => ({ name: d.exercise.name, line: driftLine(d, unit) })),
-    },
-  ].filter((g) => g.rows.length > 0)
-  if (groups.length === 0) {
-    return (
-      <Text tone="muted" testID="progress-attention">
-        Nothing has stalled or slipped.
-      </Text>
-    )
-  }
-  return (
-    <Stack gap="section" testID="progress-attention">
-      {groups.map((g) => (
-        <Stack key={g.title} gap="tight">
-          <Text variant="heading">{g.title}</Text>
-          <Text variant="caption" tone="muted">
-            {g.hint}
-          </Text>
-          {g.rows.map((r) => (
-            <ListRow key={`${g.title}-${r.name}`} title={r.name} subtitle={r.line} />
-          ))}
-        </Stack>
-      ))}
-    </Stack>
-  )
-}
-
 /** Each planned day of the workouts trained, and how often — a day never trained said so. */
 function Days({ review }: { readonly review: TrainingReview }): React.JSX.Element | null {
   if (review.dayBalance.length === 0) return null
   return (
-    <Stack gap="tight" testID="progress-days">
-      <Text variant="label" tone="muted">
-        Days trained
-      </Text>
-      {review.dayBalance.map((d) => (
-        <ListRow
-          key={`${d.workout}-${d.day}`}
-          title={d.day}
-          subtitle={d.workout}
-          accessory={
-            <Text variant="label" tone={d.sessions === 0 ? 'danger' : 'muted'}>
-              {d.sessions === 0 ? 'Not trained' : counted(d.sessions, 'time')}
-            </Text>
-          }
-        />
-      ))}
-    </Stack>
+    <Card title="Days trained" testID="progress-days">
+      <List>
+        {review.dayBalance.map((d) => (
+          <Row
+            key={`${d.workout}-${d.day}`}
+            title={d.day}
+            meta={[d.workout]}
+            trail={
+              <Text variant="mark" tone={d.sessions === 0 ? 'danger' : 'default'}>
+                {d.sessions === 0 ? 'Not trained' : counted(d.sessions, 'time')}
+              </Text>
+            }
+          />
+        ))}
+      </List>
+    </Card>
   )
 }
 
-/** The work each muscle got, against the period before; the ones that fell away apart. */
+/** The work each muscle got, against the period before, on the body; the ones that fell away apart. */
 function Muscles({ review }: { readonly review: TrainingReview }): React.JSX.Element {
   const { top, declined } = muscleRows(review.muscleWork)
   const omitted = review.muscleWork.omitted
-  if (top.length === 0) {
-    return (
-      <Text tone="muted" testID="progress-muscles">
-        No working sets in this period, or the one before.
-      </Text>
-    )
-  }
   return (
-    <Stack gap="section" testID="progress-muscles">
-      <Stack gap="label">
-        <Text variant="label" tone="muted">
-          {`Work per muscle, against the ${counted(review.weeks, 'week')} before`}
-        </Text>
-        {top.map((m) => (
-          <MuscleLine key={m.muscle} row={m} />
-        ))}
-        {omitted === 0 ? null : (
-          <Text variant="caption" tone="faint">
-            {`and ${counted(omitted, 'more muscle', 'more muscles')} with less`}
-          </Text>
-        )}
-      </Stack>
-      {declined.length === 0 ? null : (
-        <Stack gap="label" testID="progress-declined">
-          <Text variant="label" tone="muted">
-            Down sharply — half or less of the period before
-          </Text>
-          {declined.map((m) => (
+    <Card
+      title="Work per muscle"
+      hint={`Sets per muscle, against the ${counted(review.weeks, 'week')} before`}
+      testID="progress-muscles"
+    >
+      {top.length === 0 ? (
+        <Text tone="muted">No working sets in this period, or the one before.</Text>
+      ) : (
+        <Stack gap="group">
+          <Stack align="center">
+            <BodyMap
+              loads={bodyLoads(review.muscleWork.worked)}
+              label="Work per muscle this period"
+            />
+          </Stack>
+          {top.map((m) => (
             <MuscleLine key={m.muscle} row={m} />
           ))}
+          {omitted === 0 ? null : (
+            <Text variant="caption" tone="faint">
+              {`and ${counted(omitted, 'more muscle', 'more muscles')} with less`}
+            </Text>
+          )}
+          {declined.length === 0 ? null : (
+            <Stack gap="label" testID="progress-declined">
+              <Text variant="label" tone="muted">
+                Down sharply, half or less of the period before
+              </Text>
+              {declined.map((m) => (
+                <MuscleLine key={m.muscle} row={m} />
+              ))}
+            </Stack>
+          )}
         </Stack>
       )}
-    </Stack>
+    </Card>
   )
 }
 
@@ -250,10 +217,8 @@ function MuscleLine({ row }: { readonly row: MuscleRow }): React.JSX.Element {
         <Stack grow>
           <Text variant="label">{row.name}</Text>
         </Stack>
-        <Text variant="caption" tone="muted">
-          {row.sets}
-        </Text>
-        <Text variant="caption" tone={row.declined ? 'danger' : 'faint'}>
+        <Text variant="mark">{row.sets}</Text>
+        <Text variant="caption" tone={row.declined ? 'danger' : 'muted'}>
           {row.change}
         </Text>
       </Stack>

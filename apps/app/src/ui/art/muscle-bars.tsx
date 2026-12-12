@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import type { MuscleBar } from '@cedo/contract'
 import { Stack } from '../layout/stack.tsx'
-import { Meter } from '../progress/meter.tsx'
+import { Meter } from './meter.tsx'
 import { Text } from '../text.tsx'
 import { space } from '../tokens.ts'
 

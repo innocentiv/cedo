@@ -45,9 +45,12 @@ export function AthleteView({
     <Stack gap="section">
       <TrainingNow id={id} />
       <Stack gap="group">
-        <Period weeks={weeks} onChange={setWeeks} />
-        <Review query={review} testID="athlete-progress" />
-        <BodyweightCard athleteId={id} weeks={weeks} testID="athlete-bodyweight" />
+        <Review
+          query={review}
+          period={<Period weeks={weeks} onChange={setWeeks} />}
+          aside={<BodyweightCard athleteId={id} weeks={weeks} testID="athlete-bodyweight" />}
+          testID="athlete-progress"
+        />
       </Stack>
       <AthleteEquipmentCard id={id} />
       <Notes athleteId={id} testID="athlete-notes" />

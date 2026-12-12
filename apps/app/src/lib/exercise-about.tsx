@@ -48,78 +48,44 @@ export function RecentHistory({
   const router = useRouter()
   const unit = useWeightUnit()
   return (
-    <Card testID="exercise-history">
-      <Stack gap="group">
-        <Text variant="heading">Recent history</Text>
-        <Loaded query={query} testID="exercise-history">
-          {(history) =>
-            history.sessions.length === 0 ? (
-              <Text tone="faint" variant="caption">
-                Nothing logged yet.
-              </Text>
-            ) : (
-              <Stack gap="group">
-                <ProgressTrend history={history} testID="exercise-trend" />
-                <List>
-                  {history.sessions.map((entry) => (
-                    <Row
-                      key={entry.sessionId}
-                      title={formatWorkedSets(entry.sets, tracking, unit)}
-                      meta={[
-                        formatDay(new Date(entry.performedAt)),
-                        ...(entry.sets.some((s) => s.personalBest)
-                          ? [
-                              {
-                                text: 'Personal best',
-                                icon: 'personal-best' as const,
-                                tone: 'best' as const,
-                              },
-                            ]
-                          : []),
-                      ]}
-                      opens
-                      onPress={() => {
-                        router.push(sessionHref(entry.sessionId))
-                      }}
-                    />
-                  ))}
-                </List>
-              </Stack>
-            )
-          }
-        </Loaded>
-      </Stack>
-    </Card>
-  )
-}
-
-/** A card of the exercise's page: its heading, and what it holds. */
-function Part({
-  title,
-  aside,
-  children,
-  testID,
-}: {
-  readonly title: string
-  readonly aside?: string
-  readonly children: React.ReactNode
-  readonly testID: string
-}): React.JSX.Element {
-  return (
-    <Card testID={testID}>
-      <Stack gap="group">
-        <Stack direction="row" align="baseline" gap="label">
-          <Stack grow>
-            <Text variant="heading">{title}</Text>
-          </Stack>
-          {aside === undefined ? null : (
-            <Text variant="caption" tone="muted">
-              {aside}
+    <Card title="Recent history" testID="exercise-history">
+      <Loaded query={query} testID="exercise-history">
+        {(history) =>
+          history.sessions.length === 0 ? (
+            <Text tone="faint" variant="caption">
+              Nothing logged yet.
             </Text>
-          )}
-        </Stack>
-        {children}
-      </Stack>
+          ) : (
+            <Stack gap="group">
+              <ProgressTrend history={history} testID="exercise-trend" />
+              <List>
+                {history.sessions.map((entry) => (
+                  <Row
+                    key={entry.sessionId}
+                    title={formatWorkedSets(entry.sets, tracking, unit)}
+                    meta={[
+                      formatDay(new Date(entry.performedAt)),
+                      ...(entry.sets.some((s) => s.personalBest)
+                        ? [
+                            {
+                              text: 'Personal best',
+                              icon: 'personal-best' as const,
+                              tone: 'best' as const,
+                            },
+                          ]
+                        : []),
+                    ]}
+                    opens
+                    onPress={() => {
+                      router.push(sessionHref(entry.sessionId))
+                    }}
+                  />
+                ))}
+              </List>
+            </Stack>
+          )
+        }
+      </Loaded>
     </Card>
   )
 }
@@ -128,7 +94,7 @@ function Part({
 export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.Element {
   return (
     <>
-      <Part title="Muscles" aside="share of the load" testID="exercise-muscles">
+      <Card title="Muscles" aside="share of the load" testID="exercise-muscles">
         <Stack align="center">
           <BodyMap
             loads={exerciseLoads(exercise.muscles)}
@@ -146,9 +112,9 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
             <Meter share={m.loadPct / 100} />
           </Stack>
         ))}
-      </Part>
+      </Card>
 
-      <Part title="Equipment" testID="exercise-equipment">
+      <Card title="Equipment" testID="exercise-equipment">
         {exercise.equipment === null || exercise.equipment.length === 0 ? (
           <Text>{equipmentLine(exercise.equipment)}</Text>
         ) : (
@@ -163,16 +129,16 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
             {MISSING_EQUIPMENT}
           </Text>
         )}
-      </Part>
+      </Card>
 
       {exercise.instructions === '' ? null : (
-        <Part title="How to" testID="exercise-instructions">
+        <Card title="How to" testID="exercise-instructions">
           <Prose text={exercise.instructions} />
-        </Part>
+        </Card>
       )}
 
       {exercise.media.length === 0 ? null : (
-        <Part title="Media" testID="exercise-media">
+        <Card title="Media" testID="exercise-media">
           {exercise.media.map((m) =>
             m.kind === 'video_link' ? (
               // Played where it is shown (#27): the provider is asked only once it is tapped.
@@ -190,7 +156,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
               />
             ),
           )}
-        </Part>
+        </Card>
       )}
     </>
   )

@@ -4,15 +4,18 @@ import {
   bodyweightTrend,
   calendarDayOf,
   trendParts,
-  weighInRow,
+  weighInParts,
 } from '@cedo/contract'
 import {
   Button,
   Card,
-  ConfirmButton,
   DimensionInput,
   FormError,
+  Icon,
+  List,
   Loaded,
+  RemoveButton,
+  Row,
   Stack,
   Text,
 } from '../ui/index.ts'
@@ -41,46 +44,44 @@ export function BodyweightCard({
 }): React.JSX.Element {
   const unit = useWeightUnit()
   return (
-    <Card testID={testID}>
-      <Stack gap="group">
-        <Text variant="label" tone="muted">
-          Bodyweight
-        </Text>
-        <Loaded query={useBodyweight(athleteId, weeks)} testID={`${testID}-read`}>
-          {(bodyweight) => {
-            const trend = bodyweightTrend(bodyweight)
-            const parts = trend === null ? null : trendParts(trend, unit)
-            return (
-              <Stack gap="group">
-                {parts === null ? (
-                  <Text tone="muted" testID={`${testID}-none`}>
-                    No weigh-ins yet.
-                  </Text>
-                ) : (
+    <Card title="Bodyweight" testID={testID}>
+      <Loaded query={useBodyweight(athleteId, weeks)} testID={`${testID}-read`}>
+        {(bodyweight) => {
+          const trend = bodyweightTrend(bodyweight)
+          const parts = trend === null ? null : trendParts(trend, unit)
+          return (
+            <Stack gap="group">
+              {parts === null ? (
+                <Text tone="muted" testID={`${testID}-none`}>
+                  No weigh-ins yet.
+                </Text>
+              ) : (
+                <Stack direction="row" align="center" gap="label">
+                  <Icon name="bodyweight" tone="muted" />
                   <Stack gap="tight">
-                    <Text variant="number" testID={`${testID}-latest`}>
+                    <Text variant="display" testID={`${testID}-latest`}>
                       {parts.weight}
                     </Text>
                     <Text variant="caption" tone="muted" testID={`${testID}-change`}>
                       {parts.change === null ? parts.on : `${parts.on} · ${parts.change}`}
                     </Text>
                   </Stack>
-                )}
-                <Today athleteId={athleteId} testID={`${testID}-today`} />
-                <Past
-                  weighIns={
-                    bodyweight.before === null
-                      ? bodyweight.weighIns
-                      : [...bodyweight.weighIns, bodyweight.before]
-                  }
-                  athleteId={athleteId}
-                  testID={testID}
-                />
-              </Stack>
-            )
-          }}
-        </Loaded>
-      </Stack>
+                </Stack>
+              )}
+              <Today athleteId={athleteId} testID={`${testID}-today`} />
+              <Past
+                weighIns={
+                  bodyweight.before === null
+                    ? bodyweight.weighIns
+                    : [...bodyweight.weighIns, bodyweight.before]
+                }
+                athleteId={athleteId}
+                testID={testID}
+              />
+            </Stack>
+          )
+        }}
+      </Loaded>
     </Card>
   )
 }
@@ -147,18 +148,20 @@ function Past({
   const shown = all ? weighIns : weighIns.slice(0, SHOWN)
   return (
     <Stack gap="label" testID={`${testID}-list`}>
-      {shown.map((weighIn, at) => (
-        <PastWeighIn
-          key={weighIn.id}
-          weighIn={weighIn}
-          athleteId={athleteId}
-          testID={`${testID}-weigh-in-${String(at)}`}
-        />
-      ))}
+      <List>
+        {shown.map((weighIn, at) => (
+          <PastWeighIn
+            key={weighIn.id}
+            weighIn={weighIn}
+            athleteId={athleteId}
+            testID={`${testID}-weigh-in-${String(at)}`}
+          />
+        ))}
+      </List>
       {shown.length < weighIns.length ? (
         <Button
           title={`Show all ${String(weighIns.length)}`}
-          kind="ghost"
+          kind="secondary"
           size="compact"
           onPress={() => {
             setAll(true)
@@ -170,7 +173,10 @@ function Past({
   )
 }
 
-/** One weigh-in: its day and weight, and who took it when that says something — and Remove. */
+/**
+ * One weigh-in: its day, who took it when that says something, its weight — and the minus, asked
+ * twice, for who may remove it.
+ */
 function PastWeighIn({
   weighIn,
   athleteId,
@@ -183,28 +189,34 @@ function PastWeighIn({
   const unit = useWeightUnit()
   const readerId = useAuth().me?.user.id ?? ''
   const remove = useRemoveWeighIn(athleteId)
-  const { submit, busy, error } = useSubmit()
+  const { submit, error } = useSubmit()
+  const { day, weight, by } = weighInParts(weighIn, unit, {
+    readerId,
+    athleteId: athleteId ?? readerId,
+  })
   return (
-    <Stack direction="row" align="center" gap="label" testID={testID}>
-      <Stack grow>
-        <Text testID={`${testID}-text`}>
-          {weighInRow(weighIn, unit, { readerId, athleteId: athleteId ?? readerId })}
-        </Text>
-      </Stack>
-      {weighIn.canDelete ? (
-        <ConfirmButton
-          title="Remove"
-          size="compact"
-          busy={busy}
-          error={error}
-          onConfirm={async () => {
-            await submit(async () => {
-              await remove.mutateAsync(weighIn.id)
-            })
-          }}
-          testID={`${testID}-remove`}
-        />
-      ) : null}
+    <Stack gap="tight" testID={testID}>
+      <Row
+        title={day}
+        meta={by === null ? undefined : [by]}
+        trail={
+          <Stack direction="row" align="center" gap="label">
+            <Text variant="mark">{weight}</Text>
+            {weighIn.canDelete ? (
+              <RemoveButton
+                label={`Remove ${day}`}
+                onRemove={() => {
+                  void submit(async () => {
+                    await remove.mutateAsync(weighIn.id)
+                  })
+                }}
+                testID={`${testID}-remove`}
+              />
+            ) : null}
+          </Stack>
+        }
+      />
+      <FormError message={error} testID={`${testID}-remove-error`} />
     </Stack>
   )
 }

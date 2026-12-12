@@ -124,17 +124,22 @@ export function trendLine(trend: BodyweightTrend, unit: WeightUnit): string {
 }
 
 /**
- * `Thu 29 Oct · 82.8 kg`, and `· Dana Okafor` when someone else took it: named only when neither
- * the reader nor the person it is of — a coach's, on the athlete's own Progress.
+ * A weigh-in as its list shows it: `Thu 29 Oct`, `82.8 kg`, and who took it — `Dana Okafor` — when
+ * someone else did: named only when neither the reader nor the person it is of — a coach's, on the
+ * athlete's own Progress.
  */
-export function weighInRow(
+export function weighInParts(
   weighIn: WeighIn,
   unit: WeightUnit,
   who: { readonly readerId: string; readonly athleteId: string },
-): string {
-  const row = `${formatCalendarDay(weighIn.day)} · ${formatWeight(weighIn.weightG, unit)}`
+): { readonly day: string; readonly weight: string; readonly by: string | null } {
   const { author } = weighIn
-  return author === null || author.id === who.readerId || author.id === who.athleteId
-    ? row
-    : `${row} · ${author.displayName}`
+  return {
+    day: formatCalendarDay(weighIn.day),
+    weight: formatWeight(weighIn.weightG, unit),
+    by:
+      author === null || author.id === who.readerId || author.id === who.athleteId
+        ? null
+        : author.displayName,
+  }
 }

@@ -75,13 +75,6 @@ const RULES: Record<Rule, { says: string; reads: (file: string) => boolean; refu
   },
 }
 
-/** Until the phase of the redesign named redraws it from the kit's parts. */
-const untilPhase = (file: string, phase: string): { file: string; rule: Rule; why: string } => ({
-  file: `${KIT}${file}`,
-  rule: 'area-part',
-  why: `Styled itself before the kit existed; the ${phase} phase redraws it from the kit's parts.`,
-})
-
 /** Broken on purpose, each with why. Nothing else is. */
 const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
   ...(['margin', 'negative'] as const).flatMap((rule) => [
@@ -101,9 +94,6 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
     rule: 'margin',
     why: "The mark beside a title, centred on the title's capitals rather than its line box (#61).",
   },
-  ...(
-    ['library/video-player.tsx', 'progress/meter.tsx', 'progress/progress-trend.tsx'] as const
-  ).map((file) => untilPhase(file, 'exercises and progress')),
 ]
 
 const SOURCE = new Glob(`${APP}/{app,src}/**/*.{ts,tsx}`)

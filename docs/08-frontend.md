@@ -64,18 +64,19 @@ src/ui/                      the entire visual vocabulary: tokens.ts, type-scale
 src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
                              what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
                              body-map.tsx, muscle-bars.tsx, muscle-shares.tsx, mark.tsx,
-                             week-day.tsx, brand.tsx, thumbnail.tsx
+                             week-day.tsx, brand.tsx, thumbnail.tsx, meter.tsx (how much against the
+                             most), progress-trend.tsx (an exercise's bars)
 src/ui/layout/               screen, header, stack, columns, card, well, area-block, section, sheet, the shell (shell, dock,
                              sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
 src/ui/controls/             button, nav-button, confirm- and remove-button, chips, choice,
                              segmented, input, number-input, use-focus, growing- and
-                             dimension-input, done-bar, stepper, timer-button, filters
-src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options;
-                             set-row (a finished session's set), stats
+                             dimension-input, done-bar, stepper, timer-button, filters,
+                             video-player
+src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options,
+                             muscle-load-row; set-row (a finished session's set), stats
 src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
-                             of their own once their phase of the redesign lands: the logger,
-  library/ progress/         the entry editor, the pickers, the trend
+  library/                   of their own: the logger, the entry editor, the pickers
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
                              session-queries.ts (a session's writes and its offline queue),
                              athlete-queries.ts (a coach's reads of an athlete's training),
@@ -159,8 +160,8 @@ on:
 | `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
-| `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list; `box` boxes one on its own — a step of the session's day, ringed in chalk while in focus, or a set logged, lined. `List` draws the rules between rows; `Meta` is a line of separate pieces, never joined with " · " |
-| `Card`, `ListRow` | a surface on the floor — `list` when it holds a `List`, its rows edge to edge; `ListRow` is a `Row` ruled under, for the lists each screen's phase of the redesign has not yet moved to `List` |
+| `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list; `box` boxes one on its own — a step of the session's day, ringed in chalk while in focus, or a set logged, lined. `List` draws the rules between rows — `spaced` when each is a group of its own, what needs attention by kind; `Meta` is a line of separate pieces, never joined with " · " |
+| `Card`, `ListRow` | a surface on the floor — `title` heads it (with an `aside` at its end, a `hint` under it); `list` when it holds a `List`, its rows edge to edge; `ListRow` is a `Row` ruled under, for the lists each screen's phase of the redesign has not yet moved to `List` |
 | `Section` | a part of a screen: its heading, a muted line under it, an action at the heading's end |
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
 | `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar, its segments inset in it, the chosen one a chalk pill with ink on it (`SEGMENTED`) |
@@ -762,7 +763,7 @@ never writes it. As built (#30):
   your own routes. Each note offers Edit to its author, and each note and weigh-in Remove to its
   author or the athlete — the server says which (`canEdit`, `canDelete`); the card only shows it.
   A weigh-in names who took it only when that is neither the reader nor the athlete
-  (`weighInRow`): a coach's, on the athlete's own Progress.
+  (`weighInParts`): a coach's, on the athlete's own Progress.
 - **Read again on coming back, never polled.** They train on their own device, so nothing the coach
   does marks it stale: on regaining focus the page asks who shares again, and only then — while
   they still do — their reads (`useReadAthleteAgain`). A share ended is learnt first, so their reads

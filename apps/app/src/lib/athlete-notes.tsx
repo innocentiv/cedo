@@ -30,29 +30,24 @@ export function Notes({
 }): React.JSX.Element {
   const readerId = useAuth().me?.user.id ?? ''
   return (
-    <Card testID={testID}>
-      <Stack gap="group">
-        <Text variant="label" tone="muted">
-          Notes
-        </Text>
-        <NewNote athleteId={athleteId} testID={`${testID}-new`} />
-        <Loaded query={useNotes(athleteId)} testID={`${testID}-list`}>
-          {(notes) => (
-            <Stack gap="group" testID={`${testID}-list`}>
-              {notes.length === 0 ? <Text tone="muted">Nothing noted yet.</Text> : null}
-              {notes.map((note, at) => (
-                <Note
-                  key={note.id}
-                  note={note}
-                  athleteId={athleteId}
-                  readerId={readerId}
-                  testID={`${testID}-note-${String(at)}`}
-                />
-              ))}
-            </Stack>
-          )}
-        </Loaded>
-      </Stack>
+    <Card title="Notes" testID={testID}>
+      <NewNote athleteId={athleteId} testID={`${testID}-new`} />
+      <Loaded query={useNotes(athleteId)} testID={`${testID}-list`}>
+        {(notes) => (
+          <Stack gap="group" testID={`${testID}-list`}>
+            {notes.length === 0 ? <Text tone="muted">Nothing noted yet.</Text> : null}
+            {notes.map((note, at) => (
+              <Note
+                key={note.id}
+                note={note}
+                athleteId={athleteId}
+                readerId={readerId}
+                testID={`${testID}-note-${String(at)}`}
+              />
+            ))}
+          </Stack>
+        )}
+      </Loaded>
     </Card>
   )
 }

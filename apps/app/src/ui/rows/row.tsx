@@ -4,7 +4,7 @@ import { Icon } from '../art/icon.tsx'
 import { Meta, type MetaPiece } from '../meta.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { ROW_BOX, ROW_HEIGHT, ROW_PADDING, color, radius, space, stroke } from '../tokens.ts'
+import { ROW_BOX, ROW_HEIGHT, ROW_PADDING, color, gap, radius, space, stroke } from '../tokens.ts'
 
 export interface RowProps {
   /** What it is, before its title: an area's tile, an avatar, a glyph. Never text. */
@@ -114,17 +114,23 @@ const BOX = StyleSheet.create({
   lined: { borderWidth: stroke.hairline, borderColor: color.border },
 })
 
-/** Rows one under another, a rule between each: never boxed one by one. */
+/**
+ * Rows one under another, a rule between each: never boxed one by one. `spaced` when each is a
+ * group of its own rather than a row — what needs attention, by kind: a group's gap either side of
+ * the rule, where a row's padding would be.
+ */
 export function List({
   children,
+  spaced = false,
   testID,
 }: {
   readonly children: React.ReactNode
+  readonly spaced?: boolean
   readonly testID?: string | undefined
 }): React.JSX.Element {
   const rows = Children.toArray(children)
   return (
-    <View testID={testID}>
+    <View testID={testID} style={spaced ? styles.spaced : null}>
       {rows.map((row, at) => (
         <Fragment key={typeof row === 'object' && 'key' in row ? String(row.key) : String(at)}>
           {at === 0 ? null : <View style={styles.rule} />}
@@ -154,6 +160,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   rule: { height: stroke.hairline, backgroundColor: color.border },
+  spaced: { gap: gap.group },
   pressed: { backgroundColor: color.surface },
   /**
    * Its ground raised past the text's edge, as the mocks draw it, so the title keeps the list's one

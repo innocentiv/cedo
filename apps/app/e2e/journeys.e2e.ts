@@ -521,7 +521,7 @@ test(
           async () => await app.bodyweight.read('athlete'),
           (lines) => lines.includes('83 kg'),
         ),
-      ).toEqual(['83 kg', formatCalendarDay(yesterday), `${formatCalendarDay(yesterday)} · 83 kg`])
+      ).toEqual(['83 kg', formatCalendarDay(yesterday), formatCalendarDay(yesterday), '83 kg'])
       expect(await app.bodyweight.removable('athlete', 0)).toBe(false)
       // Their age, as the review says it — never the year they were born.
       const age = ageLine(ageThisYear(1990, new Date()))
@@ -542,8 +542,10 @@ test(
       ).toEqual([
         '82.4 kg',
         `${formatCalendarDay(today)} · −0.6 kg since ${formatCalendarDay(yesterday)}`,
-        `${formatCalendarDay(today)} · 82.4 kg`,
-        `${formatCalendarDay(yesterday)} · 83 kg`,
+        formatCalendarDay(today),
+        '82.4 kg',
+        formatCalendarDay(yesterday),
+        '83 kg',
       ])
       expect(await app.bodyweight.removable('athlete', 0)).toBe(true)
       await page.screenshot('bodyweight-athlete')
