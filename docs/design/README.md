@@ -137,10 +137,10 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `ConfirmButton` | `kind` (destructive; primary for the one final step — Finish session), `icon`, `size` | every delete and remove |
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected` | multi-select: muscles, equipment |
-| `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
-| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `note` (a line of its own: a session's bests), `opens`, `chosen`, `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it; boxed, the session's day and its sets |
+| `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error`; a number's `unitInside`, the unit in its box after it (`40 kg`), where a set's name labels the pair | forms; every typed number in `type.field`, the display face |
+| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces, each with its own `testID` when a driver reads it), `trail`, `note` (a line of its own: a session's bests, an entry's rule and next target), `opens`, `chosen` (`counted`: the trail says it, a picker's order), `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; the text takes what the lead and trail leave and wraps there; `ListRow`, `ExerciseRow` (its area's tile, its muscles and the small body map, a picker's + or count) and `OptionRow` are rows built on it; boxed, the session's day and its sets |
 | `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
-| `Card` | `list`, `onPress` | a surface acted on as one |
+| `Card` | `list`, `onPress`, `refused` (ringed in red: a plan the server would refuse) | a surface acted on as one; `PlanCard`, a plan in the list, its name, its meta and its areas' mix |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
 | `Sheet` | `title`, `lead` (a tile before it), `onClose` | menus, how-to, filters |
 | `Well` | — | something read inside a card or sheet: a workout's notes (`Prose` `well`), a cue |

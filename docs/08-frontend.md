@@ -89,7 +89,8 @@ src/auth/                    session.ts and server.ts (+ their unit tests), auth
 src/pwa/                     shell-cache.ts (+ its unit test), service-worker.ts, register.ts
 src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ its unit test), forms,
                              pickers, ownership-line.tsx, duplicate-into-my-group.tsx, and each
-                             screen's parts: the workout's, Today's, Progress's, a workout's
+                             screen's parts: the workout's (its menu, workout-menu.tsx; where an
+                             entry opens, entry-place.tsx), Today's, Progress's, a workout's
                              outline, an exercise's (exercise-detail.tsx, exercise-about.tsx,
                              exercise-media.tsx), the shell's (shell-start.tsx: what the start
                              button does; shell-place.ts: where the dock and the sidebar show;
@@ -168,7 +169,7 @@ on:
 | `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, a line between segments, until the exercises phase redraws the filters), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
 | `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips |
-| `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content" |
+| `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content"; `Empty` `card`, a heading and its detail on a card: no plan yet |
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
 | `ExerciseRow`, `MuscleFilter` | an exercise in a list — picture, name, main muscles — and narrowing a list to one muscle, chosen from a grid by region |
@@ -281,9 +282,11 @@ of the device cannot send the focus back to a set already done. The server dates
 arrives, so its rest starts again then (#67).
 
 A composite that reads through a query hook is not presentational, so it lives in `src/lib/`
-instead: the exercise picker, and `OwnershipLine` — one quiet line under an exercise's or a
-plan's name, on both detail screens: which group it is in, then its pin and Transfer to group as
-glyphs (pin, transfer), both rarely used, the transfer's choice opening under the line. Where it may go is the server's `canTransferInto`, not a rule
+instead: the exercise picker, and `OwnershipLine` — one quiet line under an exercise's name:
+which group it is in, then its pin and Transfer to group as glyphs (pin, transfer), both rarely
+used, the transfer's choice opening under the line. A plan says where it is under its name and
+keeps the pin and the transfer in its menu (`PlanMenu`); both take the same choice of groups
+(`TransferChoice`). Where it may go is the server's `canTransferInto`, not a rule
 of its own; a plan the target group could not read is refused by the server, which says why. And
 `DuplicateIntoMyGroup`, which a reader is offered on both detail screens in place of Edit. It makes
 a copy in their own group and opens the copy's editor. A refusal is the server's, shown beside the
@@ -510,8 +513,8 @@ reader's time zone. Weeks and lines are the contract's `week.ts`.
 
 ### Editing a workout
 
-The workout's page is its outline: days, and each entry one line — "Barbell Back Squat · 5 sets ·
-5 × 100 kg · Linear, +2.5 kg". Tapping a line opens the entry's settings in a sheet, or a pane beside
+The workout's page is its outline: a card per day, and each entry a row — its area's tile,
+"Barbell Back Squat", "5 sets, 5 × 100 kg", then "Linear, +2.5 kg". Tapping a row opens the entry's settings in a sheet, or a pane beside
 the outline on a wide screen. Each change is saved as it is made, and there is no edit mode: see
 `docs/adr/0022-plans-edited-in-place.md`. Days and entries reorder, entries move between days, and a
 workout is renamed where its name is shown, and its notes are read first and edited on request
@@ -527,16 +530,27 @@ As built (#26):
 
 - **The head** — back, the name set as the title it is and edited there (`WorkoutTitle`, the
   screen's `ownHeading`), the notes under it on a card of their own — read first, as a reader sees
-  them, folded to nine lines whose last two fade into the card, a small chevron centred under them to show the rest and a small pencil
-  at the right edge to write them (`WrittenNotes`, #51) — each kept as its field is left; then, only
-  when something is wrong, why the plan is not saved. Saved, or on its way, nothing is said on
+  them, headed Notes with the pencil at its end, folded to nine lines whose last two fade into the
+  card, Show all centred under them (`WrittenNotes`, #51) — each kept as its field is left; then,
+  only when something is wrong, why the plan is not saved, on a card ringed in red. Saved, or on its way, nothing is said on
   screen; a change on its way marks the status `aria-busy`.
-- **Icons come in two sizes** (#51): a control's — back, a day's fold, the bin, ↑ ↓ — and `small`
-  for what is seldom used and stays out of the way — pin, transfer, the notes' fold and pencil.
-- **The outline** — each day its name (edited where it reads, kept as the field is left and put
-  back if left empty — no day is nameless), Start, ↑ ↓ and the bin; each entry one line, `3 sets · 10 × 20 kg · Double 8–12, +5 kg`, and the viewer's target after it — `· next 12 × 40 kg` — only when it differs from the plan; a manual entry whose sets differ says each run of equal sets, `1 set 6 × 90 kg · 2 sets 8 × 80 kg · Manual`; a superset's letter before its name; Add exercise
-  at the foot of a day, Add day at the foot of the plan. An unavailable exercise's line says so,
-  with the bin.
+- **The plan's menu** — the ⋯ beside its name (`PlanMenu`): pin or unpin it, and, for who edits
+  it, transfer it to a group, the groups it can go to shown at once, each asked twice. Seldom used,
+  so not on the page; the page says only where the plan is and that it is pinned, as meta pieces
+  under the name (`WorkoutPlace`).
+- **The outline** — each day a card: its name (edited where it reads, kept as the field is left
+  and put back if left empty — no day is nameless), ↑ ↓ and the bin; what it works as written, its
+  areas' mix and legend beside the body (`plannedSets`, from the draft, so it follows an edit
+  before it is saved); each entry a row — its area's tile, the sets, `3 sets, 10 × 20 kg`, then
+  the rule, `Double 8–12, +5 kg`, and the viewer's target after it, `next 12 × 40 kg`, only when
+  it differs from the plan (`entryPieces`); a manual entry whose sets differ says each run of
+  equal sets, `1 set 6 × 90 kg, 2 sets 8 × 80 kg`; a superset's letter before its name. Add
+  exercise and Start {day} side by side at the foot of a day, Add day at the foot of the plan. An
+  unavailable exercise's row says so, with the bin.
+- **Adding exercises** — the picker (`ExercisePicker`), titled for what it adds to, "Add to
+  Lower A", with Back to put it away; each exercise a row of its area's tile, its muscles and the
+  small body map, ending on a + or the place it was picked in; Add N at its foot. The session's
+  Add exercise opens the same picker.
 - **An entry's settings** — its fields (`EntryEditor`, below), then where it is in the plan: the
   day it moves to (`Segmented` while the days fit a line, `Select` once they do not), ↑ ↓ within its
   day, the bin. In a sheet on a phone; on a desktop, a pane
@@ -559,11 +573,10 @@ As built (#26):
   elsewhere, and a failed read is a refusal, so the page is never left Saving. A plan read
   meanwhile is taken only when it is newer and nothing is unsaved; a name and notes read again
   with other values start their fields from those.
-- Under the name, one quiet line (`OwnershipLine`): which group it is in, a pin pinning it, a
-  transfer moving it — rarely used, so glyphs, not buttons of their own. Delete sits under the
-  outline. A reader sees the same outline with nothing to change but Start and the pin, and Copy
-  into my group under it — and opens an entry read only, where **Your next session** and **Change**
-  are still theirs: a target is its person's, not the plan's.
+- Delete sits under the outline. A reader sees the same outline with nothing to change but Start
+  and the pin, and Duplicate into my group at its foot — and opens an entry read only, its sets in
+  two columns, where **Your next session** and **Change** are still theirs: a target is its
+  person's, not the plan's.
 - `/workouts/:id/edit` redirects to the workout's page, for old links.
 
 **An entry's settings** (`EntryEditor`, ADR-0026). The first version laid every field out at one
