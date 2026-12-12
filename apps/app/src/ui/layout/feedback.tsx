@@ -2,6 +2,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { color, gap, space } from '../tokens.ts'
 import { Text } from '../text.tsx'
 import { Button } from '../controls/button.tsx'
+import { Card } from './card.tsx'
+import { Stack } from './stack.tsx'
 
 export function Spinner({ testID }: { readonly testID?: string | undefined }): React.JSX.Element {
   return (
@@ -15,11 +17,32 @@ export interface EmptyProps {
   readonly title: string
   readonly detail?: string | undefined
   readonly action?: { readonly title: string; readonly onPress: () => void }
+  /**
+   * A card where the list's first item would be, when what fills the list sits right under it: the
+   * plans list's New plan. Centred in the space otherwise.
+   */
+  readonly card?: boolean
   readonly testID?: string | undefined
 }
 
 /** Empty states are a designed screen, not an accident. Every list has one. */
-export function Empty({ title, detail, action, testID }: EmptyProps): React.JSX.Element {
+export function Empty({
+  title,
+  detail,
+  action,
+  card = false,
+  testID,
+}: EmptyProps): React.JSX.Element {
+  if (card) {
+    return (
+      <Card testID={testID}>
+        <Stack gap="tight">
+          <Text variant="heading">{title}</Text>
+          {detail === undefined ? null : <Text tone="muted">{detail}</Text>}
+        </Stack>
+      </Card>
+    )
+  }
   return (
     <View testID={testID} style={[styles.centre, styles.spaced]}>
       <Text variant="heading" align="center">
