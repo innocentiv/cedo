@@ -1,0 +1,177 @@
+import { z } from 'zod'
+import type { MuscleSlug } from './muscle.ts'
+
+/**
+ * The six body areas the app shows an exercise by (ADR-0033): its tile, the colour of a day's mix.
+ * An area is never stored and never chosen: it is read off the muscles' loads, here, so the API, the
+ * app and an AI always agree on it. The order is the tie-break's last word.
+ */
+export const AREAS = ['legs', 'hips', 'back', 'chest', 'arms', 'core'] as const
+export const Area = z.enum(AREAS)
+export type Area = z.output<typeof Area>
+
+/** An area as a person reads it. */
+export const AREA_LABELS: Readonly<Record<Area, string>> = {
+  legs: 'Legs',
+  hips: 'Hips & hamstrings',
+  back: 'Back',
+  chest: 'Chest & shoulders',
+  arms: 'Arms',
+  core: 'Core',
+}
+
+/**
+ * Where each muscle counts. Every muscle is in exactly one area; a test holds it to `MUSCLES`. The
+ * shoulders count with the chest (the area says so), and so do the rotator cuff and the neck's
+ * flexors; the neck's extensors count with the back; the QL with the core.
+ */
+export const AREA_OF_MUSCLE: Readonly<Record<MuscleSlug, Area>> = {
+  quadriceps: 'legs',
+  adductors: 'legs',
+  gastrocnemius: 'legs',
+  soleus: 'legs',
+  tibialis_anterior: 'legs',
+  gluteus_maximus: 'hips',
+  gluteus_medius: 'hips',
+  hamstrings: 'hips',
+  hip_flexors: 'hips',
+  latissimus_dorsi: 'back',
+  trapezius_upper: 'back',
+  trapezius_middle: 'back',
+  trapezius_lower: 'back',
+  rhomboids: 'back',
+  teres_major: 'back',
+  erector_spinae: 'back',
+  neck_extensors: 'back',
+  pectoralis_major: 'chest',
+  deltoid_anterior: 'chest',
+  deltoid_lateral: 'chest',
+  deltoid_posterior: 'chest',
+  serratus_anterior: 'chest',
+  rotator_cuff: 'chest',
+  neck_flexors: 'chest',
+  biceps_brachii: 'arms',
+  brachialis: 'arms',
+  brachioradialis: 'arms',
+  triceps_brachii: 'arms',
+  forearm_flexors: 'arms',
+  forearm_extensors: 'arms',
+  rectus_abdominis: 'core',
+  obliques: 'core',
+  transverse_abdominis: 'core',
+  quadratus_lumborum: 'core',
+}
+
+/** One muscle's share of an exercise, as the exercise stores it. */
+interface Load {
+  readonly muscle: MuscleSlug
+  readonly loadPct: number
+}
+
+/** Working sets one muscle did: an exercise's sets, each counted at that muscle's share of it. */
+export interface MuscleSets {
+  readonly muscle: MuscleSlug
+  readonly sets: number
+}
+
+/** An exercise, with how many working sets of it there were (planned, or logged). */
+interface Worked {
+  readonly muscles: readonly Load[]
+  readonly sets: number
+}
+
+const PERCENT = 100
+
+/**
+ * Working sets per muscle, most first: each exercise's sets times each muscle's share of it, summed
+ * over the exercises. What a day, a session or a period worked, and what its body map and its mix
+ * are read from.
+ */
+export function muscleSets(worked: readonly Worked[]): MuscleSets[] {
+  const sets = new Map<MuscleSlug, number>()
+  for (const exercise of worked)
+    for (const load of exercise.muscles)
+      sets.set(load.muscle, (sets.get(load.muscle) ?? 0) + (exercise.sets * load.loadPct) / PERCENT)
+  return [...sets]
+    .filter(([, n]) => n > 0)
+    .map(([muscle, n]) => ({ muscle, sets: n }))
+    .toSorted((a, b) => b.sets - a.sets)
+}
+
+const byAreaOrder = (a: Area, b: Area): number => AREAS.indexOf(a) - AREAS.indexOf(b)
+
+function areaTotals(sets: readonly MuscleSets[]): Map<Area, number> {
+  const totals = new Map<Area, number>()
+  for (const { muscle, sets: n } of sets)
+    totals.set(AREA_OF_MUSCLE[muscle], (totals.get(AREA_OF_MUSCLE[muscle]) ?? 0) + n)
+  return totals
+}
+
+/**
+ * An exercise's area: the one whose muscles carry the largest summed load. A tie goes to the area of
+ * the single most loaded muscle among the tied areas, then to the order of `AREAS`. Null only for
+ * an exercise with no muscles, which the schema does not allow.
+ */
+export function areaOf(muscles: readonly Load[]): Area | null {
+  const totals = areaTotals(muscles.map((m) => ({ muscle: m.muscle, sets: m.loadPct })))
+  const top = Math.max(0, ...totals.values())
+  const tied = [...totals].filter(([, n]) => n === top && n > 0).map(([area]) => area)
+  if (tied.length <= 1) return tied[0] ?? null
+  const heaviest = Math.max(
+    ...muscles.filter((m) => tied.includes(AREA_OF_MUSCLE[m.muscle])).map((m) => m.loadPct),
+  )
+  return (
+    muscles
+      .filter((m) => m.loadPct === heaviest && tied.includes(AREA_OF_MUSCLE[m.muscle]))
+      .map((m) => AREA_OF_MUSCLE[m.muscle])
+      .toSorted(byAreaOrder)[0] ?? null
+  )
+}
+
+/** One area's share of a mix, a whole percentage. */
+export interface AreaShare {
+  readonly area: Area
+  readonly pct: number
+}
+
+/**
+ * How a day, a session or a period split across the areas, largest first: whole percentages that
+ * add up to 100 (the largest remainders take the points rounding left over), and only the areas that
+ * kept a point. Equal shares keep the order of `AREAS`.
+ */
+export function areaMix(sets: readonly MuscleSets[]): AreaShare[] {
+  const totals = [...areaTotals(sets)].toSorted(([a], [b]) => byAreaOrder(a, b))
+  const all = totals.reduce((sum, [, n]) => sum + n, 0)
+  if (all <= 0) return []
+  const floored = totals.map(([area, n]) => {
+    const exact = (n / all) * PERCENT
+    return { area, exact, pct: Math.floor(exact) }
+  })
+  let left = PERCENT - floored.reduce((sum, s) => sum + s.pct, 0)
+  for (const s of floored.toSorted((a, b) => b.exact - b.pct - (a.exact - a.pct))) {
+    if (left <= 0) break
+    s.pct += 1
+    left -= 1
+  }
+  return floored
+    .filter((s) => s.pct > 0)
+    .map(({ area, pct }) => ({ area, pct }))
+    .toSorted((a, b) => b.pct - a.pct || byAreaOrder(a.area, b.area))
+}
+
+/** The smallest share a mix's legend names; the bar still draws the smaller ones. */
+const MIX_LEGEND_MIN_PCT = 3
+
+/** The shares a mix's legend names: the bar draws them all, the legend the ones worth reading. */
+export const mixLegend = (mix: readonly AreaShare[]): AreaShare[] =>
+  mix.filter((s) => s.pct >= MIX_LEGEND_MIN_PCT)
+
+/**
+ * How brightly each muscle is lit on a body map, from 0 to 1: its working sets against the muscle
+ * that did the most. A muscle that did nothing is absent, and drawn unlit.
+ */
+export function bodyLoads(sets: readonly MuscleSets[]): Partial<Record<MuscleSlug, number>> {
+  const most = Math.max(0, ...sets.map((s) => s.sets))
+  if (most <= 0) return {}
+  return Object.fromEntries(sets.filter((s) => s.sets > 0).map((s) => [s.muscle, s.sets / most]))
+}

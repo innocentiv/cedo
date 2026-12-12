@@ -145,6 +145,23 @@ The work a muscle got: every working set counted toward it by that muscle's shar
 exercise's load. Counts every tracking mode alike, which weight lifted cannot.
 _Avoid_: volume per muscle, muscle volume
 
+**Area**:
+Where on the body an exercise mostly works: legs, hips and hamstrings, back, chest and shoulders,
+arms, or core. Every muscle counts in one area, and an exercise's area is the one its muscles'
+loads add up to most in. Read off the loads, never stored or chosen: it is how the app shows an
+exercise at a glance.
+_Avoid_: muscle group, body part, region (the muscle picker's three: upper body, core, lower body)
+
+**Area mix**:
+How a day, a session or a period split across the areas: each area's share of the working sets per
+muscle, in whole percentages adding up to 100.
+_Avoid_: split, balance
+
+**Body map**:
+The front and back of a body with each muscle lit by its working sets, against the muscle that got
+the most. Always both figures, never coloured by area.
+_Avoid_: heat map, muscle chart
+
 **Declined muscle**:
 A muscle that got half or less of the working sets per muscle it got in the preceding period of the
 same length, having had at least two.
