@@ -35,6 +35,7 @@ export function WorkoutBody({
   if (picking !== null) {
     return (
       <ExercisePicker
+        title={`Add to ${days[picking]?.name ?? 'the day'}`}
         onCancel={() => {
           setPicking(null)
         }}

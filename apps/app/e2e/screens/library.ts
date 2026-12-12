@@ -265,13 +265,13 @@ export const library = (page: Page) => {
       await page.fill('exercise-search', name)
     },
     /**
-     * What each row named exactly `name` says under it, in list order — `Library · Quads, Glutes`
-     * — the list as it stands, so a journey can wait on it.
+     * The group that owns each row named exactly `name`, in list order — `Library`, `Mine` —
+     * the list as it stands, so a journey can wait on it.
      */
-    captions: async (name: string): Promise<string[]> => {
-      // A row's name by its own test id, and the caption the line after it.
+    owners: async (name: string): Promise<string[]> => {
+      // A row's name by its own test id, and its owner's by the row's: `<row>-name`, `<row>-owner`.
       const rows = await page.evaluate(
-        `[...document.querySelectorAll('[data-testid="exercise-list"] [data-testid^="exercise-row-"][data-testid$="-name"]')].map((shown) => [shown.innerText.trim(), shown.nextElementSibling?.innerText.trim() ?? ''])`,
+        `[...document.querySelectorAll('[data-testid="exercise-list"] [data-testid^="exercise-row-"][data-testid$="-name"]')].map((shown) => [shown.innerText.trim(), document.querySelector('[data-testid="' + shown.dataset.testid.slice(0, -'-name'.length) + '-owner"]')?.innerText.trim() ?? ''])`,
       )
       return (Array.isArray(rows) ? rows : [])
         .map((row) => (Array.isArray(row) ? row.map(String) : []))

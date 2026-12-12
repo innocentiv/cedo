@@ -22,8 +22,11 @@ export interface RowProps {
   readonly trail?: React.ReactNode
   /** It opens another screen: a chevron ends it. Never for a sheet, or a row that expands. */
   readonly opens?: boolean
-  /** Chosen among a list's options: a check ends it. */
-  readonly chosen?: boolean
+  /**
+   * Chosen among a list's options: a check ends it — or, `counted`, the trail says it already: the
+   * order a picker's rows were picked in.
+   */
+  readonly chosen?: boolean | 'counted'
   /** Open beside its list, on a wide screen: its ground raised. */
   readonly current?: boolean
   /** A rule under it, for a row not yet in a `List` (ADR-0034: the list draws the rules). */
@@ -60,15 +63,17 @@ export function Row({
   const content = (
     <>
       {lead}
-      <Stack grow gap="tight">
-        <Text variant="rowTitle" numberOfLines={2} testID={nameTestID}>
-          {title}
-        </Text>
-        {meta === undefined || meta.length === 0 ? null : <Meta pieces={meta} />}
-        {note === undefined ? null : <Meta pieces={Array.isArray(note) ? note : [note]} />}
-      </Stack>
+      <View style={styles.text}>
+        <Stack gap="tight">
+          <Text variant="rowTitle" numberOfLines={2} testID={nameTestID}>
+            {title}
+          </Text>
+          {meta === undefined || meta.length === 0 ? null : <Meta pieces={meta} />}
+          {note === undefined ? null : <Meta pieces={Array.isArray(note) ? note : [note]} />}
+        </Stack>
+      </View>
       {trail}
-      {chosen ? <Icon name="check" size="inline" /> : null}
+      {chosen === true ? <Icon name="check" size="inline" /> : null}
       {opens ? <Icon name="chevron" size="small" tone="muted" /> : null}
     </>
   )
@@ -80,7 +85,7 @@ export function Row({
   ]
   if (onPress === undefined) {
     return (
-      <View testID={testID} aria-selected={chosen} style={look}>
+      <View testID={testID} aria-selected={chosen !== false} style={look}>
         {content}
       </View>
     )
@@ -89,7 +94,7 @@ export function Row({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      aria-selected={chosen}
+      aria-selected={chosen !== false}
       aria-current={current || box === 'ringed' ? true : undefined}
       onPress={onPress}
       style={({ pressed }) => [look, pressed ? styles.pressed : null]}
@@ -135,6 +140,8 @@ const styles = StyleSheet.create({
     paddingVertical: ROW_PADDING,
   },
   ruled: { borderBottomWidth: stroke.hairline, borderBottomColor: color.border },
+  /** The title and its lines take what the lead and trail leave, and wrap there: never wider. */
+  text: { flex: 1, minWidth: 0 },
   box: {
     paddingVertical: space.sm,
     paddingHorizontal: ROW_BOX.side,

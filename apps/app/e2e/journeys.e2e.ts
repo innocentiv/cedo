@@ -1641,8 +1641,7 @@ test(
       const app = screens(page)
       await app.auth.register(unique('own'))
       const squat = 'Barbell Back Squat'
-      const owningGroups = async () =>
-        (await app.library.captions(squat)).map((caption) => caption.split(' · ')[0])
+      const owningGroups = async () => await app.library.owners(squat)
 
       await app.library.search(squat)
       expect(await page.until(owningGroups, (now) => now.length === 1)).toEqual(['Library'])

@@ -56,5 +56,6 @@ export function Meta({
 
 const styles = StyleSheet.create({
   line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: gap.tight },
-  piece: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  /** A piece longer than its line wraps inside it rather than widening the line. */
+  piece: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexShrink: 1, minWidth: 0 },
 })

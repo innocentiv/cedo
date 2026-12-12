@@ -345,7 +345,7 @@ export const session = (page: Page) => {
     },
     /** Puts away the picker a session without a plan opened on, for the session itself. */
     skipPicking: async (): Promise<void> => {
-      await page.click('[data-testid="picker-cancel"]')
+      await page.click('[data-testid="exercise-picker-back"]')
       await shown()
     },
     text: async (): Promise<string> => (await page.text('session-screen')) ?? '',
