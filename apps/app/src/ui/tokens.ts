@@ -98,8 +98,13 @@ export const art = {
     /** Chalk, from the least work to the most. */
     chalk: ['#6f6b64', '#ece8e1'],
   },
-  /** An area's tile: its glyph and its corner, each a share of the tile's side. */
-  tile: { glyph: 0.6, corner: 0.27 },
+  /**
+   * An area's tile: its glyph and its corner, each a share of the tile's side; and its sides, where
+   * it is drawn — an exercise's page, beside a card, every exercise row, a chip or a dense table.
+   */
+  tile: { glyph: 0.6, corner: 0.27, size: { page: 96, card: 48, row: 40, chip: 32 } },
+  /** The body map's sides: the hero of a screen, beside a card, a row's thumbnail. */
+  map: { size: { hero: 190, card: 96, row: 48 } },
   /** A mix of areas: a bar of segments, each with its corners, a little apart. */
   mix: { thickness: 8, gap: 3, corner: 4, dot: 8, dotCorner: 2 },
 } as const

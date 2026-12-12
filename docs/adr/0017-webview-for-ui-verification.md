@@ -106,7 +106,7 @@ The redesign (ADR-0033) brings parts that are drawn before any screen uses them,
 from SVG files (ADR-0035). Neither adds a tier, and components are still never unit-tested:
 
 - **`/kit`** draws every part of the design kit from the app's own parts, in every size it is used
-  at, with no data. It is outside the signed-in routes and linked from nowhere. The route sweep
+  at, with no data. It is outside the signed-in routes and linked from nowhere. A route test
   renders it, `bun run shot /kit --anonymous` photographs it, and the gallery keeps its frames to
   read against `docs/design/mocks/design-kit.html`.
 - **The compiled art is held by plain tests** (`apps/app/scripts/design-assets.test.ts`): fresh

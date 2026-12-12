@@ -58,7 +58,7 @@ test(
 )
 
 test(
-  'the design kit draws every part, signed in or not',
+  'the design kit draws every part, with nobody signed in',
   async () => {
     await withApp('kit', async (page) => {
       await page.goto('/kit')

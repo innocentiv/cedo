@@ -9,6 +9,7 @@
  */
 import { readdir } from 'node:fs/promises'
 import { AREAS, MUSCLES, type MuscleSlug } from '@cedo/contract'
+import { ART_TAGS, type ArtNode } from '../src/ui/art/art-node.ts'
 
 const DESIGN = new URL('../assets/design/', import.meta.url)
 const ART = new URL('../src/ui/art/', import.meta.url)
@@ -47,7 +48,8 @@ function parse(svg: string): Element {
 }
 
 /** What `react-native-svg` draws, by tag; anything else in a source is refused, not dropped. */
-const TAGS = new Set(['path', 'rect', 'circle', 'g', 'mask'])
+const TAGS: ReadonlySet<string> = new Set(ART_TAGS)
+const drawable = (tag: string): tag is ArtNode['tag'] => TAGS.has(tag)
 
 /** Each attribute a source may carry, by the name `react-native-svg` takes it under. */
 const PROPS: Readonly<Record<string, string>> = {
@@ -76,14 +78,9 @@ const PROPS: Readonly<Record<string, string>> = {
 /** Where a source says nothing a renderer needs: the namespace, and the box the caller sizes. */
 const ROOT_ONLY = new Set(['xmlns', 'viewBox'])
 
-interface Node {
-  readonly tag: string
-  readonly props: Readonly<Record<string, string>>
-  readonly children?: readonly Node[]
-}
-
-function node(element: Element, where: string): Node {
-  if (!TAGS.has(element.tag)) throw new Error(`${where}: <${element.tag}> cannot be drawn`)
+function node(element: Element, where: string): ArtNode {
+  const { tag } = element
+  if (!drawable(tag)) throw new Error(`${where}: <${tag}> cannot be drawn`)
   const props = Object.fromEntries(
     Object.entries(element.attrs).map(([name, value]) => {
       const prop = PROPS[name]
@@ -92,11 +89,11 @@ function node(element: Element, where: string): Node {
     }),
   )
   const children = element.children.map((child) => node(child, where))
-  return children.length === 0 ? { tag: element.tag, props } : { tag: element.tag, props, children }
+  return children.length === 0 ? { tag, props } : { tag, props, children }
 }
 
 /** A 24-point glyph as one group holding what the source holds, the root's own paint on it. */
-export function glyph(svg: string, where: string): Node {
+export function glyph(svg: string, where: string): ArtNode {
   const root = parse(svg)
   if (root.attrs['viewBox'] !== '0 0 24 24') throw new Error(`${where}: not on the 24-point grid`)
   const attrs = Object.fromEntries(

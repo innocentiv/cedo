@@ -3,7 +3,13 @@ import { Circle, G, Mask, Path, Rect } from 'react-native-svg'
 import type { ArtNode } from './art-node.ts'
 
 /** What draws each tag a source may hold (`scripts/design-assets.ts` refuses any other). */
-const DRAWN = { path: Path, rect: Rect, circle: Circle, g: G, mask: Mask } as const
+const DRAWN = {
+  path: Path,
+  rect: Rect,
+  circle: Circle,
+  g: G,
+  mask: Mask,
+} as const satisfies Record<ArtNode['tag'], unknown>
 
 /**
  * A compiled shape of the design's art, in `currentColor`: the colour of the `Svg` it is drawn in.

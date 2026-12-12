@@ -4,9 +4,9 @@ import { IconButton } from './icon.tsx'
 import { Stack } from './stack.tsx'
 
 /**
- * Removing something from a plan edited in place (#26): the bin, asked twice — a day or an entry is
+ * Removing something from a plan edited in place (#26): the minus, asked twice — a day or an entry is
  * saved as soon as it is gone, and its id with it, so there is no taking it back. The first tap
- * turns the bin into Remove beside Cancel; the second removes. `ConfirmButton`'s rule, as a glyph.
+ * turns the minus into Remove beside Cancel; the second removes. `ConfirmButton`'s rule, as a glyph.
  */
 export function RemoveButton({
   label,

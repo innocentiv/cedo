@@ -50,6 +50,7 @@ app/index.tsx                the only cold-start redirect
 app/(auth)/_layout.tsx       bounces a signed-in visitor out
 app/(auth)/login.tsx  register.tsx  server.tsx (native: which server, first)
 app/(app)/_layout.tsx        the signed-in shell: bottom bar on phone, sidebar on tablet
+app/kit.tsx                  the design kit, drawn by the app's own parts; linked from nowhere
 
 app/(app)/today/            index · session/[id]        the live logging screen
 app/(app)/workouts/         index · [id]/index · [id]/edit
@@ -58,6 +59,8 @@ app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [i
 app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
 
 src/ui/                      the entire visual vocabulary
+src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
+                             what draws it: art.tsx, area-tile.tsx, area-mix.tsx, body-map.tsx
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
                              session-queries.ts (a session's writes and its offline queue),
                              athlete-queries.ts (a coach's reads of an athlete's training),
@@ -83,6 +86,8 @@ src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ it
                              hermes-builtins.ts (+ its unit test)
 modules/rest-alert/          the app's own native module: a rest's countdown, and its alarm
 targets/rest-countdown/      the widget extension drawing a rest's countdown on the Lock Screen
+scripts/design-assets.ts     compiles assets/design/ to src/ui/art/*.generated.ts (+ its test:
+                             fresh, and complete against the contract) — ADR-0035
 scripts/chime-wav.ts         renders assets/chime.wav, the native chime, and rest-alarm.wav, the
                              alarm's, from chime-tone.ts
 e2e/                         harness.ts, server.ts, shot.ts, routes.e2e.ts, journeys.e2e.ts,
@@ -124,7 +129,7 @@ on:
 | `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL |
 | `NavItem` | one tab of the shell's tab bar or sidebar — used only by `app/(app)/_layout.tsx` |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
-| `PinButton` | pinning what you can see, for its list's "Pinned" filter: a star, filled in the accent while pinned, small on the line saying which group it is in |
+| `PinButton` | pinning what you can see, for its list's "Pinned" filter: a pin, struck through and in chalk while pinned — the glyph is what a tap does — small on the line saying which group it is in |
 | `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge |
 | `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
@@ -133,7 +138,7 @@ on:
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
 | `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar of equal segments (`segmented`, the look reps in reserve set) |
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
-| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit, a ▾ — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, the look reps in reserve shares), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
+| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, the look reps in reserve shares), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
 | `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips |
 | `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content" |
@@ -144,21 +149,24 @@ on:
 | `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in |
 | `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — Today's date on a phone; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
-| `RemoveButton` | removing a day or an entry from a plan edited in place: the bin, asked twice |
+| `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
 | `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
-| `Icon`, `IconButton` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin (★), transfer (⇄) — named aloud by its label; `small` beside a line of caption text, its touch area still a full control; `busy`, inert, while what it did is in flight |
+| `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); `small` beside a line of caption text, its touch area still a full control; `busy`, inert, while what it did is in flight |
 | `Screen` `onBack` | a way back beside the title, on a screen reached from another with no other way out |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
 | `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side. A screen whose body is the two columns uses `Screen` `columns` instead |
 | `Thumbnail` | a picture of a movement: a video's thumbnail, an uploaded image |
+| `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
+| `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
+| `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
 | `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `LOG_CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
 | `useAppFonts()` | the bundled faces `font` names, loaded beside the app at its root — never waited for |
 | `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches |
 
 `src/ui/index.ts` exports only what some screen imports, and `bun run deadcode` fails on a name in it
 no screen does. A primitive above that no screen uses is not in the barrel:
-- `OptionGrid`, `CompactField`, `Icon` and every token but `color`, `space` and
+- `OptionGrid`, `CompactField` and every token but `color`, `space` and
   `HOME_INDICATOR_OVERLAP` are imported inside `src/ui/` from their own files.
 - `Segmented` and `Select` are drawn only by the `Choice` in their own file, so a screen asks for a
   `Choice`.
@@ -241,7 +249,7 @@ arrives, so its rest starts again then (#67).
 A composite that reads through a query hook is not presentational, so it lives in `src/lib/`
 instead: the exercise picker, and `OwnershipLine` — one quiet line under an exercise's or a
 plan's name, on both detail screens: which group it is in, then its pin and Transfer to group as
-glyphs (★, ⇄), both rarely used, the transfer's choice opening under the line. Where it may go is the server's `canTransferInto`, not a rule
+glyphs (pin, transfer), both rarely used, the transfer's choice opening under the line. Where it may go is the server's `canTransferInto`, not a rule
 of its own; a plan the target group could not read is refused by the server, which says why. And
 `DuplicateIntoMyGroup`, which a reader is offered on both detail screens in place of Edit. It makes
 a copy in their own group and opens the copy's editor. A refusal is the server's, shown beside the
@@ -511,9 +519,9 @@ As built (#26):
   elsewhere, and a failed read is a refusal, so the page is never left Saving. A plan read
   meanwhile is taken only when it is newer and nothing is unsaved; a name and notes read again
   with other values start their fields from those.
-- Under the name, one quiet line (`OwnershipLine`): which group it is in, a star pinning it, ⇄
-  transferring it — rarely used, so glyphs, not buttons of their own. Delete sits under the
-  outline. A reader sees the same outline with nothing to change but Start and the star, and Copy
+- Under the name, one quiet line (`OwnershipLine`): which group it is in, a pin pinning it, a
+  transfer moving it — rarely used, so glyphs, not buttons of their own. Delete sits under the
+  outline. A reader sees the same outline with nothing to change but Start and the pin, and Copy
   into my group under it — and opens an entry read only, where **Your next session** and **Change**
   are still theirs: a target is its person's, not the plan's.
 - `/workouts/:id/edit` redirects to the workout's page, for old links.
@@ -752,9 +760,10 @@ unit after it on the same line, smaller and quieter — "102.5 kg" — and the l
 − and + either side. (Centred under it was tried: the number read low, and apart from its unit.)
 
 **A secondary action is a glyph** — back, the menu, close, undo, remove, how to, the arrow back to a
-session, the star pinning something and ⇄ moving it to another group — drawn in `icon.tsx`, a hand-drawn set on one grid, and always named aloud (`IconButton`'s
-`label`). Undo is an arrow turning back, never a circle, which reads as reload; removing something
-from what is being edited is a bin. What cannot be taken back — deleting a workout, revoking a
+session, the pin and the transfer moving something to another group — the design's set
+(`assets/design/icons/`, compiled by ADR-0035), each glyph one meaning, and always named aloud
+(`IconButton`'s `label`). Undo is an arrow turning back, never a circle, which reads as reload;
+removing something from what is being edited is the minus. What cannot be taken back — deleting a workout, revoking a
 token, removing a member — keeps its words and is asked twice (`ConfirmButton`). Its touch area is a
 full control, pulled past the content's edge so the glyph lines up with the text beside it. What
 the screen is for keeps its words: Log set 2, Finish session, Add exercise. Every value is in `src/ui/tokens.ts`; the primitives are the

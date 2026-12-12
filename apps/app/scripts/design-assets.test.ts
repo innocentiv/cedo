@@ -35,7 +35,7 @@ describe('the compiled art', () => {
   })
 })
 
-describe('a source the kit cannot draw', () => {
+describe('a glyph source', () => {
   const svg = (inner: string, box = '0 0 24 24') =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" fill="currentColor">${inner}</svg>`
 

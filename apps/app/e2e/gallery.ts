@@ -41,10 +41,13 @@ const LAYOUTS: Readonly<Record<string, Layout>> = { mobile: 'phone', desktop: 'd
 const MAX_FRAMES = 6
 
 const args = Bun.argv.slice(2)
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined
-const layoutArg = args.includes('--layout') ? args[args.indexOf('--layout') + 1] : undefined
-const outName = args.includes('--out') ? (args[args.indexOf('--out') + 1] ?? 'gallery') : 'gallery'
-const before = args.includes('--before') ? args[args.indexOf('--before') + 1] : undefined
+/** The value after a flag, or nothing when it is not given. */
+const flag = (name: string): string | undefined =>
+  args.includes(name) ? args[args.indexOf(name) + 1] : undefined
+const only = flag('--only')
+const layoutArg = flag('--layout')
+const outName = flag('--out') ?? 'gallery'
+const before = flag('--before')
 const OUT = join(ARTIFACTS, outName)
 const layouts = Object.entries(LAYOUTS).filter(
   ([name]) => layoutArg === undefined || name === layoutArg,

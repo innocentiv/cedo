@@ -9,9 +9,10 @@ export interface PinButtonProps {
 }
 
 /**
- * Pins what you can see, or unpins it — for the "Pinned" filter of the list it is in. A pin, small
- * beside which group it is in: rarely used, so it takes no line of its own. In the accent while
- * pinned, said aloud as what a tap does. Inert while the last tap is in flight, so a double tap
+ * Pins what you can see, or unpins it — for the "Pinned" filter of the list it is in. Small beside
+ * which group it is in: rarely used, so it takes no line of its own. It draws what a tap does, as it
+ * says it aloud — a pin, or a pin struck through while pinned, then in chalk where the unpinned is
+ * muted: yellow is a screen's one main action (docs/design/README.md). Inert while the last tap is in flight, so a double tap
  * does not pin and unpin. Its refusal is shown by the line it sits in.
  */
 export function PinButton({
@@ -23,9 +24,9 @@ export function PinButton({
 }: PinButtonProps): React.JSX.Element {
   return (
     <IconButton
-      name="pin"
+      name={pinned ? 'unpin' : 'pin'}
       label={pinned ? 'Unpin' : 'Pin'}
-      tone={pinned ? 'accent' : 'muted'}
+      tone={pinned ? 'default' : 'muted'}
       size="small"
       busy={busy}
       edge={edge}

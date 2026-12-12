@@ -4,7 +4,7 @@
 
 ## Context
 
-The redesign (ADR-0033) brings art the app never had: a set of 52 icons, six area glyphs and a body
+The redesign (ADR-0033) brings art the app never had: a set of 53 icons, six area glyphs and a body
 map of 34 muscles in 88 segments, front and back. Each was drawn and approved as an SVG file, now in
 `apps/app/assets/design/`. The app draws with `react-native-svg`, on the web and on the iPhone, and
 the iPhone app runs offline from what it was built with.
@@ -20,8 +20,9 @@ which it draws, but whose ids a web page shares between every drawing of the sam
 
 - `apps/app/scripts/design-assets.ts` (`bun run design:assets`) reads the three folders and writes
   `apps/app/src/ui/art/*.generated.ts`: each icon and area glyph as a small tree of the elements
-  `react-native-svg` draws, and the body map as its paths in the order drawn, each segment with its
-  muscle's slug. The output is committed.
+  `react-native-svg` draws (one list of them, `ART_TAGS`, which the script, the type and the
+  renderer share), and the body map as its skin, its lines, and each muscle's segments, each as one
+  path (below). The output is committed.
 - **The script refuses what it cannot draw faithfully**: an element or attribute it does not know, a
   glyph off the 24-point grid, an icon without a meaning in `manifest.json` or a meaning without an
   icon, a segment naming no muscle of the contract, a side `map.json` and the drawing disagree on.

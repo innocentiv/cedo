@@ -6,25 +6,20 @@ import { ArtShape } from './art.tsx'
 import { AREA_GLYPHS } from './areas.generated.ts'
 
 /**
- * Where a tile is drawn: an exercise's page (96), a map's thumbnail beside it (48), every exercise
- * row (40), a chip or a dense table (32).
- */
-export type TileSize = 32 | 40 | 48 | 96
-
-/**
  * An exercise's identity: its body area's glyph, in ink, on the area's colour (ADR-0033). Said aloud
  * as its area, "Legs", and never with text of its own, so a row's first line is still its title.
  */
 export function AreaTile({
   area,
-  size = 40,
+  size = 'row',
   testID,
 }: {
   readonly area: Area
-  readonly size?: TileSize
+  readonly size?: keyof typeof art.tile.size
   readonly testID?: string
 }): React.JSX.Element {
-  const glyph = Math.round(size * art.tile.glyph)
+  const side = art.tile.size[size]
+  const glyph = Math.round(side * art.tile.glyph)
   return (
     <View
       accessibilityRole="image"
@@ -33,9 +28,9 @@ export function AreaTile({
       style={[
         styles.tile,
         {
-          width: size,
-          height: size,
-          borderRadius: Math.round(size * art.tile.corner),
+          width: side,
+          height: side,
+          borderRadius: Math.round(side * art.tile.corner),
           backgroundColor: art.area[area],
         },
       ]}
