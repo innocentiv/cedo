@@ -5,7 +5,7 @@ import { DEFAULT_INCREMENT_MM, DEFAULT_INCREMENT_S, newIncrementG } from './plan
 import type { Progression } from './progression.ts'
 import { unhandledKind } from './stored-rule.ts'
 import type { WeightUnit } from './units.ts'
-import type { WorkoutEntryInput } from './workout.ts'
+import type { WorkoutEntryInput } from './plan-input.ts'
 
 /**
  * A rule's own settings, as the plan editor shows them (docs/08-frontend.md, "An entry's

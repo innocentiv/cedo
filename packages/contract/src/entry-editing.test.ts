@@ -14,7 +14,7 @@ import {
 } from './entry-editing.ts'
 import type { WorkoutSetInput } from './plan-set.ts'
 import type { Progression } from './progression.ts'
-import type { WorkoutEntryInput } from './workout.ts'
+import type { WorkoutEntryInput } from './plan-input.ts'
 
 const set = (
   targetReps: number,

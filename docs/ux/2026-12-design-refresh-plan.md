@@ -66,6 +66,9 @@ never stitches reads together.
 - `NextDay` gains its entries: name, area, working sets and today's target. The server already
   knows the next day and the targets, so this is one read, not three.
 - `ExerciseHistoryEntry` gains `personalBest`, which `SetLog` already has.
+- `WorkoutSummary` gains `muscleSets`: what the plan works over every day, as planned, so the
+  plans list can draw each plan's areas. Found in the plan phase: the list mock draws them, and no
+  read gave them. Two grouped queries for the page (`workout/worked.ts`).
 - The review's muscle work gains the full per-muscle list for the period's body map. Today it stops
   at the top 12 plus the declined.
 - The formatters that build meta strings (`sessionLine`, `entryLine`, `noteLine`, the reserve and

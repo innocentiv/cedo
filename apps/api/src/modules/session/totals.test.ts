@@ -9,6 +9,7 @@ import {
   Workout,
   WorkoutSession,
   WorkoutSessionSummary,
+  WorkoutSummary,
   daysToMs,
   kgToG,
   page,
@@ -135,7 +136,7 @@ describe('what a session worked', () => {
  * period's body map. An exercise out of reach leaves each of them, its muscles and its area with it.
  */
 describe('what the rest of the app says was worked', () => {
-  test('loses an exercise out of reach on Today and in the review, as on the session', async () => {
+  test('loses an exercise out of reach on Today, in the review and on the plan, as on the session', async () => {
     const { crewId, squatId } = await bobsCrewWithAlice()
     const benchId = await anExercise(alice, 'Bench Press', [
       { muscle: 'pectoralis_major', loadPct: 100 },
@@ -171,6 +172,11 @@ describe('what the rest of the app says was worked', () => {
         entries: today.next?.entries.map((e) => [e.name, e.area]),
         next: today.next?.muscleSets,
         worked: review.muscleWork.worked,
+        plan: [
+          expectContract(page(WorkoutSummary), (await alice.wire('/workouts')).body).items[0]
+            ?.muscleSets,
+          expectContract(Workout, (await alice.wire(`/workouts/${workout.id}`)).body).muscleSets,
+        ],
       }
     }
     const both: MuscleSets[] = [
@@ -185,6 +191,7 @@ describe('what the rest of the app says was worked', () => {
       ],
       next: both,
       worked: both,
+      plan: [both, both],
     })
 
     const removed = await bob.wire(`/groups/${crewId}/members/${alice.userId}`, {
@@ -198,6 +205,7 @@ describe('what the rest of the app says was worked', () => {
       entries: [['Bench Press', 'chest']],
       next: bench,
       worked: bench,
+      plan: [bench, bench],
     })
   })
 })

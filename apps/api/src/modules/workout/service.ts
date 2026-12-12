@@ -11,11 +11,12 @@ import {
 } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { assertEditorOf } from '../../db/ownable.ts'
-import { visibleWorkoutDays } from '../../db/visible.ts'
+import { type WorkoutRow, visibleWorkoutDays } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { type Training, own } from '../coaching/training.ts'
 import { toSummary } from './mapper.ts'
 import { hydratePlan } from './plan.ts'
+import { plannedWork } from './worked.ts'
 import { workoutLifecycle } from './lifecycle.ts'
 import { insertCopy, insertWorkout, savePlan, updateWorkout } from './write.ts'
 
@@ -31,24 +32,32 @@ async function dayCounts(caller: Caller, workoutIds: string[]): Promise<Map<stri
   return new Map(counts.map((c) => [c.workoutId, c.days]))
 }
 
+/** Workouts as summaries: each one's days counted, and what it works — for all of them at once. */
+async function summaries(
+  caller: Caller,
+  items: readonly { row: WorkoutRow; isFavourite: boolean }[],
+): Promise<WorkoutSummary[]> {
+  const ids = items.map((i) => i.row.id)
+  const [days, worked] = await Promise.all([dayCounts(caller, ids), plannedWork(caller, ids)])
+  return items.map((i) =>
+    toSummary(
+      i.row,
+      { dayCount: days.get(i.row.id) ?? 0, muscleSets: worked.get(i.row.id) ?? [] },
+      i.isFavourite,
+      caller,
+    ),
+  )
+}
+
 export async function list(caller: Caller, query: WorkoutQuery): Promise<Page<WorkoutSummary>> {
   const page = await workoutLifecycle.list(caller, query)
-  const dayCount = await dayCounts(
-    caller,
-    page.items.map((i) => i.row.id),
-  )
-  return {
-    items: page.items.map((i) =>
-      toSummary(i.row, dayCount.get(i.row.id) ?? 0, i.isFavourite, caller),
-    ),
-    nextCursor: page.nextCursor,
-  }
+  return { items: await summaries(caller, page.items), nextCursor: page.nextCursor }
 }
 
 async function summaryOf(caller: Caller, id: string): Promise<WorkoutSummary> {
-  const { row, isFavourite } = await workoutLifecycle.get(caller, id)
-  const days = await dayCounts(caller, [id])
-  return toSummary(row, days.get(id) ?? 0, isFavourite, caller)
+  const [summary] = await summaries(caller, [await workoutLifecycle.get(caller, id)])
+  if (summary === undefined) throw new Error('A workout read is summarised')
+  return summary
 }
 
 /**

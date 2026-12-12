@@ -23,7 +23,7 @@ import {
   MAX_SETS_PER_ENTRY,
   WorkoutEntryInput,
   WorkoutPlanInput,
-} from './workout.ts'
+} from './plan-input.ts'
 import { setTargetOf, targetFieldsOf } from './plan-set.ts'
 
 const bench = newEntry({ id: crypto.randomUUID(), tracking: 'weight_reps' })

@@ -85,9 +85,9 @@ describe('reads do not N+1', () => {
     expect(largeCount.result.days.flatMap((d) => d.entries)).toHaveLength(48)
 
     expect(largeCount.count).toBe(smallCount.count)
-    // summary + day count + days + entries + sets + exercises + favourites + muscles + media
-    // + what the caller has (#35)
-    expect(largeCount.count).toBeLessThanOrEqual(10)
+    // summary + day count + its working sets per exercise and their muscles (what it works) +
+    // days + entries + sets + exercises + favourites + muscles + media + what the caller has (#35)
+    expect(largeCount.count).toBeLessThanOrEqual(12)
   })
 
   /**
@@ -129,8 +129,9 @@ describe('reads do not N+1', () => {
     expect(one.result.items).toHaveLength(1)
     expect(many.result.items).toHaveLength(20)
     expect(many.count).toBe(one.count)
-    // The rows, plus one grouped query for every day count on the page.
-    expect(many.count).toBeLessThanOrEqual(2)
+    // The rows, plus one grouped query for every day count on the page, one for every working set
+    // per workout and exercise, and one for those exercises' muscles.
+    expect(many.count).toBeLessThanOrEqual(4)
   })
 
   test("a plan's targets cost the same for 1 entry as for 48", async () => {

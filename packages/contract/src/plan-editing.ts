@@ -12,7 +12,7 @@ import {
   type WorkoutDayInput,
   type WorkoutEntryInput,
   WorkoutPlanInput,
-} from './workout.ts'
+} from './plan-input.ts'
 import { type TargetFields, type WorkoutSetInput } from './plan-set.ts'
 
 /**

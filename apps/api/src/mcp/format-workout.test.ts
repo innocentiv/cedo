@@ -174,6 +174,7 @@ const workout = (
     name: 'Push Pull Legs',
     notes: null,
     dayCount: days.length,
+    muscleSets: [],
     version: 1,
     ...owned,
     ...fields,
@@ -234,7 +235,17 @@ describe('the workouts a caller can see', () => {
     name: string,
     dayCount: number,
     fields: { ownerGroupId?: string; canEdit?: boolean } = {},
-  ) => WorkoutSummary.parse({ id, name, notes: null, dayCount, version: 1, ...owned, ...fields })
+  ) =>
+    WorkoutSummary.parse({
+      id,
+      name,
+      notes: null,
+      dayCount,
+      version: 1,
+      muscleSets: [],
+      ...owned,
+      ...fields,
+    })
 
   test('a line each: its name, its days, the group that owns it, and its id last', () => {
     const workouts = [

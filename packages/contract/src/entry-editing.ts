@@ -2,7 +2,7 @@ import { againstOf, stillCounts } from './against.ts'
 import type { Prescription } from './plan-editing.ts'
 import type { Progression } from './progression.ts'
 import { judgedBy } from './rule-issues.ts'
-import type { WorkoutEntryInput } from './workout.ts'
+import type { WorkoutEntryInput } from './plan-input.ts'
 
 /**
  * The entry editor's moves (docs/08-frontend.md, "An entry's settings", ADR-0026) — pure, so the
