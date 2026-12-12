@@ -64,10 +64,13 @@ export function EntrySheet({
  */
 export function EntryPane({
   exercise,
+  canEdit,
   onClose,
   children,
 }: {
   readonly exercise: Exercise | undefined
+  /** A reader reads an entry: the line says so, rather than offering a change. */
+  readonly canEdit: boolean
   readonly onClose: () => void
   /** Its settings, or `null` while nothing is chosen. */
   readonly children: React.ReactNode
@@ -75,7 +78,11 @@ export function EntryPane({
   return (
     <Card testID="entry-panel">
       {children === null || exercise === undefined ? (
-        <Text tone="muted">Choose an exercise to change what it asks.</Text>
+        <Text tone="muted">
+          {canEdit
+            ? 'Choose an exercise to change what it asks.'
+            : 'Choose an exercise to read what it asks.'}
+        </Text>
       ) : (
         <Stack gap="group">
           <Stack direction="row" align="center" gap="group">

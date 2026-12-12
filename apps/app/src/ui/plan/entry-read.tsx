@@ -52,17 +52,26 @@ export function EntryRead({
   return (
     <Stack gap="section" testID={testID}>
       <Section title="Progression">
-        <Text testID={`${testID}-rule`}>{describeProgression(rule, kg)}</Text>
+        <Text variant="rowTitle" testID={`${testID}-rule`}>
+          {describeProgression(rule, kg)}
+        </Text>
         <Help testID={`${testID}-progression-summary`}>{ruleSentence(rule, kg)}</Help>
       </Section>
       <Section title="Sets">
-        <Stack gap="tight">
-          {lines.map((line) => (
-            <Stack key={line.name} direction="row" gap="label">
-              <Label>{line.name}</Label>
-              <Text>{line.said}</Text>
-            </Stack>
-          ))}
+        {/* Two columns, so every set's numbers start on one edge: a line's name, then what it asks. */}
+        <Stack direction="row" gap="group">
+          <Stack gap="tight">
+            {lines.map((line) => (
+              <Text key={line.name} tone="muted">
+                {line.name}
+              </Text>
+            ))}
+          </Stack>
+          <Stack gap="tight">
+            {lines.map((line) => (
+              <Text key={line.name}>{line.said}</Text>
+            ))}
+          </Stack>
         </Stack>
         {hasTarget(rule) ? (
           <Stack gap="label">

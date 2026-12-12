@@ -105,7 +105,7 @@ export function WorkoutBody({
       columns={{
         main: page,
         pane: (
-          <EntryPane exercise={exercise} onClose={close}>
+          <EntryPane exercise={exercise} canEdit={workout.canEdit} onClose={close}>
             {settings}
           </EntryPane>
         ),

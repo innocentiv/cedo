@@ -53,7 +53,7 @@ export function InProgress({
     <Card testID="workout-in-progress">
       <Stack gap="label">
         <Text tone="muted">A session is in progress. Finish it before starting another.</Text>
-        <Button title="Resume" onPress={resume} testID="workout-resume" />
+        <Button title="Resume" icon="start" onPress={resume} testID="workout-resume" />
       </Stack>
     </Card>
   )

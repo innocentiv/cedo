@@ -64,7 +64,6 @@ export function WrittenNotes({
     <IconButton
       name="edit"
       label={label}
-      size="small"
       onPress={() => {
         setEditing(true)
       }}

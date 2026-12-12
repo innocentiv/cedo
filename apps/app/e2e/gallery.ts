@@ -69,6 +69,8 @@ interface World {
   readonly squatId: string
   readonly customId: string
   readonly clubId: string
+  /** The coach's plan in their club, which Sam reads. */
+  readonly coachPlanId: string
   /** Sam, as their coach reads them (#30). */
   readonly athleteId: string
   readonly coach: Credentials
@@ -396,6 +398,7 @@ async function seed(): Promise<World> {
     squatId: at('Barbell Back Squat'),
     customId: custom.id,
     clubId: club.id,
+    coachPlanId: coachPlan.id,
     athleteId: sam.id,
     coach: { username: coachName, password: `${coachName}-password` },
   }
@@ -607,6 +610,27 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.click('[data-testid="add-entry-0"]')
   await page.waitFor('exercise-picker')
   await snap('07-workout-edit-picker')
+  // Searched, and one picked: its row counts its place, Add how many.
+  await page.fill('picker-search', 'curl')
+  const curl = await page.waitForSelector('[data-testid^="picker-row-"]')
+  await page.click(`[data-testid="${curl}"]`)
+  await snap('07b-add-to-day-search')
+  await page.click('[data-testid="exercise-picker-back"]')
+  await page.waitFor('plan-line-0-0')
+  await page.click('[data-testid="workout-menu-open"]')
+  await page.waitFor('workout-menu')
+  await snap('07c-workout-menu')
+  await page.click('[data-testid="workout-menu-close"]')
+  // The coach's plan, which Sam reads: their own next session is still theirs to change.
+  await show(page, `/workouts/${world.coachPlanId}`, 'workout-detail-screen')
+  await page.waitFor('plan-line-0-0')
+  await snap('07d-workout-shared')
+  await entry('0-0', '07e-workout-entry-read')
+  await closeEntry()
+  // A plan just made: its name, and no day yet.
+  const fresh = await (await page.client()).workouts.create({ name: 'Summer block', notes: null })
+  await show(page, `/workouts/${fresh.id}`, 'workout-detail-screen')
+  await snap('07f-workout-new')
 
   await show(page, '/exercises', 'exercises-screen')
   await snap('08-exercises')

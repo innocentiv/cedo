@@ -35,6 +35,7 @@ export function DuplicateIntoMyGroup({
       </Text>
       <Button
         title="Duplicate into my group"
+        kind="secondary"
         onPress={() => {
           void submit(async () => {
             const copy = await duplicate()
