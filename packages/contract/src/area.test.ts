@@ -7,6 +7,7 @@ import {
   areaOf,
   areaOfExercise,
   bodyLoads,
+  exerciseLoads,
   mixLegend,
   muscleSets,
 } from './area.ts'
@@ -232,6 +233,16 @@ describe("a body map's loads", () => {
         { muscle: 'gluteus_maximus', sets: 2 },
       ]),
     ).toEqual({ quadriceps: 1, gluteus_maximus: 0.5 })
+  })
+
+  test('of an exercise, light its muscles by their share of the most loaded', () => {
+    expect(
+      exerciseLoads([
+        { muscle: 'quadriceps', loadPct: 60 },
+        { muscle: 'gluteus_maximus', loadPct: 30 },
+        { muscle: 'adductors', loadPct: 10 },
+      ]),
+    ).toEqual({ quadriceps: 1, gluteus_maximus: 0.5, adductors: 1 / 6 })
   })
 
   test('are empty when nothing was worked', () => {

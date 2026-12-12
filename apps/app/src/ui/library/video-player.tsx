@@ -5,7 +5,8 @@ import { Icon } from '../art/icon.tsx'
 import { NavButton } from '../controls/nav-button.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Thumbnail } from '../art/thumbnail.tsx'
-import { CONTROL_HEIGHT, color, radius } from '../tokens.ts'
+import { Text } from '../text.tsx'
+import { CONTROL_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
 
 /**
  * An exercise's video, played where it is shown (#27): its thumbnail with a play mark, and — tapped
@@ -17,6 +18,7 @@ export function VideoPlayer({
   thumbnail,
   url,
   label,
+  look = 'picture',
   testID,
 }: {
   readonly embedUrl: string | null
@@ -24,6 +26,11 @@ export function VideoPlayer({
   readonly thumbnail: string | null
   readonly url: string
   readonly label: string
+  /**
+   * `picture`: its thumbnail, a play mark on it. `button`: no picture fetched — Watch the video, in
+   * a well, opens the same player in place: how to do it mid-set.
+   */
+  readonly look?: 'picture' | 'button' | undefined
   readonly testID: string
 }): React.JSX.Element {
   const [playing, setPlaying] = useState(false)
@@ -51,19 +58,28 @@ export function VideoPlayer({
           }}
           testID={`${testID}-play`}
         >
-          {/* A player with no picture of its own — a Vimeo link — still plays where it is. */}
-          {thumbnail === null ? (
+          {look === 'button' ? (
+            <View style={styles.button}>
+              <View style={[styles.disc, styles.quiet]}>
+                <Icon name="video" />
+              </View>
+              <Text variant="label">Watch the video</Text>
+            </View>
+          ) : /* A player with no picture of its own — a Vimeo link — still plays where it is. */
+          thumbnail === null ? (
             <View style={styles.frame} />
           ) : (
             <Thumbnail uri={thumbnail} label={label} />
           )}
-          <View style={styles.mark}>
-            <View style={styles.disc}>
-              <Icon name="video" tone="onAccent" />
+          {look === 'button' ? null : (
+            <View style={styles.mark}>
+              <View style={styles.disc}>
+                <Icon name="video" tone="onAccent" />
+              </View>
             </View>
-          </View>
+          )}
         </Pressable>
-      ) : thumbnail === null ? null : (
+      ) : thumbnail === null || look === 'button' ? null : (
         // Where it cannot play in place — off the web — the picture opens it, as the button below
         // does: on the web a tapped picture plays, and a phone's did nothing (#77).
         <Pressable
@@ -102,6 +118,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  button: {
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.xl,
+    borderRadius: radius.control,
+    borderWidth: stroke.hairline,
+    borderColor: color.border,
+    backgroundColor: color.bg,
+  },
+  quiet: { backgroundColor: color.surfaceRaised },
   disc: {
     width: CONTROL_HEIGHT,
     height: CONTROL_HEIGHT,

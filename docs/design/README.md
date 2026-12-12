@@ -134,7 +134,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `TimerButton` | `clock`, `left` (the share still to run: its chalk bar), `adds` | the rest after a set |
 | `AreaBlock` | `area` (null: the card's neutral ground) | the session's block: its header in ink, the exercise in focus |
 | `Mark` | `look` (todo, next, done, best, waiting), `warmup` (its icon), `ink` | a set's mark |
-| `ConfirmButton` | `kind` (secondary, destructive), `size` | every delete and remove |
+| `ConfirmButton` | `kind` (destructive; primary for the one final step — Finish session), `icon`, `size` | every delete and remove |
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected` | multi-select: muscles, equipment |
 | `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
@@ -143,7 +143,9 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
 | `Card` | `list`, `onPress` | a surface acted on as one |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
-| `Sheet` | `title`, `onClose` | menus, how-to, filters |
+| `Sheet` | `title`, `lead` (a tile before it), `onClose` |
+| `Well` | — | something read inside a card or sheet: a workout's notes (`Prose` `well`), a cue |
+| `MuscleShares` | `muscles`, `loads` | what an exercise works: the body map beside each muscle's share | menus, how-to, filters |
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |

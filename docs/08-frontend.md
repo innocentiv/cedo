@@ -170,7 +170,7 @@ on:
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
 | `ExerciseRow`, `MuscleFilter` | an exercise in a list — picture, name, main muscles — and narrowing a list to one muscle, chosen from a grid by region |
-| `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before |
+| `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before: its picture with a play mark, or — `look="button"`, how to do it mid-set — Watch the video in a well, no picture fetched |
 | `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in, their initial in a circle |
 | `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |

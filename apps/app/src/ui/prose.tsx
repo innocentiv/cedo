@@ -9,6 +9,7 @@ import {
 } from '@cedo/contract'
 import { Stack } from './layout/stack.tsx'
 import { Text, type Tone } from './text.tsx'
+import { Well } from './layout/well.tsx'
 import { color, font } from './tokens.ts'
 
 /**
@@ -18,20 +19,24 @@ import { color, font } from './tokens.ts'
 export function Prose({
   text,
   tone = 'default',
+  well = false,
   testID,
 }: {
   readonly text: string
   readonly tone?: Tone
+  /** Read inside something else — a workout's notes in the session's menu: in a well, its headings small. */
+  readonly well?: boolean
   readonly testID?: string | undefined
 }): React.JSX.Element {
   const blocks = useMemo(() => prose(text), [text])
-  return (
+  const drawn = (
     <Stack gap="label" testID={testID}>
       {blocks.map((block, at) => (
-        <Block key={at} block={block} tone={tone} />
+        <Block key={at} block={block} tone={tone} small={well} />
       ))}
     </Stack>
   )
+  return well ? <Well>{drawn}</Well> : drawn
 }
 
 /** One line — a cue: bold, italic and links, in the text it sits in. */
@@ -57,9 +62,11 @@ export function InlineProse({
 function Block({
   block,
   tone,
+  small,
 }: {
   readonly block: ProseBlock
   readonly tone: Tone
+  readonly small: boolean
 }): React.JSX.Element {
   switch (block.kind) {
     case 'paragraph': {
@@ -71,7 +78,7 @@ function Block({
     }
     case 'heading': {
       return (
-        <Text variant={block.level === 1 ? 'heading' : 'label'} selectable>
+        <Text variant={block.level === 1 && !small ? 'heading' : 'label'} selectable>
           <Spans inline={block.inline} />
         </Text>
       )
@@ -84,7 +91,7 @@ function Block({
               <Text tone="muted">{block.ordered ? `${String(block.start + at)}.` : '•'}</Text>
               <Stack gap="tight" grow>
                 {item.map((inner, i) => (
-                  <Block key={i} block={inner} tone={tone} />
+                  <Block key={i} block={inner} tone={tone} small={small} />
                 ))}
               </Stack>
             </Stack>

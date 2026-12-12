@@ -10,6 +10,8 @@ export interface SheetProps {
   readonly open: boolean
   readonly onClose: () => void
   readonly title: string
+  /** Before the title: what it is about, as a tile. */
+  readonly lead?: React.ReactNode
   readonly children: React.ReactNode
   readonly testID: string
 }
@@ -20,7 +22,14 @@ export interface SheetProps {
  * where the eye already is, with no grab handle. A tap on the dimmed screen around it, or Close at
  * its title's end, puts it away. Never for a step of a flow: what is done in a sheet is done when it closes.
  */
-export function Sheet({ open, onClose, title, children, testID }: SheetProps): React.JSX.Element {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  lead,
+  children,
+  testID,
+}: SheetProps): React.JSX.Element {
   const insets = useSafeAreaInsets()
   const desk = useLayout() === 'tablet'
   return (
@@ -38,6 +47,7 @@ export function Sheet({ open, onClose, title, children, testID }: SheetProps): R
         >
           {desk ? null : <View style={styles.grab} />}
           <View style={[styles.gutter, styles.head]}>
+            {lead}
             <Stack grow>
               <Text variant="titleCompact">{title}</Text>
             </Stack>

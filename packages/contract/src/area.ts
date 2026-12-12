@@ -176,6 +176,12 @@ export const mixLegend = (mix: readonly AreaShare[]): AreaShare[] =>
  * How brightly each muscle is lit on a body map, from 0 to 1: its working sets against the muscle
  * that did the most. A muscle that did nothing is absent, and drawn unlit.
  */
+/** An exercise's muscles on the body map, each by its share of the most loaded: how to do it. */
+export const exerciseLoads = (
+  muscles: readonly MuscleLoad[],
+): Partial<Record<MuscleSlug, number>> =>
+  bodyLoads(muscles.map((m) => ({ muscle: m.muscle, sets: m.loadPct })))
+
 export function bodyLoads(sets: readonly MuscleSets[]): Partial<Record<MuscleSlug, number>> {
   const most = Math.max(0, ...sets.map((s) => s.sets))
   if (most <= 0) return {}

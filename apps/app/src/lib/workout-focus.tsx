@@ -199,6 +199,8 @@ export function InFocus({
         {justLogged}
         <ConfirmButton
           title="Finish session"
+          kind="primary"
+          icon="finish-session"
           busy={finishing}
           onConfirm={onFinish}
           testID="finish-session"

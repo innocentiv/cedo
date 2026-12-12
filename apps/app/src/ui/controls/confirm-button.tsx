@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { IconName } from '../art/icon.tsx'
 import { Button } from './button.tsx'
 import { FormError } from '../layout/feedback.tsx'
 import { Stack } from '../layout/stack.tsx'
@@ -12,6 +13,9 @@ export interface ConfirmButtonProps {
   readonly error?: string | null
   /** Compact beside other compact actions, as on a note (#41); asking again is always full size. */
   readonly size?: 'compact' | 'regular'
+  /** `primary` for the one final step a screen is for — finishing a session — not a removal. */
+  readonly kind?: 'destructive' | 'primary'
+  readonly icon?: IconName | undefined
   readonly testID: string
 }
 
@@ -29,6 +33,8 @@ export function ConfirmButton({
   busy = false,
   error = null,
   size = 'regular',
+  kind = 'destructive',
+  icon,
   testID,
 }: ConfirmButtonProps): React.JSX.Element {
   const [asking, setAsking] = useState(false)
@@ -48,7 +54,7 @@ export function ConfirmButton({
           />
           <Button
             title={`${title} — tap again to confirm`}
-            kind="destructive"
+            kind={kind}
             grow
             busy={busy}
             onPress={() => {
@@ -62,7 +68,8 @@ export function ConfirmButton({
       ) : (
         <Button
           title={title}
-          kind="destructive"
+          kind={kind}
+          icon={icon}
           size={size}
           onPress={() => {
             setAsking(true)

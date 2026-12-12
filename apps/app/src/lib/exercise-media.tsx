@@ -55,10 +55,12 @@ export function ExerciseListRow({
 export function ExerciseVideo({
   video,
   label,
+  look,
   testID,
 }: {
   readonly video: Media
   readonly label: string
+  readonly look?: 'picture' | 'button'
   readonly testID: string
 }): React.JSX.Element {
   return (
@@ -67,6 +69,7 @@ export function ExerciseVideo({
       thumbnail={loadable(video.thumbnailUrl)}
       url={video.url}
       label={video.title === '' ? label : video.title}
+      look={look}
       testID={testID}
     />
   )
