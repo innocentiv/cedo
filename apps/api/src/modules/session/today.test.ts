@@ -159,7 +159,25 @@ describe('the week', () => {
     await finish(alice, (await start(alice)).id)
     expect((await today(alice)).week).toHaveLength(2)
     expect((await today(alice, weekFrom(60 * 60 * 1000))).week).toEqual([])
-    expect((await today(alice)).week[0]).toBe(first.startedAt)
+    expect((await today(alice)).week[0]?.startedAt).toBe(first.startedAt)
+  })
+
+  test('says what each session worked, for its day to be coloured by', async () => {
+    const lifted = await start(alice)
+    await alice.wire(`/sessions/${lifted.id}/logs`, {
+      method: 'POST',
+      body: JSON.stringify({
+        exerciseId: await anExercise(alice, 'Bench'),
+        weightG: kgToG(60),
+        reps: 5,
+      }),
+    })
+    await finish(alice, lifted.id)
+    await finish(alice, (await start(alice)).id)
+    expect((await today(alice)).week.map((s) => s.muscleSets)).toEqual([
+      [{ muscle: 'pectoralis_major', sets: 1 }],
+      [],
+    ])
   })
 
   test('is asked from a start of week, never assumed', async () => {

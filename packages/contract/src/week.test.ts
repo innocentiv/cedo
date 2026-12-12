@@ -12,10 +12,18 @@ import {
   startOfWeek,
   weekStrip,
 } from './week.ts'
+import type { MuscleSets } from './area.ts'
 
 /** Local time throughout: a week is the reader's, and so is every date here. */
 const at = (day: number, hour = 12): Date => new Date(2026, 9, day, hour)
 const iso = (day: number, hour = 12): string => at(day, hour).toISOString()
+/** A session started then, that worked these. */
+const worked =
+  (muscleSets: MuscleSets[]) =>
+  (startedAt: string): { startedAt: string; muscleSets: MuscleSets[] } => ({
+    startedAt,
+    muscleSets,
+  })
 
 describe('a week (#25)', () => {
   test('starts at midnight on its Monday, from any day of it', () => {
@@ -29,11 +37,45 @@ describe('a week (#25)', () => {
   test('marks the days trained on, Monday first, and nothing outside it', () => {
     const strip = weekStrip(
       at(19, 0),
-      [iso(18), iso(19, 7), iso(21), iso(21, 19), iso(25, 22), iso(26)],
+      [iso(18), iso(19, 7), iso(21), iso(21, 19), iso(25, 22), iso(26)].map((startedAt) => ({
+        startedAt,
+        muscleSets: [],
+      })),
       at(23),
     )
     expect(strip.map((d) => d.trained)).toEqual([true, false, true, false, false, false, true])
     expect(strip.map((d) => d.initial).join('')).toBe('MTWTFSS')
+  })
+
+  test('dates each day, across the end of a month', () => {
+    // Monday 26 October 2026 to Sunday 1 November.
+    expect(weekStrip(at(26, 0), [], at(27)).map((d) => d.date)).toEqual([26, 27, 28, 29, 30, 31, 1])
+  })
+
+  test('colours a day by what its sessions worked together, a day without any by nothing', () => {
+    const strip = weekStrip(
+      at(19, 0),
+      [
+        worked([{ muscle: 'quadriceps', sets: 6 }])(iso(21, 7)),
+        worked([{ muscle: 'pectoralis_major', sets: 2 }])(iso(21, 19)),
+        // A session whose every exercise is out of reach still trained.
+        worked([])(iso(23)),
+      ],
+      at(23),
+    )
+    expect(strip.map((d) => d.mix)).toEqual([
+      [],
+      [],
+      [
+        { area: 'legs', pct: 75 },
+        { area: 'chest', pct: 25 },
+      ],
+      [],
+      [],
+      [],
+      [],
+    ])
+    expect(strip[4]?.trained).toBe(true)
   })
 
   test('rings today — and no day of a week that is not this one', () => {

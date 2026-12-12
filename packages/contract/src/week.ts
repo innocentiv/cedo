@@ -1,3 +1,4 @@
+import { type AreaShare, type MuscleSets, areaMix } from './area.ts'
 import { elapsedS } from './session-flow.ts'
 import { formatMinutes } from './units.ts'
 
@@ -50,29 +51,48 @@ export interface WeekDay {
   readonly index: number
   /** `M`, `T`… */
   readonly initial: string
+  /** Its day of the month, `7`: said beside its initial. */
+  readonly date: number
   readonly trained: boolean
   readonly today: boolean
+  /**
+   * What its sessions worked, by area, largest first (`areaMix`): the colours of its mark. Empty on
+   * a day not trained — and on one whose every exercise is now out of reach, which still trained.
+   */
+  readonly mix: AreaShare[]
+}
+
+/** A session as the week's strip counts it (`Today.week`): when it started, and what it worked. */
+interface WeekSession {
+  readonly startedAt: string
+  readonly muscleSets: readonly MuscleSets[]
 }
 
 /**
- * The week starting `weekStart` as its strip shows it: each day, whether someone trained on it, and
- * which is `now`'s.
+ * The week starting `weekStart` as its strip shows it: each day with its date, whether someone
+ * trained on it and what they worked, and which is `now`'s.
  */
-export function weekStrip(weekStart: Date, startedAt: readonly string[], now: Date): WeekDay[] {
+export function weekStrip(weekStart: Date, sessions: readonly WeekSession[], now: Date): WeekDay[] {
   const end = weeksLater(weekStart, 1)
-  const trained = new Set(
-    startedAt
-      .map((started) => new Date(started))
-      .filter((at) => at >= weekStart && at < end)
-      .map((at) => dayOfWeek(at)),
-  )
+  const inWeek = sessions
+    .map((s) => ({ at: new Date(s.startedAt), muscleSets: s.muscleSets }))
+    .filter((s) => s.at >= weekStart && s.at < end)
   const today = now >= weekStart && now < end ? dayOfWeek(now) : null
-  return WEEKDAY_INITIALS.map((initial, index) => ({
-    index,
-    initial,
-    trained: trained.has(index),
-    today: index === today,
-  }))
+  return WEEKDAY_INITIALS.map((initial, index) => {
+    const onDay = inWeek.filter((s) => dayOfWeek(s.at) === index)
+    return {
+      index,
+      initial,
+      date: new Date(
+        weekStart.getFullYear(),
+        weekStart.getMonth(),
+        weekStart.getDate() + index,
+      ).getDate(),
+      trained: onDay.length > 0,
+      today: index === today,
+      mix: areaMix(onDay.flatMap((s) => s.muscleSets)),
+    }
+  })
 }
 
 /** `Thu 23 Oct`: a day as a history row says it. */

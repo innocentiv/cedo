@@ -6,6 +6,7 @@ import { visibleExercises, visibleWorkoutDays, visibleWorkouts } from '../../db/
 import type { Caller } from '../../plugins/auth.ts'
 import { planEntries } from '../workout/plan.ts'
 import { list } from './list.ts'
+import { totalsFor } from './totals.ts'
 import { type Training, own, sessionsOf } from '../coaching/training.ts'
 
 /**
@@ -18,17 +19,26 @@ export async function today(caller: Caller, query: TodayQuery): Promise<Today> {
   const [inProgress, next, week] = await Promise.all([
     list(training, { inProgress: true, limit: 1 }),
     nextDay(training),
-    db
-      .select({ startedAt: workoutSessions.startedAt })
-      .from(workoutSessions)
-      .where(and(sessionsOf(training), gte(workoutSessions.startedAt, new Date(query.weekStart))))
-      .orderBy(asc(workoutSessions.startedAt)),
+    thisWeek(training, new Date(query.weekStart)),
   ])
-  return {
-    inProgress: inProgress.items[0] ?? null,
-    next,
-    week: week.map((s) => s.startedAt.toISOString()),
-  }
+  return { inProgress: inProgress.items[0] ?? null, next, week }
+}
+
+/** Each session since the week began, oldest first, with what it worked (`totalsFor`). */
+async function thisWeek(training: Training, since: Date): Promise<Today['week']> {
+  const sessions = await db
+    .select({ id: workoutSessions.id, startedAt: workoutSessions.startedAt })
+    .from(workoutSessions)
+    .where(and(sessionsOf(training), gte(workoutSessions.startedAt, since)))
+    .orderBy(asc(workoutSessions.startedAt))
+  const totals = await totalsFor(
+    training.reader,
+    sessions.map((s) => s.id),
+  )
+  return sessions.map((s) => ({
+    startedAt: s.startedAt.toISOString(),
+    muscleSets: totals.get(s.id)?.muscleSets ?? [],
+  }))
 }
 
 /**

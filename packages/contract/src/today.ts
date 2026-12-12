@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MuscleSets } from './area.ts'
 import { WorkoutSessionSummary } from './log.ts'
 import { Id, Timestamp } from './primitives.ts'
 
@@ -27,8 +28,16 @@ export const Today = z.object({
   inProgress: WorkoutSessionSummary.nullable(),
   /** Null with no current workout: nothing trained from a plan the reader can still see. */
   next: NextDay.nullable(),
-  /** When each session of this week started, oldest first: the week's strip and its count. */
-  week: z.array(Timestamp),
+  /**
+   * Each session of this week, oldest first: when it started, and what it worked — the week's strip,
+   * a day's mix of areas, and its count.
+   */
+  week: z.array(
+    z.object({
+      startedAt: Timestamp,
+      muscleSets: z.array(MuscleSets),
+    }),
+  ),
 })
 export type Today = z.output<typeof Today>
 

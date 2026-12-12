@@ -161,7 +161,7 @@ function ThisWeek({
   week,
   weekStart,
 }: {
-  readonly week: readonly string[]
+  readonly week: Today['week']
   readonly weekStart: string
 }): React.JSX.Element {
   return (
