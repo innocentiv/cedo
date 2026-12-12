@@ -66,8 +66,8 @@ export type WorkoutCreate = z.output<typeof WorkoutCreate>
 export const WorkoutUpdate = z.strictObject(patchOf(workoutFields))
 export type WorkoutUpdate = z.output<typeof WorkoutUpdate>
 
-/** List rows: no nested plan, because a list of full plans is a large and useless payload. */
-export const WorkoutSummary = z.object({
+/** What a plan says of itself, listed or whole: its name, notes, days counted, version and owner. */
+const WorkoutHead = z.object({
   id: Id,
   name: z.string(),
   notes: z.string().nullable(),
@@ -77,17 +77,21 @@ export const WorkoutSummary = z.object({
    * refused when the plan has moved on since (ADR-0022).
    */
   version: z.int().positive(),
+  ...ownableFields,
+})
+
+/** List rows: no nested plan, because a list of full plans is a large and useless payload. */
+export const WorkoutSummary = WorkoutHead.extend({
   /**
    * What the plan works, as planned: its working sets per muscle over every day, most first
    * (`muscleSets`). An exercise the reader cannot see adds none. What the plans list draws its
-   * areas from.
+   * areas from; a whole plan has its days, and each screen counts them as it draws them.
    */
   muscleSets: z.array(MuscleSets),
-  ...ownableFields,
 })
 export type WorkoutSummary = z.output<typeof WorkoutSummary>
 
-export const Workout = WorkoutSummary.extend({
+export const Workout = WorkoutHead.extend({
   days: z.array(WorkoutDay),
 })
 export type Workout = z.output<typeof Workout>

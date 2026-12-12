@@ -164,9 +164,8 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'GET /workouts/:id (full plan)',
     why: 'The classic N+1: one query per day, per entry, per set. A 14-day plan would be hundreds.',
     dimension: 'plan size (1 day / 3 entries vs 14 days / 560 entries)',
-    // Plus what the caller has to train with, for whether each exercise is doable (#35), and what
-    // the plan works, as the list reads it (two).
-    maxQueries: 12,
+    // Plus what the caller has to train with, for whether each exercise is doable (#35).
+    maxQueries: 10,
     budgetMs: 120,
     noSeqScan: ['workout_days', 'workout_entries', 'workout_sets', 'exercises'],
     /**

@@ -85,9 +85,9 @@ describe('reads do not N+1', () => {
     expect(largeCount.result.days.flatMap((d) => d.entries)).toHaveLength(48)
 
     expect(largeCount.count).toBe(smallCount.count)
-    // summary + day count + its working sets per exercise and their muscles (what it works) +
-    // days + entries + sets + exercises + favourites + muscles + media + what the caller has (#35)
-    expect(largeCount.count).toBeLessThanOrEqual(12)
+    // summary + day count + days + entries + sets + exercises + favourites + muscles + media
+    // + what the caller has (#35)
+    expect(largeCount.count).toBeLessThanOrEqual(10)
   })
 
   /**

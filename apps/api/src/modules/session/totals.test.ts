@@ -172,11 +172,8 @@ describe('what the rest of the app says was worked', () => {
         entries: today.next?.entries.map((e) => [e.name, e.area]),
         next: today.next?.muscleSets,
         worked: review.muscleWork.worked,
-        plan: [
-          expectContract(page(WorkoutSummary), (await alice.wire('/workouts')).body).items[0]
-            ?.muscleSets,
-          expectContract(Workout, (await alice.wire(`/workouts/${workout.id}`)).body).muscleSets,
-        ],
+        plan: expectContract(page(WorkoutSummary), (await alice.wire('/workouts')).body).items[0]
+          ?.muscleSets,
       }
     }
     const both: MuscleSets[] = [
@@ -191,7 +188,7 @@ describe('what the rest of the app says was worked', () => {
       ],
       next: both,
       worked: both,
-      plan: [both, both],
+      plan: both,
     })
 
     const removed = await bob.wire(`/groups/${crewId}/members/${alice.userId}`, {
@@ -205,7 +202,7 @@ describe('what the rest of the app says was worked', () => {
       entries: [['Bench Press', 'chest']],
       next: bench,
       worked: bench,
-      plan: [bench, bench],
+      plan: bench,
     })
   })
 })

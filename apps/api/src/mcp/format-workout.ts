@@ -35,7 +35,7 @@ import { type GroupNameOf, ownership } from './format-group.ts'
  */
 
 /** A workout's flags, its line's and its outline's alike: `[mine]`, `[library, read-only]` (#47). */
-const flagsOf = (workout: WorkoutSummary, groupNameOf: GroupNameOf): string =>
+const flagsOf = (workout: Omit<Workout, 'days'>, groupNameOf: GroupNameOf): string =>
   `[${ownership(workout, groupNameOf).join(', ')}]`
 
 const workoutLine = (workout: WorkoutSummary, groupNameOf: GroupNameOf): string =>

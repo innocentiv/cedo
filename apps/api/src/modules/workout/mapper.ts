@@ -1,21 +1,29 @@
-import type { MuscleSets, WorkoutSummary } from '@cedo/contract'
+import type { MuscleSets, Workout, WorkoutSummary } from '@cedo/contract'
 import type { WorkoutRow } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { ownableFieldsOf } from '../ownable/service.ts'
 
-export function toSummary(
+/** What a plan says of itself, listed or whole: a summary adds what it works, a plan its days. */
+export type WorkoutHead = Omit<Workout, 'days'>
+
+export function toHead(
   row: WorkoutRow,
-  counted: { readonly dayCount: number; readonly muscleSets: MuscleSets[] },
+  dayCount: number,
   isFavourite: boolean,
   caller: Caller,
-): WorkoutSummary {
+): WorkoutHead {
   return {
     id: row.id,
     name: row.name,
     notes: row.notes,
-    dayCount: counted.dayCount,
+    dayCount,
     version: row.version,
-    muscleSets: counted.muscleSets,
     ...ownableFieldsOf(row, isFavourite, caller),
   }
 }
+
+/** A plan as the list shows it: its head, and what it works. */
+export const toSummary = (head: WorkoutHead, muscleSets: MuscleSets[]): WorkoutSummary => ({
+  ...head,
+  muscleSets,
+})

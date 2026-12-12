@@ -174,7 +174,6 @@ const workout = (
     name: 'Push Pull Legs',
     notes: null,
     dayCount: days.length,
-    muscleSets: [],
     version: 1,
     ...owned,
     ...fields,
