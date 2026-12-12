@@ -1,6 +1,7 @@
 # Design refresh: the implementation plan
 
-**Status:** agreed with the owner, 2026-12-12. Nothing in the app has changed yet.
+**Status:** agreed with the owner, 2026-12-12. Phases 1 and 2 are done; nothing anyone sees has
+changed yet.
 
 The new design is settled: [the design](../design/README.md) gives its rules, and
 `docs/design/mocks/` holds the 36 approved screens and the kit. This plan says how the app gets
@@ -372,8 +373,8 @@ live app does not change until then, and the whole redesign is one merge to reve
 | --- | --- | --- | --- |
 | 0 | The kit and this plan | `apps/app/assets/design/`, `docs/design/`, this plan | `bun run check` (format, doc links, knip) |
 | D | Desktop design | Desktop boards on the canvas at 1280 and 768, approved by the owner, then `docs/design/mocks/desktop/` (done, 2026-12-12: 29 boards) | The owner's approval; the boards use only kit parts |
-| 1 | Areas in the contract | `AREA_OF_MUSCLE`, `areaOf`, `muscleSets`, `areaMix`, `mixLegend`, `bodyLoads`; ADR-0033 | T1 |
-| 2 | The data | `LoggedExercise.area`, `muscleSets`, `Today.week`, `NextDay` entries, history `personalBest`, the review's full muscle list | T2; `membership-lost`; `bun run perf` with each new guard watched failing; `docs/07-mcp.md` if a tool's output grows |
+| 1 | Areas in the contract | `AREA_OF_MUSCLE`, `areaOf`, `muscleSets`, `areaMix`, `mixLegend`, `bodyLoads`; ADR-0033 (done, 2026-12-12) | T1 |
+| 2 | The data | `LoggedExercise.area`, `muscleSets`, `Today.week`, `NextDay` entries, history `personalBest`, the review's full muscle list (done, 2026-12-12; reviewed, and the fixes in their own commit) | T2; `membership-lost`; `bun run perf` with each new guard watched failing; `docs/07-mcp.md` if a tool's output grows |
 | 3 | Assets and `/kit` | The script, generated modules and their tests; `Icon` on the new set; `AreaTile`, `AreaMix`, `BodyMap`; the `/kit` route; gallery `--out` and `--before`, and the baseline from `main`; ADR-0035 | Asset tests; `shot /kit` against the kit mock; body map timed on the simulator; journeys untouched |
 | 4 | Tokens and kit parts | The folder move (alone, first); tokens to the kit's values; `Row`, `List`, `Button`, `IconButton`, `Segmented`, `Chip`, `Input`, `Card`, `Sheet`, `Section`, `Meta`, `ConfirmButton`; the four gaps; `test/ui-style.test.ts`; ADR-0034; the meta formatters return pieces and the MCP joins them (moved here from phase 1: the app only needs pieces once `Meta` exists) | Every screen restyled at once with no change to `journeys.e2e.ts`; gallery against the baseline |
 | 5 | The shell | Dock and start button, `TopHeader` and `PushedHeader`, Settings in Today's header, the sidebar as designed in D, the return bar gone on a phone, sheets | `nav.ts`; desktop gallery against the desktop mocks; installed on the iPhone, opened twice |
