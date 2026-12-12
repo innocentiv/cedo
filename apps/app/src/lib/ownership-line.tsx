@@ -176,6 +176,7 @@ export function TransferChoice({
         <ConfirmButton
           key={group.id}
           title={`Transfer to ${groupCalled(group)}`}
+          kind="secondary"
           busy={busy}
           onConfirm={async () => {
             await onTransfer(group.id)

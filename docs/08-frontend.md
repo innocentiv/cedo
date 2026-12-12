@@ -172,7 +172,7 @@ on:
 | `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content"; `Empty` `card`, a heading and its detail on a card: no plan yet |
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
-| `ExerciseRow`, `MuscleFilter` | an exercise in a list — picture, name, main muscles — and narrowing a list to one muscle, chosen from a grid by region |
+| `ExerciseRow`, `MuscleFilter` | an exercise in a list — its area's tile, name, main muscles, the small body map — and narrowing a list to one muscle, chosen from a grid by region |
 | `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before: its picture with a play mark, or — `look="button"`, how to do it mid-set — Watch the video in a well, no picture fetched |
 | `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in, their initial in a circle |
 | `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
@@ -637,10 +637,10 @@ duplicate (ADR-0026).
 
 As built (#27):
 
-- **A row** (`ExerciseRow`) is its picture — its video's thumbnail (`videoThumbnailOf`, never an
-  uploaded image), or a quiet slot with its initial holding the place, so every name starts on one
-  edge — its name, and its three most loaded muscles (`mainMuscles`). A tag says anything else
-  short: Pinned, In this day.
+- **A row** (`ExerciseRow`) leads with its area's tile, so every name starts on one edge — its
+  name, its three most loaded muscles (`mainMuscles`), and the small body map lit where it works.
+  A line of notes says anything else short — Pinned, In this day, the group that owns it — and
+  missing equipment has a line of its own. The video's thumbnail is on the exercise's page.
 - **The filters** (#52) are the same three in the library and the picker (`ExerciseFilters`): whose
   — All, Mine, Library, Pinned, then each shared group of yours by name (`ScopePicker`, the
   contract's scope with its group) — what it works (`MuscleFilter`: Muscles until one is chosen

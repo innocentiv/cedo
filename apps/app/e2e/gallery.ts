@@ -356,6 +356,8 @@ async function seed(): Promise<World> {
     }),
   )
   await coach.api.workouts.transfer(coachPlan.id, { toGroupId: club.id })
+  // A group of Sam's own, where their plans could go: the plan's menu offers it.
+  await api.groups.create({ name: 'Home gym' })
   await api.groups.setSharing(club.id, { sharesTraining: true })
   await api.tokens.create({ name: 'Claude', expiresInDays: null })
   // A gym of their own (#34): dumbbells that go 2 kg at a time, a rack, a bar, a cable column.
@@ -577,6 +579,14 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
 
   await show(page, '/workouts', 'workouts-screen')
   await snap('04-workouts')
+  await page.click('[data-testid="workout-scope"]')
+  await page.waitFor('workout-scope-sheet')
+  await snap('04b-workouts-scope')
+  await page.click('[data-testid="workout-scope-all"]')
+  await page.until(
+    async () => await page.shown('workout-scope-sheet'),
+    (open) => !open,
+  )
   await show(page, `/workouts/${world.planId}`, 'workout-detail-screen')
   await snap('05-workout-outline')
   // An entry's settings: a sheet on a phone, the panel beside the outline on a desktop (#26).
@@ -612,7 +622,16 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('07-workout-edit-picker')
   // Searched, and one picked: its row counts its place, Add how many.
   await page.fill('picker-search', 'curl')
-  const curl = await page.waitForSelector('[data-testid^="picker-row-"]')
+  // The library's rows are there before the search answers: wait for a curl among them.
+  const curl = await page.until(
+    async () =>
+      String(
+        await page.evaluate(
+          `[...document.querySelectorAll('[data-testid^="picker-row-"][data-testid$="-name"]')].find((e) => e.innerText.includes('Curl'))?.dataset.testid.slice(0, -'-name'.length) ?? ''`,
+        ),
+      ),
+    (row) => row !== '',
+  )
   await page.click(`[data-testid="${curl}"]`)
   await snap('07b-add-to-day-search')
   await page.click('[data-testid="exercise-picker-back"]')

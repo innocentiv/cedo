@@ -28,6 +28,7 @@ import {
   Text,
   TopHeader,
 } from '../src/ui/index.ts'
+import { KitPlanParts } from '../src/ui/kit-plan.tsx'
 
 /**
  * `/kit`: the design kit drawn by the app's own parts (docs/design/mocks/design-kit.html), in every
@@ -101,6 +102,12 @@ export default function Kit(): React.JSX.Element {
         </KitSection>
         <KitSection title="Rows" line="One row, every list: a lead, a title, its meta, a trail">
           <Rows />
+        </KitSection>
+        <KitSection
+          title="Plans"
+          line="A plan listed, refused, none yet; adding to a day; a set's numbers"
+        >
+          <KitPlanParts mix={MIX} loads={LOADS} onPress={NOTHING} />
         </KitSection>
         <Section title="Icons">
           <Stack direction="row" gap="group" wrap>

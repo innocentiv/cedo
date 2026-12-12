@@ -13,8 +13,11 @@ export interface ConfirmButtonProps {
   readonly error?: string | null
   /** Compact beside other compact actions, as on a note (#41); asking again is always full size. */
   readonly size?: 'compact' | 'regular'
-  /** `primary` for the one final step a screen is for — finishing a session — not a removal. */
-  readonly kind?: 'destructive' | 'primary'
+  /**
+   * `primary` for the one final step a screen is for — finishing a session — not a removal;
+   * `secondary` for a move that takes nothing away, if felt by others: a transfer.
+   */
+  readonly kind?: 'destructive' | 'primary' | 'secondary'
   readonly icon?: IconName | undefined
   readonly testID: string
 }
