@@ -4,8 +4,12 @@ import {
   GroupMembership,
   type MuscleSets,
   SessionDetail,
+  Today,
+  TrainingReview,
+  Workout,
   WorkoutSession,
   WorkoutSessionSummary,
+  daysToMs,
   kgToG,
   page,
 } from '@cedo/contract'
@@ -123,5 +127,77 @@ describe('what a session worked', () => {
     const { id } = expectContract(WorkoutSession, started.body)
     const none: MuscleSets[] = []
     expect(await readBoth(id)).toEqual({ listed: none, opened: none })
+  })
+})
+
+/**
+ * The same muscles, read wherever else they are drawn: the week's strip, the next day and the
+ * period's body map. An exercise out of reach leaves each of them, its muscles and its area with it.
+ */
+describe('what the rest of the app says was worked', () => {
+  test('loses an exercise out of reach on Today and in the review, as on the session', async () => {
+    const { crewId, squatId } = await bobsCrewWithAlice()
+    const benchId = await anExercise(alice, 'Bench Press', [
+      { muscle: 'pectoralis_major', loadPct: 100 },
+    ])
+    const created = expectContract(
+      Workout,
+      (await alice.wire('/workouts', { method: 'POST', body: JSON.stringify({ name: 'Full' }) }))
+        .body,
+    )
+    const entry = (exerciseId: string) => ({
+      exerciseId,
+      sets: [{ targetReps: 5, targetWeightG: kgToG(60) }],
+    })
+    const saved = await alice.wire(`/workouts/${created.id}/plan`, {
+      method: 'PUT',
+      body: JSON.stringify({ days: [{ name: 'A', entries: [entry(squatId), entry(benchId)] }] }),
+    })
+    const workout = expectContract(Workout, saved.body)
+    const started = await alice.wire('/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ workoutId: workout.id, dayId: workout.days[0]?.id }),
+    })
+    const { id } = expectContract(WorkoutSession, started.body)
+    await logSet(id, { exerciseId: squatId, weightG: kgToG(100), reps: 5 })
+    await logSet(id, { exerciseId: benchId, weightG: kgToG(80), reps: 5 })
+
+    const read = async () => {
+      const weekStart = encodeURIComponent(new Date(Date.now() - daysToMs(1)).toISOString())
+      const today = expectContract(Today, (await alice.wire(`/today?weekStart=${weekStart}`)).body)
+      const review = expectContract(TrainingReview, (await alice.wire('/review?weeks=4')).body)
+      return {
+        week: today.week.map((s) => s.muscleSets),
+        entries: today.next?.entries.map((e) => [e.name, e.area]),
+        next: today.next?.muscleSets,
+        worked: review.muscleWork.worked,
+      }
+    }
+    const both: MuscleSets[] = [
+      { muscle: 'pectoralis_major', sets: 1 },
+      { muscle: 'quadriceps', sets: 1 },
+    ]
+    expect(await read()).toEqual({
+      week: [both],
+      entries: [
+        ['Front Squat', 'legs'],
+        ['Bench Press', 'chest'],
+      ],
+      next: both,
+      worked: both,
+    })
+
+    const removed = await bob.wire(`/groups/${crewId}/members/${alice.userId}`, {
+      method: 'DELETE',
+    })
+    expect(removed.status).toBeLessThan(300)
+
+    const bench: MuscleSets[] = [{ muscle: 'pectoralis_major', sets: 1 }]
+    expect(await read()).toEqual({
+      week: [bench],
+      entries: [['Bench Press', 'chest']],
+      next: bench,
+      worked: bench,
+    })
   })
 })

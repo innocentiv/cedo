@@ -1,5 +1,7 @@
+import { z } from 'zod'
 import { type AreaShare, areaMix } from './area.ts'
-import type { MuscleSets } from './muscle.ts'
+import { MuscleSets } from './muscle.ts'
+import { Timestamp } from './primitives.ts'
 import { elapsedS } from './session-flow.ts'
 import { formatMinutes } from './units.ts'
 
@@ -64,10 +66,8 @@ export interface WeekDay {
 }
 
 /** A session as the week's strip counts it (`Today.week`): when it started, and what it worked. */
-interface WeekSession {
-  readonly startedAt: string
-  readonly muscleSets: readonly MuscleSets[]
-}
+export const WeekSession = z.object({ startedAt: Timestamp, muscleSets: z.array(MuscleSets) })
+export type WeekSession = z.output<typeof WeekSession>
 
 /**
  * The week starting `weekStart` as its strip shows it: each day with its date, whether someone

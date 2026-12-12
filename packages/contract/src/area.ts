@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { MuscleLoad } from './exercise.ts'
 import { type MuscleSets, type MuscleSlug, byMostSets } from './muscle.ts'
 
 /**
@@ -62,15 +63,9 @@ export const AREA_OF_MUSCLE: Readonly<Record<MuscleSlug, Area>> = {
   quadratus_lumborum: 'core',
 }
 
-/** One muscle's share of an exercise, as the exercise stores it. */
-interface Load {
-  readonly muscle: MuscleSlug
-  readonly loadPct: number
-}
-
 /** An exercise, with how many working sets of it there were (planned, or logged). */
 interface Worked {
-  readonly muscles: readonly Load[]
+  readonly muscles: readonly MuscleLoad[]
   readonly sets: number
 }
 
@@ -94,9 +89,10 @@ export function muscleSets(worked: readonly Worked[]): MuscleSets[] {
 
 const byAreaOrder = (a: Area, b: Area): number => AREAS.indexOf(a) - AREAS.indexOf(b)
 
-function areaTotals(sets: readonly MuscleSets[]): Map<Area, number> {
+/** Each area's sum of what its muscles carry: sets in a mix, load in an exercise. */
+function areaTotals(carried: Iterable<readonly [MuscleSlug, number]>): Map<Area, number> {
   const totals = new Map<Area, number>()
-  for (const { muscle, sets: n } of sets)
+  for (const [muscle, n] of carried)
     totals.set(AREA_OF_MUSCLE[muscle], (totals.get(AREA_OF_MUSCLE[muscle]) ?? 0) + n)
   return totals
 }
@@ -106,8 +102,8 @@ function areaTotals(sets: readonly MuscleSets[]): Map<Area, number> {
  * the single most loaded muscle among the tied areas, then to the order of `AREAS`. Null only for
  * an exercise with no muscles, which the schema does not allow.
  */
-export function areaOf(muscles: readonly Load[]): Area | null {
-  const totals = areaTotals(muscles.map((m) => ({ muscle: m.muscle, sets: m.loadPct })))
+export function areaOf(muscles: readonly MuscleLoad[]): Area | null {
+  const totals = areaTotals(muscles.map((m) => [m.muscle, m.loadPct]))
   const top = Math.max(0, ...totals.values())
   const tied = [...totals].filter(([, n]) => n === top && n > 0).map(([area]) => area)
   if (tied.length <= 1) return tied[0] ?? null
@@ -130,11 +126,14 @@ export interface AreaShare {
 
 /**
  * How a day, a session or a period split across the areas, largest first: whole percentages that
- * add up to 100 (the largest remainders take the points rounding left over), and only the areas that
- * kept a point. Equal shares keep the order of `AREAS`.
+ * add up to 100 (the largest remainders take the points rounding left over). An area worked at all
+ * keeps a point, taken from the largest: the bar draws every area. Equal shares keep the order of
+ * `AREAS`.
  */
 export function areaMix(sets: readonly MuscleSets[]): AreaShare[] {
-  const totals = [...areaTotals(sets)].toSorted(([a], [b]) => byAreaOrder(a, b))
+  const totals = [...areaTotals(sets.map((s) => [s.muscle, s.sets] as const))].toSorted(
+    ([a], [b]) => byAreaOrder(a, b),
+  )
   const all = totals.reduce((sum, [, n]) => sum + n, 0)
   if (all <= 0) return []
   const floored = totals.map(([area, n]) => {
@@ -147,8 +146,12 @@ export function areaMix(sets: readonly MuscleSets[]): AreaShare[] {
     s.pct += 1
     left -= 1
   }
+  for (const s of floored.filter((share) => share.pct === 0)) {
+    const largest = floored.reduce((a, b) => (b.pct > a.pct ? b : a))
+    largest.pct -= 1
+    s.pct = 1
+  }
   return floored
-    .filter((s) => s.pct > 0)
     .map(({ area, pct }) => ({ area, pct }))
     .toSorted((a, b) => b.pct - a.pct || byAreaOrder(a.area, b.area))
 }

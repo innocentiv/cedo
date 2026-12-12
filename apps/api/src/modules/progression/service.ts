@@ -23,11 +23,7 @@ export async function targetsForWorkout(caller: Caller, workoutId: string): Prom
     .where(eq(workouts.id, workoutId))
     .limit(1)
   if (workout === undefined) throw notFound('workout')
-
-  const loaded = await loadEntries(caller, workoutId, null)
-  if (loaded === null) return []
-  const loadFor = await loadsOf(caller.userId, caller.weightUnit)
-  return targetsOf(loaded.entries, loaded.prescribed, loaded.steps, loadFor)
+  return await targetsIn(caller, workoutId, null)
 }
 
 /** One day's entries' targets, as `targetsForWorkout` reads a plan's: what Today's next day asks. */
@@ -36,7 +32,15 @@ export async function targetsForDay(
   workoutId: string,
   dayId: string,
 ): Promise<EntryTarget[]> {
-  const loaded = await loadEntries(caller, workoutId, { dayId })
+  return await targetsIn(caller, workoutId, { dayId })
+}
+
+async function targetsIn(
+  caller: Caller,
+  workoutId: string,
+  day: Parameters<typeof loadEntries>[2],
+): Promise<EntryTarget[]> {
+  const loaded = await loadEntries(caller, workoutId, day)
   if (loaded === null) return []
   const loadFor = await loadsOf(caller.userId, caller.weightUnit)
   return targetsOf(loaded.entries, loaded.prescribed, loaded.steps, loadFor)

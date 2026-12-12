@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { Area } from './area.ts'
-import { MuscleSets } from './muscle.ts'
 import { TrackingMode } from './exercise.ts'
 import { WorkoutSessionSummary } from './log.ts'
 import { SetTarget } from './progression.ts'
+import { MuscleSets } from './muscle.ts'
 import { Id, Timestamp } from './primitives.ts'
+import { WeekSession } from './week.ts'
 
 /**
  * `GET /today` (#25): what to do next, answered by the server rather than joined by a screen. See
@@ -50,12 +51,7 @@ export const Today = z.object({
    * Each session of this week, oldest first: when it started, and what it worked — the week's strip,
    * a day's mix of areas, and its count.
    */
-  week: z.array(
-    z.object({
-      startedAt: Timestamp,
-      muscleSets: z.array(MuscleSets),
-    }),
-  ),
+  week: z.array(WeekSession),
 })
 export type Today = z.output<typeof Today>
 

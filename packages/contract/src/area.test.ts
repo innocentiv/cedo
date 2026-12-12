@@ -20,6 +20,50 @@ describe('the areas (ADR-0033)', () => {
     }
   })
 
+  /** The plan's table, every muscle by name: moving one is a decision, made here on purpose. */
+  test('each muscle counts where the plan settled it', () => {
+    const byArea = Object.fromEntries(
+      AREAS.map((area) => [
+        area,
+        MUSCLES.filter((m) => AREA_OF_MUSCLE[m.slug] === area)
+          .map((m) => m.slug)
+          .toSorted(),
+      ]),
+    )
+    expect(byArea).toEqual({
+      legs: ['adductors', 'gastrocnemius', 'quadriceps', 'soleus', 'tibialis_anterior'],
+      hips: ['gluteus_maximus', 'gluteus_medius', 'hamstrings', 'hip_flexors'],
+      back: [
+        'erector_spinae',
+        'latissimus_dorsi',
+        'neck_extensors',
+        'rhomboids',
+        'teres_major',
+        'trapezius_lower',
+        'trapezius_middle',
+        'trapezius_upper',
+      ],
+      chest: [
+        'deltoid_anterior',
+        'deltoid_lateral',
+        'deltoid_posterior',
+        'neck_flexors',
+        'pectoralis_major',
+        'rotator_cuff',
+        'serratus_anterior',
+      ],
+      arms: [
+        'biceps_brachii',
+        'brachialis',
+        'brachioradialis',
+        'forearm_extensors',
+        'forearm_flexors',
+        'triceps_brachii',
+      ],
+      core: ['obliques', 'quadratus_lumborum', 'rectus_abdominis', 'transverse_abdominis'],
+    })
+  })
+
   test('the muscles the drafts disagreed on are settled', () => {
     expect(AREA_OF_MUSCLE.rotator_cuff).toBe('chest')
     expect(AREA_OF_MUSCLE.neck_flexors).toBe('chest')
@@ -153,13 +197,16 @@ describe('a mix of areas', () => {
     ])
   })
 
-  test('leaves out an area that rounds to nothing', () => {
+  test('keeps an area that rounds to nothing at a point, taken from the largest: the bar draws it', () => {
     expect(
       areaMix([
         { muscle: 'quadriceps', sets: 999 },
         { muscle: 'rectus_abdominis', sets: 1 },
       ]),
-    ).toEqual([{ area: 'legs', pct: 100 }])
+    ).toEqual([
+      { area: 'legs', pct: 99 },
+      { area: 'core', pct: 1 },
+    ])
   })
 
   test('is empty when nothing was worked', () => {

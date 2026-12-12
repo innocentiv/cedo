@@ -359,7 +359,14 @@ export const HOT_PATHS: readonly HotPath[] = [
     // day's entries and their sets' kinds — read narrowly (`session/rest.ts`) — then written.
     maxQueries: 14,
     budgetMs: 40,
-    noSeqScan: ['workout_sessions', 'set_logs', 'workout_entries', 'workout_days'],
+    noSeqScan: [
+      'workout_sessions',
+      'set_logs',
+      'workout_entries',
+      'workout_days',
+      'exercises',
+      'exercise_muscles',
+    ],
     indexes: [],
     run: async (fixtures, size) => {
       const profile = pick(fixtures, size)

@@ -6,7 +6,7 @@ import { visibleWorkoutDays, visibleWorkouts } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { musclesOf } from '../exercise/areas.ts'
 import { targetsForDay } from '../progression/service.ts'
-import { own, sessionsOf } from '../coaching/training.ts'
+import { type Training, own, sessionsOf } from '../coaching/training.ts'
 
 /**
  * The current workout — the one the latest session followed a day of, of those the reader can still
@@ -32,7 +32,7 @@ export async function nextDay(caller: Caller): Promise<NextDay | null> {
       .from(days)
       .where(eq(days.workoutId, current.id))
       .orderBy(asc(days.index)),
-    await lastDayTrained(caller, current.id),
+    await lastDayTrained(caller, training, current.id),
   )
   // A saved plan has a day at least (`WorkoutPlanInput`), and a workout is current only once one
   // of its days was trained: never undefined while the plan stays valid.
@@ -50,13 +50,17 @@ export async function nextDay(caller: Caller): Promise<NextDay | null> {
  * The latest day of `workoutId` trained that is still in it. A day removed from the plan leaves its
  * sessions behind with no day, so they are passed over: the plan goes on from the day before it.
  */
-async function lastDayTrained(caller: Caller, workoutId: string): Promise<string | null> {
+async function lastDayTrained(
+  caller: Caller,
+  training: Training,
+  workoutId: string,
+): Promise<string | null> {
   const days = visibleWorkoutDays(caller)
   const [last] = await db
     .select({ id: days.id })
     .from(workoutSessions)
     .innerJoin(days, eq(days.id, workoutSessions.dayId))
-    .where(and(sessionsOf(own(caller)), eq(workoutSessions.workoutId, workoutId)))
+    .where(and(sessionsOf(training), eq(workoutSessions.workoutId, workoutId)))
     .orderBy(desc(workoutSessions.startedAt), desc(workoutSessions.id))
     .limit(1)
   return last?.id ?? null
@@ -77,19 +81,17 @@ async function entriesOf(
     caller,
     targets.map((t) => t.exerciseId),
   )
-  const worked = targets.map((t) => ({
-    muscles: loads.get(t.exerciseId) ?? [],
-    sets: t.working.length,
-  }))
   return {
-    entries: targets.map((t, at) => ({
+    entries: targets.map((t) => ({
       entryId: t.entryId,
       name: t.exerciseName,
       tracking: t.tracking,
-      area: areaOf(worked[at]?.muscles ?? []),
+      area: areaOf(loads.get(t.exerciseId) ?? []),
       sets: t.working.length,
       target: t.target,
     })),
-    muscleSets: muscleSets(worked),
+    muscleSets: muscleSets(
+      targets.map((t) => ({ muscles: loads.get(t.exerciseId) ?? [], sets: t.working.length })),
+    ),
   }
 }
