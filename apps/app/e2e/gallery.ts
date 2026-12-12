@@ -18,8 +18,11 @@ import { unique } from './screens/auth.ts'
 const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')].filter((e) => e.offsetParent != null)[0]`
 
 /**
- * `bun run gallery [--only <state>] [--layout mobile|desktop]` — every screen, in the states a
- * person actually meets, at a phone's width and a laptop's, to `.artifacts/gallery/`.
+ * `bun run gallery [--only <state>] [--layout mobile|desktop] [--out <dir>] [--before <dir>]` — every
+ * screen, in the states a person actually meets, at a phone's width and a laptop's, to
+ * `.artifacts/gallery/`, or to `.artifacts/<dir>` with `--out`. `--before` names an earlier gallery
+ * in `.artifacts/`, and `index.html` puts each of its frames beside the new one: a restyle is read
+ * state by state against what it replaced (docs/ux/2026-12-design-refresh-plan.md).
  *
  * `shot` renders one route for an account with nothing in it, cut at the fold. Judging how the app
  * LOOKS needs what it looks like in use: a plan of four days, weeks of history behind it, a session
@@ -33,13 +36,16 @@ const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')
  * trend look like weeks of training rather than one afternoon.
  */
 
-const OUT = join(import.meta.dir, '..', '..', '..', '.artifacts', 'gallery')
+const ARTIFACTS = join(import.meta.dir, '..', '..', '..', '.artifacts')
 const LAYOUTS: Readonly<Record<string, Layout>> = { mobile: 'phone', desktop: 'desktop' }
 const MAX_FRAMES = 6
 
 const args = Bun.argv.slice(2)
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined
 const layoutArg = args.includes('--layout') ? args[args.indexOf('--layout') + 1] : undefined
+const outName = args.includes('--out') ? (args[args.indexOf('--out') + 1] ?? 'gallery') : 'gallery'
+const before = args.includes('--before') ? args[args.indexOf('--before') + 1] : undefined
+const OUT = join(ARTIFACTS, outName)
 const layouts = Object.entries(LAYOUTS).filter(
   ([name]) => layoutArg === undefined || name === layoutArg,
 )
@@ -483,7 +489,7 @@ async function photograph(page: Page, layout: string, state: string): Promise<vo
     await page.evaluate(`${marked}.forEach((s) => { s.scrollTop = ${i} * (s.clientHeight - 120) })`)
     await Bun.sleep(150)
     const name = `${layout}/${state}${count > 1 ? `-${i + 1}` : ''}`
-    await page.screenshot(`gallery/${name}`)
+    await page.screenshot(`${outName}/${name}`)
     frames.push(`${name}.png`)
   }
   await page.evaluate(
@@ -661,21 +667,38 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('22-athlete-exercise')
 }
 
-function index(): string {
+/** The frames of `--before` that exist, by their name: the same state drawn before. */
+async function framesBefore(): Promise<ReadonlySet<string>> {
+  if (before === undefined) return new Set()
+  const names = shots.flatMap((s) => s.frames)
+  const found = await Promise.all(
+    names.map(async (f) => ((await Bun.file(join(ARTIFACTS, before, f)).exists()) ? f : null)),
+  )
+  return new Set(found.filter((f) => f !== null))
+}
+
+function index(old: ReadonlySet<string>): string {
   const states = [...new Set(shots.map((s) => s.state))].toSorted()
-  const column = (state: string, layout: string) =>
-    (shots.find((s) => s.state === state && s.layout === layout)?.frames ?? [])
-      .map((f) => `<img src="${f}" loading="lazy">`)
-      .join('')
+  const images = (frames: readonly string[], from = '') =>
+    frames.map((f) => `<img src="${from}${f}" loading="lazy">`).join('')
+  const column = (state: string, layout: string) => {
+    const frames = shots.find((s) => s.state === state && s.layout === layout)?.frames ?? []
+    const was = frames.filter((f) => old.has(f))
+    const now = `<div class="col ${layout}">${images(frames)}</div>`
+    return before === undefined
+      ? now
+      : `<div class="col ${layout} before">${images(was, `../${before}/`)}</div>${now}`
+  }
   return `<!doctype html><meta charset="utf-8"><title>cedo gallery</title>
 <style>body{background:#111;color:#ddd;font:14px system-ui;margin:24px}h2{margin:40px 0 8px}
 .row{display:flex;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:8px}
-.mobile img{width:280px}.desktop img{width:820px}img{border:1px solid #333}</style>
-<h1>cedo — every screen, mobile and desktop</h1>
+.mobile img{width:280px}.desktop img{width:820px}img{border:1px solid #333}
+.before{opacity:.85}.before img{border-color:#664}.row{flex-wrap:wrap}</style>
+<h1>cedo — every screen, mobile and desktop${before === undefined ? '' : `, beside ${before}`}</h1>
 ${states
   .map(
     (state) =>
-      `<h2>${state}</h2><div class="row"><div class="col mobile">${column(state, 'mobile')}</div><div class="col desktop">${column(state, 'desktop')}</div></div>`,
+      `<h2>${state}</h2><div class="row">${column(state, 'mobile')}${column(state, 'desktop')}</div>`,
   )
   .join('\n')}`
 }
@@ -690,16 +713,15 @@ for (const [name, layout] of layouts) {
   console.log(`${name} (${layout})`)
   try {
     await withApp(
-      `gallery/${name}/00-login`,
+      `${outName}/${name}/00-login`,
       async (page) => {
         await page.goto('/login')
         await page.waitFor('login-screen')
-        await photograph(page, name, '00-login')
-      },
+        await photograph(page, name, '00-login')      },
       { layout },
     )
     const world = await seed()
-    await withApp(`gallery/${name}/last`, async (page) => await walk(page, name, world), {
+    await withApp(`${outName}/${name}/last`, async (page) => await walk(page, name, world), {
       layout,
     })
   } catch (error) {
@@ -707,7 +729,7 @@ for (const [name, layout] of layouts) {
     console.error(error instanceof Error ? error.message : String(error))
   }
 }
-await Bun.write(join(OUT, 'index.html'), index())
-console.log(`\n${shots.length} states → ${join('.artifacts', 'gallery', 'index.html')}`)
+await Bun.write(join(OUT, 'index.html'), index(await framesBefore()))
+console.log(`\n${shots.length} states → ${join('.artifacts', outName, 'index.html')}`)
 await stopSharedApi()
 process.exit(failed ? 1 : 0)
