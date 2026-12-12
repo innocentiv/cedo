@@ -58,19 +58,21 @@ app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
 app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
 
-src/ui/                      the entire visual vocabulary: tokens.ts, text.tsx, meta.tsx, prose.tsx,
+src/ui/                      the entire visual vocabulary: tokens.ts, type-scale.ts, text.tsx, meta.tsx, prose.tsx,
                              folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
                              grouped by what it is, so a new part has one obvious home:
 src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
                              what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
-                             body-map.tsx, brand.tsx, thumbnail.tsx
-src/ui/layout/               screen, header, stack, columns, card, section, sheet, the shell (shell, dock,
+                             body-map.tsx, muscle-bars.tsx, muscle-shares.tsx, mark.tsx,
+                             week-day.tsx, brand.tsx, thumbnail.tsx
+src/ui/layout/               screen, header, stack, columns, card, well, area-block, section, sheet, the shell (shell, dock,
                              sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
 src/ui/controls/             button, nav-button, confirm-, remove- and pin-button, chips, choice,
                              segmented, input, number-input, use-focus, growing- and
-                             dimension-input, done-bar, stepper, filters
-src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options
+                             dimension-input, done-bar, stepper, timer-button, filters
+src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options;
+                             add-row, set-row (a finished session's set), stats
 src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
                              of their own once their phase of the redesign lands: the logger,
   library/ progress/         the entry editor, the pickers, the trend
@@ -184,6 +186,12 @@ on:
 | `Thumbnail` | a picture of a movement: a video's thumbnail, an uploaded image |
 | `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
 | `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
+| `AreaBlock` | the session's block: its header and the exercise in focus on the area's colour, in ink — the card's neutral ground when nothing is in focus. On a phone it bleeds to the edges and scrolls with the page |
+| `Mark`, `WeekDay` | a set's mark — to do, next, done, a best, waiting — and a day of the week's strip |
+| `TimerButton` | the rest after a set: outlined, its glyph, the clock, +30 s at the far end, a chalk bar of what is still to run |
+| `Well` | something read inside a card or a sheet, sunk in the floor's colour: a workout's notes in the session's menu, a cue |
+| `Stats`, `MuscleBars`, `MuscleShares` | what something came to, side by side and ruled; the muscles most worked, a bar each; what an exercise works, the body beside each muscle's share |
+| `SetRow` | a set of a finished session: which it was, the effort large, its reserve, a best's trophy; ringed while open to be fixed |
 | `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
 | `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
 | `useAppFonts()` | the bundled faces `font` names, loaded beside the app at its root — never waited for |
@@ -210,8 +218,8 @@ before it, and one Log button saying what it logs), `AfterSet` (in Log's place o
 #63: Undo, the rest's countdown — an outlined `TimerButton`, its chalk bar what is still to run —
 and Skip, "Tell me when rest is over" while nothing tells the
 phone a rest's end, #39, and `LastSet` under them — the set just logged, a best, its reserve as
-said), `UpNext`
-and `AddRow`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
+said), `UpNext` (the day, a box per entry);
+and Today's (#25) — `WeekStrip`, a week's days as the contract's
 `weekStrip` gives them. They are still presentational — the rules they render (loads
 summing to 100, which inputs a tracking mode implies, what a progression rule contains, which set
 is next, where the focus goes, whose rest runs, what a set is called) all live in `@cedo/contract`:
@@ -465,21 +473,27 @@ workout and its next day, the week — rather than joining reads to decide them.
 day itself — "Tuesday 3 November" — not "Today", which the tab already says; on a phone Settings
 is the button at its right.
 
-As built (#25), on a phone top to bottom, on a desktop in two columns (`Screen` `columns`):
+As built (#25, redrawn in the design refresh's train phase), on a phone top to bottom, from 1024
+in two columns (`Screen` `columns`; one column under it, as the 768 mocks draw it):
 
-- **What to do now** — one card. The next day: its workout, its name large, its exercises, and
+- **The week** — "3 sessions this week" over a strip of seven days, Monday first (`WeekStrip`,
+  a `WeekDay` each): a day trained holds what it worked, by area; one gone by without a session is
+  the raised ground; today is ringed in chalk; a day to come is open.
+- **What to do now** — one card. The next day: its workout, its name large, the body it works and
+  its areas' mix, its exercises each a row with its tile and what it asks (`plannedLine`), and
   Start {day}, yellow; Another day opens the workout. With a session in progress, the card is that
-  session and Resume instead, as the start button says too.
-  With no current workout, Choose a workout. Log without a plan sits under the card, quiet.
-- **The week** — "3 sessions this week" over a strip of seven days, Monday first (`WeekStrip`):
-  a day trained filled, today ringed in chalk. No plate colour: a day trained is a fact, not a
-  state to act on.
-- **History** — by week ("This week", "Last week", "Week of 6 Oct"), each row its day, `Thu 23 Oct ·
-  52 min · 18 sets`, and its personal bests in green as the gym says them, `PB` or `3 PBs`. Twenty
-  at a time; Show older sessions asks for the next page.
-- **A finished session** — its date, time, working sets and bests; its notes read first, with
-  Edit (#51), and kept as the field is left; its sets by exercise, a best marked `PB`. The menu is gone once finished:
-  what it held is on the page, or done.
+  session, its clock running, and Resume instead, as the start button says too.
+  With no current workout, Choose a workout. Log without a plan is a secondary button under the
+  card, with its glyph.
+- **History** — by week ("This week", "Last week", "Week of 6 Oct"), each row its day, its
+  duration and sets as separate pieces, the body it worked, and its personal bests in green under
+  the trophy — "A personal best", "3 personal bests". Twenty at a time; Show older sessions asks
+  for the next page.
+- **A finished session** — under a plain pushed header, its date, then its time, working sets and
+  bests side by side (`Stats`); a card of what it worked — the body, the muscles most worked a bar
+  each (`MuscleBars`), its areas; its bests by exercise; its notes read first, with Edit (#51),
+  and kept as the field is left; its sets under each exercise's tile, a line each (`SetRow`), a
+  best by its trophy. The menu is gone once finished: what it held is on the page, or done.
 - **A set fixed** (#31) — a set of the session's list tapped, in progress or finished alike, opens
   right below its own row (#63, `fix-set.tsx`) — never over the set being logged or its rest, which
   run on: fixing one set is apart from what is done next. One open at a time; tapping it again

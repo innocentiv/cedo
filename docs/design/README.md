@@ -138,17 +138,17 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected` | multi-select: muscles, equipment |
 | `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
-| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `opens`, `chosen`, `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it; boxed, the session's day and its sets |
+| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `note` (a line of its own: a session's bests), `opens`, `chosen`, `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own) | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it; boxed, the session's day and its sets |
 | `AddRow` | `title` | adding one to a list at its foot: a plan's day, an entry |
 | `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
 | `Card` | `list`, `onPress` | a surface acted on as one |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
-| `Sheet` | `title`, `lead` (a tile before it), `onClose` |
+| `Sheet` | `title`, `lead` (a tile before it), `onClose` | menus, how-to, filters |
 | `Well` | — | something read inside a card or sheet: a workout's notes (`Prose` `well`), a cue |
 | `Stats` | `stats` (value, label, `icon`, `tone` best) | what something came to: a finished session's time, sets, bests |
 | `MuscleBars` | `bars` (the contract's `muscleBars`) | the muscles a session worked most, a bar each |
 | `SetRow` | `label`, `warmup`, `effort`, `rest`, `best`, `open` | a set of a finished session, opened to be fixed |
-| `MuscleShares` | `muscles`, `loads` | what an exercise works: the body map beside each muscle's share | menus, how-to, filters |
+| `MuscleShares` | `muscles`, `loads` | what an exercise works: the body map beside each muscle's share |
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |
