@@ -246,7 +246,7 @@ export const DOCK = { top: 12, side: 12, inset: 5, radius: 22, start: 64 } as co
 export const DOCK_TAB = { height: 52, radius: 17, gap: 3 } as const
 
 /** The sidebar on a wider screen: its width, its padding, and a tab's own height. */
-export const SIDEBAR = { width: 240, padding: 20, side: 16, tabHeight: 44 } as const
+export const SIDEBAR = { width: 240, vertical: 20, side: 16, tabHeight: 44 } as const
 
 /** Someone's initial, in a circle: the account at the sidebar's foot. */
 export const AVATAR = 40

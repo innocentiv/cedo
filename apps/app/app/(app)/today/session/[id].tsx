@@ -10,7 +10,7 @@ import { HowTo, WorkoutMenu } from '../../../../src/lib/workout-sheets.tsx'
 
 /**
  * The workout (#24): one exercise at a time, its next set large under the thumb, rest across the
- * top, the day below, the session's own header in place of the tab bar. Every rule is the
+ * top, the day below, the session's own header in place of the dock or the sidebar. Every rule is the
  * contract's `session-flow`; `useWorkout` reads and writes. See docs/08-frontend.md, "The workout
  * screen".
  */

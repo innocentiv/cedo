@@ -36,10 +36,13 @@ const ALERT_OPTIONS: readonly ChoiceOption<AlertKind>[] = [
  * what iOS allows it. The native app's only — a home-screen web app cannot be told anything closed.
  */
 export function RestAlertSetting(): React.JSX.Element | null {
+  // A web app is told nothing closed: there is nothing to choose, nor any device to ask.
+  return tellsWhileClosed ? <RestAlertChoice /> : null
+}
+
+function RestAlertChoice(): React.JSX.Element {
   const chosen = useAlertKind()
   const { choose, refused } = useChooseAlertKind()
-  // A web app is told nothing closed: there is nothing to choose.
-  if (!tellsWhileClosed) return null
   return (
     <Stack gap="label">
       <ListRow

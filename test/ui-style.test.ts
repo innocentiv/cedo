@@ -108,7 +108,6 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
       'session/set-marks.tsx',
       'session/session-header.tsx',
       'session/up-next.tsx',
-
       'session/week-strip.tsx',
     ] as const
   ).map((file) => untilPhase(file, 'train')),

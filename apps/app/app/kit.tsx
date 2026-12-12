@@ -144,11 +144,11 @@ function Navigation(): React.JSX.Element {
           <StartButton label="Start Lower A" shape="dock" onPress={NOTHING} testID="kit-start" />
         }
       >
-        <DockTab label="Today" icon="tab-today" isFocused />
-        <DockTab label="Workouts" icon="tab-workouts" />
-        <DockTab label="Exercises" icon="tab-exercises" />
-        <DockTab label="Progress" icon="tab-progress" />
-        <DockTab label="Athletes" icon="athletes" />
+        <DockTab label="Today" icon="tab-today" isFocused testID="kit-dock-today" />
+        <DockTab label="Workouts" icon="tab-workouts" testID="kit-dock-workouts" />
+        <DockTab label="Exercises" icon="tab-exercises" testID="kit-dock-exercises" />
+        <DockTab label="Progress" icon="tab-progress" testID="kit-dock-progress" />
+        <DockTab label="Athletes" icon="athletes" testID="kit-dock-athletes" />
       </Dock>
       <Stack gap="label">
         <StartButton
@@ -162,8 +162,8 @@ function Navigation(): React.JSX.Element {
           onPress={NOTHING}
           testID="kit-resume"
         />
-        <SideTab label="Today" icon="tab-today" isFocused />
-        <SideTab label="Workouts" icon="tab-workouts" />
+        <SideTab label="Today" icon="tab-today" isFocused testID="kit-side-today" />
+        <SideTab label="Workouts" icon="tab-workouts" testID="kit-side-workouts" />
       </Stack>
     </Stack>
   )

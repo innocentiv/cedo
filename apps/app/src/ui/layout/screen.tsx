@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CONTENT_MAX_WIDTH, WIDE_CONTENT_MAX_WIDTH, color, space } from '../tokens.ts'
+import { useBottomInset } from './bottom-inset.ts'
 import { Columns, type Narrow, ScrollingColumns } from './columns.tsx'
 import { PushedHeader, TopHeader } from './header.tsx'
 import { Stack } from './stack.tsx'
@@ -23,8 +24,8 @@ export interface ScreenProps {
   /** The title's own id, where a driver reads it. */
   readonly titleTestID?: string | undefined
   /**
-   * A heading of the screen's own, in place of its title and Back — a name edited where it is read,
-   * Today's date with the mark beside it. Laid out where a title is: atop the page's scroll on a
+   * A heading of the screen's own, in place of its title and Back — a workout's name, edited where
+   * it is read. Laid out where a title is: atop the page's scroll on a
    * phone, pinned over both columns on a desktop.
    */
   readonly ownHeading?: React.ReactNode | undefined
@@ -80,6 +81,9 @@ export function Screen({
   testID,
 }: ScreenProps): React.JSX.Element {
   const insets = useSafeAreaInsets()
+  // The home indicator's room: the dock takes it on a tab's top screen, the screen elsewhere.
+  const bottom = useBottomInset()
+  const foot = footer === undefined ? { paddingBottom: space.lg + bottom } : null
   const desk = useLayout() === 'tablet'
   const wide = wideAsked || columns !== undefined
   // What stands beside the main column here, if anything.
@@ -149,6 +153,7 @@ export function Screen({
             styles.content,
             wide ? styles.wide : null,
             underBar ? { paddingTop: space.sm } : null,
+            foot,
           ]}
           keyboardShouldPersistTaps="handled"
           // A browser moves a focused field above the keyboard itself; iOS does it only when asked,
@@ -159,15 +164,11 @@ export function Screen({
           {body}
         </ScrollView>
       ) : (
-        <View style={[styles.content, wide ? styles.wide : null]}>{body}</View>
+        <View style={[styles.content, wide ? styles.wide : null, foot]}>{body}</View>
       )}
       {footer === undefined ? null : (
         <View
-          style={[
-            styles.footer,
-            wide ? styles.wide : null,
-            { paddingBottom: insets.bottom + space.md },
-          ]}
+          style={[styles.footer, wide ? styles.wide : null, { paddingBottom: bottom + space.md }]}
         >
           {footer}
         </View>

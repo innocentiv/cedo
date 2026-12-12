@@ -297,11 +297,7 @@ export const session = (page: Page) => {
      * — the dock on a phone, the sidebar on a wider screen.
      */
     returnTo: async (): Promise<void> => {
-      await page.until(
-        async () => await nav(page).startSays(),
-        (said) => said.startsWith('Resume'),
-      )
-      await nav(page).start()
+      await nav(page).resume()
       await shown()
     },
     /**

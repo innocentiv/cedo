@@ -49,7 +49,7 @@ app/_layout.tsx              ErrorBoundary > SafeAreaProvider > QueryClient > Au
 app/index.tsx                the only cold-start redirect
 app/(auth)/_layout.tsx       bounces a signed-in visitor out
 app/(auth)/login.tsx  register.tsx  server.tsx (native: which server, first)
-app/(app)/_layout.tsx        the signed-in shell: bottom bar on phone, sidebar on tablet
+app/(app)/_layout.tsx        the signed-in shell: the dock on a phone, the sidebar on a tablet
 app/kit.tsx                  the design kit, drawn by the app's own parts; linked from nowhere
 
 app/(app)/today/            index · session/[id]        the live logging screen
@@ -89,7 +89,10 @@ src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ it
                              pickers, ownership-line.tsx, duplicate-into-my-group.tsx, and each
                              screen's parts: the workout's, Today's, Progress's, a workout's
                              outline, an exercise's (exercise-detail.tsx, exercise-about.tsx,
-                             exercise-media.tsx), the desktop sidebar's (sidebar.tsx), an
+                             exercise-media.tsx), the shell's (shell-start.tsx: what the start
+                             button does; shell-place.ts: where the dock and the sidebar show;
+                             sidebar.tsx: its head and foot), Settings' device-only sections
+                             (device-settings.tsx), an
                              athlete's, read by their coach (athlete.tsx); chime.ts and
                              chime-tone.ts (+ its unit test: the rest's end's sound),
                              rest-alert-kind.ts and rest-alert.ts (+ their
@@ -118,7 +121,7 @@ than at a top-level `log/`.
 The shell uses the headless `Tabs` from `expo-router/ui`, so the chrome is ours: the same triggers
 render as the dock under 768px and a left sidebar above it (`ShellFrame`, `Dock`, `Sidebar`).
 The dock is on a tab's top screen only (`docked`, `src/lib/shell-place.ts`): a pushed screen has
-its Back instead, as the design has it. The sidebar is everywhere but the session. Settings is a
+its Back instead, as the design has it. The sidebar is everywhere but the session running (`ownsTheApp`). Settings is a
 trigger never drawn (`Unshown`), reached from Today's header on a phone and from the sidebar's
 foot above it. The start button beside the tabs — the dock's yellow square, the sidebar's
 wide band — says what it would do from Today's read (`useShellStart`): resume the session in
@@ -144,7 +147,7 @@ on:
 | --- | --- |
 | `Screen` | the outermost element of every route: safe area, background, padding, optional footer. Under a status bar its title sits just below it; nothing scrolls under the clock, where iOS 26+ blurs the page (#61) |
 | `Stack` | every layout. There is no other container. Its `gap` is one of four — `tight`, `label`, `group`, `section` — and a part inside it has no margin of its own (ADR-0034) |
-| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `rowTitle` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`, and `wordmark` — the product's name, under its mark |
+| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `rowTitle` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`; `tab` and `sideTab`, a tab's word in the dock and the sidebar; `clock`, a running session's on the start button; `initial`, in the account's circle; and `wordmark` — the product's name, under its mark |
 | `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact`, `regular` or `large` |
 | `TopHeader`, `PushedHeader` | a screen's head, drawn by `Screen` from its `title`, `action` and `onBack`: a tab's top screen has its title large and its buttons at the right, no back; a screen pushed onto it has Back and its title smaller |
 | `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
@@ -174,7 +177,7 @@ on:
 | `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
 | `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
 | `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); boxed — 44 square, a line round it, the glyph in chalk, or red for `tone="danger"` — or `small`, borderless, beside a line of text, its touch area still a full control; `busy`, inert, while what it did is in flight |
-| `Screen` `onBack` | a way back beside the title, on a screen reached from another with no other way out |
+| `Screen` `onBack`, `action` | `onBack` makes a screen pushed onto its tab: `PushedHeader`, Back beside a smaller title — it has no dock on a phone, and an installed app no browser Back. Without it, a tab's top screen: `TopHeader`. `action` is the header's own buttons at its right — Today's Settings on a phone. A screen with no dock under it keeps the home indicator's inset clear (`useBottomInset`) |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
 | `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side. A screen whose body is the two columns uses `Screen` `columns` instead |

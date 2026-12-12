@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BrandHeading } from '../art/brand.tsx'
 import { Icon } from '../art/icon.tsx'
-import type { TabProps } from './dock.tsx'
 import { Text } from '../text.tsx'
 import { AVATAR, SIDEBAR, color, gap, radius, space, stroke } from '../tokens.ts'
+import type { TabProps } from './shell.tsx'
 
 /**
  * The navigation on a wider screen (#29, docs/design/README.md, "Navigation"): the product's name,
@@ -34,8 +34,8 @@ export function Sidebar({
       style={[
         styles.sidebar,
         {
-          paddingTop: insets.top + SIDEBAR.padding,
-          paddingBottom: insets.bottom + SIDEBAR.padding,
+          paddingTop: insets.top + SIDEBAR.vertical,
+          paddingBottom: insets.bottom + SIDEBAR.vertical,
         },
         shown ? null : styles.unshown,
       ]}
@@ -65,12 +65,7 @@ export function SideTab({
       ref={ref}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
-      testID={`nav-${label.toLowerCase()}`}
-      style={({ pressed }) => [
-        styles.tab,
-        isFocused ? styles.focused : null,
-        pressed && !isFocused ? styles.focused : null,
-      ]}
+      style={({ pressed }) => [styles.tab, isFocused || pressed ? styles.focused : null]}
     >
       <Icon name={icon} tone={isFocused ? 'accent' : 'muted'} />
       <Text variant="sideTab" tone={isFocused ? 'default' : 'muted'} numberOfLines={1}>

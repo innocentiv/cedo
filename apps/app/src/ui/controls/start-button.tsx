@@ -25,6 +25,7 @@ export function StartButton({
   readonly onPress: () => void
   readonly testID: string
 }): React.JSX.Element {
+  const running = clock !== null && clock !== undefined
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,10 +44,10 @@ export function StartButton({
       ) : (
         <>
           {/* Resuming, the clock says it is running: the words need the room more than a glyph. */}
-          {clock === null || clock === undefined ? (
-            <Icon name="start" size="inline" tone="onAccent" />
-          ) : null}
-          <View style={styles.words}>
+          {running ? null : <Icon name="start" size="inline" tone="onAccent" />}
+          {/* Beside a clock the words take the room left and the clock sits at the end; alone, they
+              are centred with the glyph, as a button's are. */}
+          <View style={running ? styles.words : styles.alone}>
             <Text variant="button" tone="onAccent" numberOfLines={1}>
               {label}
             </Text>
@@ -71,11 +72,13 @@ const styles = StyleSheet.create({
     height: CONTROL_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: space.sm,
     paddingHorizontal: space.lg,
     borderRadius: radius.control,
     backgroundColor: color.accent,
   },
   words: { flex: 1, minWidth: 0 },
+  alone: { flexShrink: 1, minWidth: 0 },
   pressed: { opacity: fade.pressed },
 })

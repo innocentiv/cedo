@@ -1,9 +1,9 @@
-import type { Ref } from 'react'
-import { Pressable, type PressableProps, StyleSheet, View, type ViewInstance } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Icon, type IconName } from '../art/icon.tsx'
+import { Icon } from '../art/icon.tsx'
 import { Text } from '../text.tsx'
 import { DOCK, DOCK_TAB, HOME_INDICATOR_OVERLAP, color, space, stroke } from '../tokens.ts'
+import type { TabProps } from './shell.tsx'
 
 /**
  * The phone's navigation (docs/design/README.md, "Navigation"): the tabs in a bar of their own,
@@ -43,15 +43,6 @@ export function Dock({
   )
 }
 
-export interface TabProps extends PressableProps {
-  readonly label: string
-  readonly icon: IconName
-  /** Supplied by `TabTrigger` when used with `asChild`. */
-  readonly isFocused?: boolean | undefined
-  /** A plain prop — React 19 passes `ref` like any other, so no `forwardRef`. */
-  readonly ref?: Ref<ViewInstance> | undefined
-}
-
 /** One tab of the dock: its glyph, yellow while it is the one you are on, and its word under it. */
 export function DockTab({
   label,
@@ -66,7 +57,6 @@ export function DockTab({
       ref={ref}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
-      testID={`nav-${label.toLowerCase()}`}
       style={styles.tab}
     >
       <Icon name={icon} tone={isFocused ? 'accent' : 'muted'} />
@@ -75,15 +65,6 @@ export function DockTab({
       </Text>
     </Pressable>
   )
-}
-
-/** A tab the navigator must know, never shown: Settings on a phone, Athletes to someone who coaches no one. */
-export function Unshown({
-  ref,
-}: {
-  readonly ref?: Ref<ViewInstance> | undefined
-}): React.JSX.Element {
-  return <View ref={ref} style={styles.unshown} />
 }
 
 const styles = StyleSheet.create({

@@ -25,6 +25,7 @@ export function SidebarFoot(): React.JSX.Element {
         icon="settings"
         isFocused={pathname.startsWith('/settings')}
         onPress={toSettings}
+        testID="nav-settings"
       />
       {me === null ? null : (
         <SidebarAccount

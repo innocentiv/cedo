@@ -348,7 +348,7 @@ test(
       const coachName = unique('coach')
       await app.auth.register(coachName)
       await app.nav.onToday()
-      expect(await app.nav.offered('athletes')).toBe(false)
+      expect(await app.nav.offered()).not.toContain('athletes')
       const { athlete, squadId, rowId, nowId } = await coachingSetUp(page, coachName)
 
       await athlete.api.equipment.save({
@@ -357,7 +357,14 @@ test(
 
       await page.goto('/today')
       await app.nav.onToday()
-      expect(await app.nav.offered('athletes')).toBe(true)
+      // A coach's five tabs (#30).
+      expect(await app.nav.offered()).toEqual([
+        'today',
+        'workouts',
+        'exercises',
+        'progress',
+        'athletes',
+      ])
       await app.nav.tab('athletes')
       await app.athletes.open(athlete.user.id)
       // What they train with, to plan for their gym (#34) — read, never changed here.
@@ -393,8 +400,8 @@ test(
       await app.athletes.back()
       await app.athletes.gone()
       await page.until(
-        async () => await app.nav.offered('athletes'),
-        (offered) => !offered,
+        async () => await app.nav.offered(),
+        (offered) => !offered.includes('athletes'),
       )
     })
   },
@@ -802,7 +809,7 @@ test(
       await page.goto(`/exercises/${exerciseId}`)
       expect(await app.exercise.historyText()).toContain('Nothing logged yet')
       const { name } = await (await page.client()).exercises.get(exerciseId)
-      // Put away: its sheet covers the tab bar, as any sheet does.
+      // Put away: its sheet covers the dock, as any sheet does.
       await app.exercise.close()
 
       // Tabs, not `goto`: a navigation reloads the page and would empty the cache under test.
@@ -857,7 +864,7 @@ test(
       await form.name(after)
       await form.save()
       await exercise.shown()
-      // Put away: its sheet covers the tab bar, as any sheet does.
+      // Put away: its sheet covers the dock, as any sheet does.
       await exercise.close()
 
       // Back to the plan seen above, cached before the rename: the dock is on the top of each tab
@@ -3669,11 +3676,8 @@ for (const layout of ['phone', 'desktop'] as const) {
           await app.auth.register(unique('start'))
           await app.nav.onToday()
           expect(await app.nav.startSays()).toBe('Choose a workout')
-          for (const tab of ['today', 'workouts', 'exercises', 'progress'] as const) {
-            expect(await app.nav.offered(tab)).toBe(true)
-          }
           // Athletes only to a coach (#30).
-          expect(await app.nav.offered('athletes')).toBe(false)
+          expect(await app.nav.offered()).toEqual(['today', 'workouts', 'exercises', 'progress'])
 
           const mine = await page.client()
           const [goblet] = (await mine.exercises.list({ q: 'Goblet Squat', limit: 1 })).items

@@ -8,9 +8,10 @@ import { Text } from '../text.tsx'
 import { WIDE_CONTENT_MAX_WIDTH, color, space, stroke } from '../tokens.ts'
 
 /**
- * A session in progress has the app to itself (#24): this header stands where the tab bar did — back
- * out of it, the day, the time since it started, and its menu, on one line. Back leaves the session
- * in progress, followed everywhere by its return bar; only Finish, in the menu, ends it. The clock
+ * A session in progress has the app to itself (#24): this header stands where the dock or the sidebar
+ * would — back out of it, the day, the time since it started, and its menu, on one line. Back leaves
+ * the session in progress, the start button resuming it from any tab; only Finish, in the menu,
+ * ends it. The clock
  * ticks while the session is open; a finished one shows how long it took.
  */
 export function SessionHeader({

@@ -19,8 +19,9 @@ app/(app)/<tab>/[id]/index.tsx   a detail screen
 app/(app)/<tab>/[id]/edit.tsx    an editor
 ```
 
-Each tab already has a `_layout.tsx` holding a `Stack`, so pushing a detail screen keeps the tab bar
-and the back gesture. A new **tab** also needs a `TabTrigger` in `app/(app)/_layout.tsx`; anything
+Each tab already has a `_layout.tsx` holding a `Stack`, so a screen pushed onto it keeps the tab's
+history and the back gesture. A pushed screen has no dock on a phone: give its `Screen` an `onBack`
+(`useGoBack`), and it gets `PushedHeader`'s Back. A new **tab** also needs a `TabTrigger` in `app/(app)/_layout.tsx`; anything
 that is not a trigger is unreachable under the headless tabs navigator.
 
 Route filenames are kebab-case like every other file, so a dynamic segment is `[id]`, not

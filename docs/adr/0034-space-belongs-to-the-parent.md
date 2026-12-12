@@ -21,7 +21,8 @@ were a layout nobody could predict from the tree, and a look that differed from 
   separate: `tight` (2) a title and its meta line, `label` (8) a label and what it labels or an
   icon and its text, `group` (12) the items of one group, `section` (24) the sections of a screen.
   Inside a part the kit keeps its own measurements (`space`).
-- **Padding belongs to four containers**: the screen, the card, the sheet and the dock. A row pads
+- **Padding belongs to four containers**: the screen, the card, the sheet and the dock — and the
+  sidebar, the dock's place on a wider screen (amended with the shell, phase 5). A row pads
   itself above and below, never at the sides, so its text keeps the container's edge; a card that
   holds a list (`Card list`) pads its sides and lets its rows run edge to edge.
 - **Three layers, one rule each.** `src/ui/` is the kit, and the only code that styles:
@@ -54,8 +55,8 @@ were a layout nobody could predict from the tree, and a look that differed from 
 ## Consequences
 
 - A part looks the same wherever it is put, and a screen is a tree of containers with gaps.
-- The allowlist starts with what the redesign has not reached yet — the shell, the session's day
-  list, the return bar, the filters' overlapping lines, the area parts that still style themselves —
+- The allowlist starts with what the redesign has not reached yet — the shell and the return bar
+  (both gone with phase 5), the session's day list, the filters' overlapping lines, the area parts that still style themselves —
   each named with the phase that removes it, and two on purpose: a row open beside its list, raised
   past its text as the mocks draw it, and the brand mark centred on a title's capitals. The plan
   wanted it to start empty; it starts with what the phases after this one redraw, so nothing is

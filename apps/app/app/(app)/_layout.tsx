@@ -17,7 +17,7 @@ import {
 } from '../../src/ui/index.ts'
 import { useAuth } from '../../src/auth/auth-provider.tsx'
 import { useSubmit } from '../../src/lib/use-submit.ts'
-import { docked, onWorkout } from '../../src/lib/shell-place.ts'
+import { docked, ownsTheApp } from '../../src/lib/shell-place.ts'
 import { useShellStart } from '../../src/lib/shell-start.tsx'
 import { SidebarFoot, SidebarHead } from '../../src/lib/sidebar.tsx'
 import { useAthletes } from '../../src/api/athlete-queries.ts'
@@ -93,7 +93,7 @@ export default function AppLayout(): React.JSX.Element {
       {'unshown' in tab || ('coaching' in tab && !coaching) ? (
         <Unshown />
       ) : (
-        <Tab label={tab.label} icon={tab.icon} />
+        <Tab label={tab.label} icon={tab.icon} testID={`nav-${tab.name}`} />
       )}
     </TabTrigger>
   ))
@@ -110,7 +110,7 @@ export default function AppLayout(): React.JSX.Element {
   const notice = <FormError message={start.error} testID="shell-start-error" />
   return (
     <ShellFrame
-      layout={tablet ? 'tablet' : 'phone'}
+      docked={docked(pathname)}
       nav={
         <TabList asChild>
           {tablet ? (
@@ -119,7 +119,7 @@ export default function AppLayout(): React.JSX.Element {
               start={button}
               notice={notice}
               foot={<SidebarFoot />}
-              shown={!onWorkout(pathname)}
+              shown={!ownsTheApp(pathname, start.session)}
             >
               {tabs}
             </Sidebar>
