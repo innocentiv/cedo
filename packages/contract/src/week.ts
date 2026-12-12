@@ -1,4 +1,5 @@
-import { type AreaShare, type MuscleSets, areaMix } from './area.ts'
+import { type AreaShare, areaMix } from './area.ts'
+import type { MuscleSets } from './muscle.ts'
 import { elapsedS } from './session-flow.ts'
 import { formatMinutes } from './units.ts'
 

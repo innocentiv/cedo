@@ -12,7 +12,7 @@ import {
   startOfWeek,
   weekStrip,
 } from './week.ts'
-import type { MuscleSets } from './area.ts'
+import type { MuscleSets } from './muscle.ts'
 
 /** Local time throughout: a week is the reader's, and so is every date here. */
 const at = (day: number, hour = 12): Date => new Date(2026, 9, day, hour)

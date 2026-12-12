@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { formatEffort } from './effort.ts'
 import { LoggedEffort, LoggedExercise } from './log.ts'
-import { MUSCLES } from './muscle.ts'
+import { MUSCLES, MuscleSets } from './muscle.ts'
 import { Timestamp } from './primitives.ts'
 import { Reserve } from './rpe.ts'
 import { formatStall } from './stall.ts'
@@ -91,6 +91,8 @@ export const TrainingReview = z.object({
     declined: z.array(MuscleWork),
     /** Muscles worked in either period that neither list names. */
     omitted: z.int().nonnegative(),
+    /** Every muscle worked this period, most first, unrounded: the period's body map (ADR-0033). */
+    worked: z.array(MuscleSets),
   }),
   stalled: z.array(Stalled),
   falling: z.array(Falling),
@@ -126,7 +128,7 @@ const formatChange = (changePct: number | null): string =>
     : `${changePct > 0 ? '+' : changePct < 0 ? '−' : ''}${String(Math.abs(changePct))}%`
 
 /** The muscles the review names, most worked first and the declined after, ready to list. */
-export function muscleRows(work: TrainingReview['muscleWork']): {
+export function muscleRows(work: Pick<TrainingReview['muscleWork'], 'top' | 'declined'>): {
   readonly top: MuscleRow[]
   readonly declined: MuscleRow[]
 } {

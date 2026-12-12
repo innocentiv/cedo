@@ -5,12 +5,11 @@ import {
   AREA_OF_MUSCLE,
   areaMix,
   areaOf,
-  type MuscleSets,
   bodyLoads,
   mixLegend,
   muscleSets,
 } from './area.ts'
-import { MUSCLES } from './muscle.ts'
+import { MUSCLES, type MuscleSets } from './muscle.ts'
 
 describe('the areas (ADR-0033)', () => {
   test('every muscle counts in exactly one area, and every area has muscles and a name', () => {

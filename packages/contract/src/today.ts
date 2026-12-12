@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { Area, MuscleSets } from './area.ts'
+import { Area } from './area.ts'
+import { MuscleSets } from './muscle.ts'
 import { TrackingMode } from './exercise.ts'
 import { WorkoutSessionSummary } from './log.ts'
 import { SetTarget } from './progression.ts'

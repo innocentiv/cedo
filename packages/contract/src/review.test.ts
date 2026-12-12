@@ -22,7 +22,6 @@ describe('work per muscle', () => {
           declined: false,
         },
       ],
-      omitted: 0,
     })
     expect(top.map((m) => [m.name, m.sets, m.change, m.share, m.declined])).toEqual([
       ['Quads', '12 sets', '+20%', 1, false],

@@ -32,7 +32,7 @@ const oneDecimal = (n: number): number => Math.round(n * 10) / 10
 export function muscleWorkOf(
   current: readonly WindowWork[],
   previous: readonly WindowWork[],
-): TrainingReview['muscleWork'] {
+): Omit<TrainingReview['muscleWork'], 'worked'> {
   const now = new Map(current.map((w) => [w.muscle, w]))
   const before = new Map(previous.map((w) => [w.muscle, w.sets]))
 

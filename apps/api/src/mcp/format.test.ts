@@ -52,6 +52,7 @@ const review = (over: Partial<TrainingReview> = {}): TrainingReview =>
       top: [worked('quadriceps', 3, 1_537_500, null), worked('rectus_abdominis', 3, 0, null)],
       declined: [],
       omitted: 0,
+      worked: [],
     },
     stalled: [],
     falling: [],
@@ -94,6 +95,7 @@ describe('the training review', () => {
           { ...worked('gastrocnemius', 2.4, 0, -60), declined: true },
         ],
         omitted: 2,
+        worked: [],
       },
       stalled: [
         { exercise: BENCH, sessions: 3, effort: { ...lift(5, 60_000), reserve: 2 } },
@@ -165,7 +167,7 @@ describe('the training review', () => {
   })
 
   test('sessions that worked no muscle say so, under no heading', () => {
-    const idle = review({ muscleWork: { top: [], declined: [], omitted: 0 } })
+    const idle = review({ muscleWork: { top: [], declined: [], omitted: 0, worked: [] } })
     expect(blocks(reviewSummary(idle, 'kg')).slice(2)).toEqual([
       'No working sets recorded.',
       'Nothing looks stalled.',
@@ -235,7 +237,12 @@ describe('the training review', () => {
 
   test('someone who reads pounds is written to in pounds, every weight of it', () => {
     const inPounds = review({
-      muscleWork: { top: [worked('quadriceps', 3, 100_000, null)], declined: [], omitted: 0 },
+      muscleWork: {
+        top: [worked('quadriceps', 3, 100_000, null)],
+        declined: [],
+        omitted: 0,
+        worked: [],
+      },
       stalled: [{ exercise: SQUAT, sessions: 3, effort: { ...lift(5, 100_000), reserve: null } }],
       falling: [{ exercise: BENCH, sessions: 2, fromG: 100_000, toG: 61_235 }],
       effortDrift: [{ exercise: ROW, effort: lift(8, 61_235), fromReserve: 3, toReserve: 1 }],
@@ -419,6 +426,7 @@ describe('a count of one, and a window with nothing in it', () => {
         top: [worked('quadriceps', 1, 100_000, null)],
         declined: [{ ...worked('hamstrings', 1, 0, -50), declined: true }],
         omitted: 1,
+        worked: [],
       },
     })
     expect(reviewSummary(one, 'kg')).toBe(
@@ -453,7 +461,7 @@ describe('a count of one, and a window with nothing in it', () => {
   test('with no session in the window, nothing is said of stalls', () => {
     const none = review({
       adherence: nothingLogged,
-      muscleWork: { top: [], declined: [], omitted: 0 },
+      muscleWork: { top: [], declined: [], omitted: 0, worked: [] },
     })
     expect(reviewSummary(none, 'kg')).toBe(
       [
@@ -472,7 +480,7 @@ describe('a count of one, and a window with nothing in it', () => {
   test('an exercise stalled before the window is still named, with no session in it', () => {
     const stalledBefore = review({
       adherence: nothingLogged,
-      muscleWork: { top: [], declined: [], omitted: 0 },
+      muscleWork: { top: [], declined: [], omitted: 0, worked: [] },
       stalled: [{ exercise: PLANK, sessions: 4, effort: { ...hold(60), reserve: null } }],
     })
     expect(blocks(reviewSummary(stalledBefore, 'kg')).at(-1)).toBe(

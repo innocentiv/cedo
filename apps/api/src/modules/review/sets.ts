@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
-import { STALL_DEPTH, type TrainingReview } from '@cedo/contract'
+import { STALL_DEPTH, type TrainingReview, byMostSets } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { visibleExerciseMuscles, visibleExercises } from '../../db/visible.ts'
 import type { Training } from '../coaching/training.ts'
@@ -18,10 +18,11 @@ export async function muscleWorkOver(
   training: Training,
   period: { readonly previousSince: Date; readonly since: Date; readonly until: Date },
 ): Promise<TrainingReview['muscleWork']> {
-  return muscleWorkOf(
-    await workBetween(training, period.since, period.until),
-    await workBetween(training, period.previousSince, period.since),
-  )
+  const now = await workBetween(training, period.since, period.until)
+  return {
+    ...muscleWorkOf(now, await workBetween(training, period.previousSince, period.since)),
+    worked: now.map((w) => ({ muscle: w.muscle, sets: w.sets })).toSorted(byMostSets),
+  }
 }
 
 /** Each exercise's stall, fall and drift, judged over its latest working sets of the window. */
