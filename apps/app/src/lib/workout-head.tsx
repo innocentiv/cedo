@@ -146,12 +146,12 @@ export function WorkoutHead({
  */
 function PlanStatus({ status }: { readonly status: PlanEditor['status'] }): React.JSX.Element {
   const { issues, said, saving } = status
-  const told = <Told issues={issues} said={said} saving={saving} />
+  const told = <WhyNotSaved issues={issues} said={said} saving={saving} />
   // Ringed in red while something is wrong: the plan on screen is not the one kept.
   return issues.length > 0 || said !== null ? <Card refused>{told}</Card> : told
 }
 
-function Told({
+function WhyNotSaved({
   issues,
   said,
   saving,

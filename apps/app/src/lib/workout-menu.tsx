@@ -1,7 +1,7 @@
 import type { Workout } from '@cedo/contract'
 import { useFavouriteWorkout, useTransferWorkout } from '../api/queries.ts'
 import { ErrorNotice, FormError, Icon, Meta, Row, Sheet, Stack, Text, Well } from '../ui/index.ts'
-import { TransferChoice, nameOf, usePinning, usePlace } from './ownership-line.tsx'
+import { TransferChoice, groupCalled, usePinning, usePlace } from './ownership-line.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**
@@ -9,15 +9,19 @@ import { useSubmit } from './use-submit.ts'
  * its menu (`PlanMenu`), being rarely done.
  */
 export function WorkoutPlace({ workout }: { readonly workout: Workout }): React.JSX.Element {
-  const { owner } = usePlace(workout.ownerGroupId, false)
+  const { owner, groups } = usePlace(workout.ownerGroupId)
   return (
     <Meta
       pieces={[
+        // Unread, it says so where it would be; the menu offers to read them again.
+        ...(groups.error === null
+          ? []
+          : [{ text: 'Your groups could not be read', tone: 'danger' as const }]),
         ...(owner === undefined
           ? []
           : [
               {
-                text: `In ${nameOf(owner)}`,
+                text: `In ${groupCalled(owner)}`,
                 icon: 'groups' as const,
                 testID: 'workout-transfer-owner',
               },
@@ -53,7 +57,8 @@ export function PlanMenu({
         <Row
           lead={<Icon name={pin.pinned ? 'unpin' : 'pin'} />}
           title={pin.pinned ? 'Unpin' : 'Pin'}
-          onPress={pin.onToggle}
+          // Busy, not pressed twice: the old pin's button said so the same way.
+          onPress={pin.busy ? undefined : pin.onToggle}
           testID={pin.testID}
         />
         <FormError message={pin.error} testID={`${pin.testID}-error`} />

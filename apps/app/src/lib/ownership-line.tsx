@@ -13,8 +13,8 @@ import {
 import { useGroups } from '../api/queries.ts'
 import { useSubmit } from './use-submit.ts'
 
-/** A group as a plan's or an exercise's place says it: `your personal group`, or its name. */
-export const nameOf = (group: GroupMembership): string =>
+/** A group as a sentence names it: `your personal group`, `the starter library`, or its name. */
+export const groupCalled = (group: GroupMembership): string =>
   sayGroup(group, { personal: 'your personal group', library: 'the starter library' })
 
 /** Pinning it, as the line under its name offers it: whether it is, and a tap to change that. */
@@ -84,7 +84,7 @@ export function OwnershipLine({
         <Stack grow>
           {owner === undefined ? null : (
             <Text variant="caption" tone="muted" numberOfLines={1} testID={`${testID}-owner`}>
-              {`In ${nameOf(owner)}`}
+              {`In ${groupCalled(owner)}`}
             </Text>
           )}
         </Stack>
@@ -143,7 +143,7 @@ export function OwnershipLine({
  * Where it is, and where its editor may transfer it — into a group the server says they may
  * (`canTransferInto`) — once their groups are read.
  */
-export function usePlace(ownerGroupId: string, canEdit: boolean) {
+export function usePlace(ownerGroupId: string, canEdit = false) {
   const groups = useGroups()
   const mine = groups.data ?? []
   return {
@@ -175,7 +175,7 @@ export function TransferChoice({
       {targets.map((group) => (
         <ConfirmButton
           key={group.id}
-          title={`Transfer to ${nameOf(group)}`}
+          title={`Transfer to ${groupCalled(group)}`}
           busy={busy}
           onConfirm={async () => {
             await onTransfer(group.id)

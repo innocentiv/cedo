@@ -154,13 +154,18 @@ export function EntryLine({
   return (
     <Row
       lead={<AreaTile area={areaOfExercise(exercise)} />}
-      title={`${entry.supersetGroup === null ? '' : `${entry.supersetGroup} · `}${exercise.name}`}
+      title={exercise.name}
       meta={[
-        ...(exercise.doable
+        ...(entry.supersetGroup === null
           ? []
-          : [{ text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }]),
+          : [{ text: `Superset ${entry.supersetGroup}`, tone: 'default' as const }]),
         said.sets,
       ]}
+      flag={
+        exercise.doable
+          ? undefined
+          : { text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }
+      }
       note={[
         said.rule,
         ...(said.next === null ? [] : [{ text: `next ${said.next}`, tone: 'default' as const }]),

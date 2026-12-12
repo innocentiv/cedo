@@ -36,9 +36,14 @@ export function Empty({
   if (card) {
     return (
       <Card testID={testID}>
-        <Stack gap="tight">
-          <Text variant="heading">{title}</Text>
-          {detail === undefined ? null : <Text tone="muted">{detail}</Text>}
+        <Stack gap="group">
+          <Stack gap="tight">
+            <Text variant="heading">{title}</Text>
+            {detail === undefined ? null : <Text tone="muted">{detail}</Text>}
+          </Stack>
+          {action === undefined ? null : (
+            <Button title={action.title} onPress={action.onPress} kind="secondary" />
+          )}
         </Stack>
       </Card>
     )

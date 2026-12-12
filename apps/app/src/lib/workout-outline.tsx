@@ -147,7 +147,7 @@ function DayCard({
                 testID={`add-entry-${String(d)}`}
               />
             ) : null}
-            {start === null || day.id === undefined ? null : (
+            {startable ? (
               <Button
                 title={`Start ${day.name}`}
                 kind="secondary"
@@ -159,7 +159,7 @@ function DayCard({
                 }}
                 testID={`start-day-${String(d)}`}
               />
-            )}
+            ) : null}
           </Stack>
         ) : null}
       </Stack>

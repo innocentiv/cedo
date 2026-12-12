@@ -133,8 +133,10 @@ export function Input({
   )
 }
 
-/** A field's box: a line round it, chalk while it has the keyboard, red when what it holds is refused. */
-/** A field's box, without its text: a box that holds a number and its unit as one field. */
+/**
+ * A field's box, without its text: a line round it — chalk while it has the keyboard, red when what
+ * it holds is refused — and a box that holds a number and its unit as one field.
+ */
 const BOX = {
   minHeight: CONTROL_HEIGHT,
   paddingHorizontal: space.md,

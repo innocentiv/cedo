@@ -37,7 +37,6 @@ export function ExerciseListRow({
   // Not doable: said when the list holds everything, and in a plan, where it is never hidden (#35).
   const notes: MetaPiece[] = [
     ...(tag === undefined ? [] : [{ text: tag, tone: 'default' as const }]),
-    ...(exercise.doable ? [] : [{ text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }]),
     ...(owningGroup === undefined
       ? []
       : [{ text: owningGroup, icon: 'groups' as const, testID: `${testID}-owner` }]),
@@ -49,6 +48,11 @@ export function ExerciseListRow({
       loads={exerciseLoads(exercise.muscles)}
       muscles={mainMuscles(exercise.muscles)}
       notes={notes}
+      flag={
+        exercise.doable
+          ? undefined
+          : { text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }
+      }
       picked={picked}
       current={current ?? false}
       onPress={onPress}

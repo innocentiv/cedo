@@ -13,6 +13,8 @@ export interface RowProps {
   /** The title's own id, `<row>-name`, where a driver reads a row by its name. */
   readonly nameTestID?: string | undefined
   readonly meta?: readonly MetaPiece[] | undefined
+  /** A line of its own under the meta: what keeps it from being done — missing equipment. */
+  readonly flag?: MetaPiece | undefined
   /**
    * A line of its own under the meta: a session's personal bests; an entry's rule, and its next
    * target.
@@ -50,6 +52,7 @@ export function Row({
   title,
   nameTestID,
   meta,
+  flag,
   note,
   trail,
   opens = false,
@@ -69,6 +72,7 @@ export function Row({
             {title}
           </Text>
           {meta === undefined || meta.length === 0 ? null : <Meta pieces={meta} />}
+          {flag === undefined ? null : <Meta pieces={[flag]} />}
           {note === undefined ? null : <Meta pieces={Array.isArray(note) ? note : [note]} />}
         </Stack>
       </View>

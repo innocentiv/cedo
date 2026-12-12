@@ -4,6 +4,7 @@ import {
   Card,
   Empty,
   Input,
+  List,
   Loaded,
   NavButton,
   Screen,
@@ -66,18 +67,20 @@ export default function ExerciseList(): React.JSX.Element {
             />
           ) : (
             <Stack gap="tight" testID="exercise-list">
-              {data.map((exercise) => (
-                <ExerciseListRow
-                  key={exercise.id}
-                  exercise={exercise}
-                  tag={exercise.isFavourite ? 'Pinned' : undefined}
-                  current={desk && open === exercise.id}
-                  onPress={() => {
-                    setOpen(exercise.id)
-                  }}
-                  testID={`exercise-row-${exercise.id}`}
-                />
-              ))}
+              <List>
+                {data.map((exercise) => (
+                  <ExerciseListRow
+                    key={exercise.id}
+                    exercise={exercise}
+                    tag={exercise.isFavourite ? 'Pinned' : undefined}
+                    current={desk && open === exercise.id}
+                    onPress={() => {
+                      setOpen(exercise.id)
+                    }}
+                    testID={`exercise-row-${exercise.id}`}
+                  />
+                ))}
+              </List>
               <ShowMore query={exercises} title="Show more exercises" testID="exercises-more" />
             </Stack>
           )

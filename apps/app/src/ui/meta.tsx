@@ -12,7 +12,8 @@ export type MetaPiece =
   | {
       readonly text: string
       readonly icon?: IconName
-      readonly tone?: 'muted' | 'best' | 'default'
+      /** `danger`: what could not be read, said where it would have been. */
+      readonly tone?: 'muted' | 'best' | 'default' | 'danger'
       /** Where a driver reads this piece alone: where a plan is, under its name. */
       readonly testID?: string
     }

@@ -11,7 +11,7 @@ import { ICON_BUTTON, color, radius, stroke } from '../tokens.ts'
 /**
  * An exercise in a list (#27): its area's tile, its name, what it mostly works, and the small body
  * map lit where it works. `notes` says anything else short, a line under the muscles — "In this
- * day", "Missing equipment", the group that owns it. In a picker that adds several at once, `picked`
+ * day", the group that owns it — and `flag` what keeps it from being done, on its own. In a picker that adds several at once, `picked`
  * ends it with a + or, once tapped, the order it was picked in.
  */
 export function ExerciseRow({
@@ -20,6 +20,7 @@ export function ExerciseRow({
   loads,
   muscles,
   notes = [],
+  flag,
   picked,
   current = false,
   onPress,
@@ -30,6 +31,8 @@ export function ExerciseRow({
   readonly loads: Partial<Record<MuscleSlug, number>>
   readonly muscles: string
   readonly notes?: readonly MetaPiece[]
+  /** What keeps it from being done, a line of its own: missing equipment. */
+  readonly flag?: MetaPiece | undefined
   /** In a picker: null while not picked, then its place in the order picked, from 1. */
   readonly picked?: number | null | undefined
   /** The one open beside the list (#29): its ground raised, as a list's current row is. */
@@ -43,6 +46,7 @@ export function ExerciseRow({
       title={name}
       nameTestID={`${testID}-name`}
       meta={[muscles]}
+      flag={flag}
       note={notes.length === 0 ? undefined : notes}
       trail={
         <>
@@ -50,7 +54,8 @@ export function ExerciseRow({
           {picked === undefined ? null : <PickMark order={picked} />}
         </>
       }
-      chosen={picked === undefined ? false : picked === null ? false : 'counted'}
+      // Counted, not checked: the trail says the place it was picked in.
+      chosen={typeof picked === 'number' ? 'counted' : false}
       current={current}
       onPress={onPress}
       testID={testID}
