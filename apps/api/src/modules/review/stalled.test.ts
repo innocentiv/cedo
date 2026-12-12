@@ -53,7 +53,7 @@ describe('measured from the logs', () => {
       // Whole, and with its reserve — none said here — so what it is worth counts it.
       expect((await fixture.review()).stalled).toEqual([
         {
-          exercise: { name: 'Movement', tracking },
+          exercise: { name: 'Movement', tracking, area: 'back' },
           sessions: 3,
           effort: { ...effort, reserve: null },
         },
@@ -71,7 +71,7 @@ describe('measured from the logs', () => {
 
     expect((await fixture.review()).stalled).toEqual([
       {
-        exercise: { name: 'Movement', tracking: 'weight_reps' },
+        exercise: { name: 'Movement', tracking: 'weight_reps', area: 'back' },
         sessions: 3,
         effort: { ...NOTHING, reps: 5, weightG: 60_000, reserve: 2 },
       },
@@ -105,7 +105,7 @@ describe('measured from the logs', () => {
 
     expect((await fixture.review()).stalled).toEqual([
       {
-        exercise: { name: 'Movement', tracking: 'weight_reps' },
+        exercise: { name: 'Movement', tracking: 'weight_reps', area: 'back' },
         sessions: 3,
         effort: { ...NOTHING, reps: 8, weightG: 60_000, reserve: null },
       },
@@ -138,7 +138,7 @@ describe('measured from the logs', () => {
 
 /** What has stalled, from each exercise's sessions, newest first. See GLOSSARY.md, "Stalled". */
 describe('what has stalled', () => {
-  const bench = { name: 'Bench Press', tracking: 'weight_reps' } as const
+  const bench = { name: 'Bench Press', tracking: 'weight_reps', area: 'chest' } as const
   const lift = (reps: number, kg: number) => ({
     ...NOTHING,
     reps,
@@ -181,7 +181,7 @@ describe('what has stalled', () => {
     const pullUps = (added: number | null): WorkingSet[] =>
       [0, 1, 2].map((i) => ({
         exerciseId: 'pull-up',
-        exercise: { name: 'Pull-up', tracking: 'bodyweight_reps' },
+        exercise: { name: 'Pull-up', tracking: 'bodyweight_reps', area: 'back' },
         sessionId: `s${i}`,
         effort: { ...NOTHING, reps: 8, weightG: i === 1 ? added : null, reserve: null },
       }))

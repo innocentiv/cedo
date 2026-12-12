@@ -1,5 +1,5 @@
 import { eq, inArray } from 'drizzle-orm'
-import { type LogSetInput, type LoggedExercise, weightAllowed } from '@cedo/contract'
+import { type LogSetInput, weightAllowed } from '@cedo/contract'
 import { type Transaction, db } from '../../db/client.ts'
 import { visibleExercises } from '../../db/visible.ts'
 import { invalid, notFound } from '../../lib/error.ts'
@@ -50,24 +50,23 @@ export async function assertLoggable(
   caller: Caller,
   workoutId: string | null,
   sets: readonly LogSetInput[],
-): Promise<ReadonlyMap<string, LoggedExercise>> {
+): Promise<void> {
   const exerciseIds = [...new Set(sets.map((s) => s.exerciseId))]
   const exercises = visibleExercises(caller)
   const seen = await db
-    .select({ id: exercises.id, name: exercises.name, tracking: exercises.tracking })
+    .select({ id: exercises.id, tracking: exercises.tracking })
     .from(exercises)
     .where(inArray(exercises.id, exerciseIds))
-  // Returned, not just checked: what the caller may log against is what the log then names.
-  const visible = new Map(seen.map((e) => [e.id, { name: e.name, tracking: e.tracking }]))
+  const visible = new Map(seen.map((e) => [e.id, e.tracking]))
   const hidden = exerciseIds.find((id) => !visible.has(id))
   if (hidden !== undefined) throw notFound('exercise')
   for (const set of sets) {
-    const tracking = visible.get(set.exerciseId)?.tracking
+    const tracking = visible.get(set.exerciseId)
     if (tracking !== undefined && !weightAllowed(set.weightG, tracking)) throw assistanceRefused()
   }
 
   const entryIds = [...new Set(sets.flatMap((s) => (s.entryId === null ? [] : [s.entryId])))]
-  if (entryIds.length === 0) return visible
+  if (entryIds.length === 0) return
   if (workoutId === null) throw invalid('An ad-hoc session has no plan entries to log against')
 
   const plan = planEntries(caller, workoutId)
@@ -82,5 +81,4 @@ export async function assertLoggable(
     if (prescribed === undefined) throw notFound('entry')
     if (prescribed !== set.exerciseId) throw invalid('That entry prescribes a different exercise')
   }
-  return visible
 }

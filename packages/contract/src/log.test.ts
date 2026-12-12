@@ -1,9 +1,26 @@
 import { describe, expect, test } from 'bun:test'
-import { SetLog, SetLogUpdate, byExercise, exercisesInSession, notesToKeep } from './log.ts'
+import {
+  SetLog,
+  SetLogUpdate,
+  byExercise,
+  exercisesInSession,
+  notesToKeep,
+  sessionExercise,
+} from './log.ts'
 
 describe('the exercises a session without a plan is working through', () => {
-  const bench = { id: crypto.randomUUID(), name: 'Bench Press', tracking: 'weight_reps' as const }
-  const plank = { id: crypto.randomUUID(), name: 'Plank', tracking: 'duration' as const }
+  const bench = {
+    id: crypto.randomUUID(),
+    name: 'Bench Press',
+    tracking: 'weight_reps' as const,
+    area: 'chest' as const,
+  }
+  const plank = {
+    id: crypto.randomUUID(),
+    name: 'Plank',
+    tracking: 'duration' as const,
+    area: 'core' as const,
+  }
   const log = (exerciseId: string, exercise: SetLog['exercise']): SetLog => ({
     id: crypto.randomUUID(),
     entryId: null,
@@ -28,7 +45,12 @@ describe('the exercises a session without a plan is working through', () => {
   })
 
   test('then anything picked since, once each', () => {
-    const squat = { id: crypto.randomUUID(), name: 'Squat', tracking: 'weight_reps' as const }
+    const squat = {
+      id: crypto.randomUUID(),
+      name: 'Squat',
+      tracking: 'weight_reps' as const,
+      area: 'legs' as const,
+    }
     expect(exercisesInSession([log(bench.id, bench)], [bench, squat])).toEqual([bench, squat])
   })
 
@@ -36,6 +58,17 @@ describe('the exercises a session without a plan is working through', () => {
     expect(
       exercisesInSession([{ ...log(bench.id, bench), entryId: crypto.randomUUID() }], []),
     ).toEqual([])
+  })
+
+  test('one picked from the library takes the area its muscles give it', () => {
+    const picked = {
+      ...bench,
+      muscles: [
+        { muscle: 'triceps_brachii' as const, loadPct: 30 },
+        { muscle: 'pectoralis_major' as const, loadPct: 70 },
+      ],
+    }
+    expect(sessionExercise(picked)).toEqual(bench)
   })
 
   test('an exercise the caller can no longer see gets no logger', () => {

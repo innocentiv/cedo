@@ -11,7 +11,7 @@ import type { WorkingSet } from './stalled.ts'
  * 2023 — expert consensus). Pure: sets in, signals out.
  */
 
-const bench: LoggedExercise = { name: 'Bench', tracking: 'weight_reps' }
+const bench: LoggedExercise = { name: 'Bench', tracking: 'weight_reps', area: 'chest' }
 
 /** Sessions of one exercise, newest first, each a list of `[weightKg, reps, reserve]`. */
 function logged(
@@ -62,7 +62,7 @@ describe('falling', () => {
 
   /** Only a weight lift has an estimated max to fall. */
   test('is a weight lift’s only', () => {
-    const plank: LoggedExercise = { name: 'Plank', tracking: 'duration' }
+    const plank: LoggedExercise = { name: 'Plank', tracking: 'duration', area: 'core' }
     const holds = [60, 50, 40].map((durationS, s) => ({
       exerciseId: 'plank',
       exercise: plank,

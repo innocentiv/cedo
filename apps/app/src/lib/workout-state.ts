@@ -14,6 +14,7 @@ import {
   choicesAfter,
   exercisesInSession,
   restAlertOf,
+  sessionExercise,
   workoutView,
 } from '@cedo/contract'
 import {
@@ -195,7 +196,14 @@ function useAdHocPicks(logs: readonly SetLog[], did: Did) {
   const [declined, setDeclined] = useState(false)
   const [picked, setPicked] = useState<Exercise[]>([])
   return {
-    adHocExercises: useMemo(() => exercisesInSession(logs, picked), [logs, picked]),
+    adHocExercises: useMemo(
+      () =>
+        exercisesInSession(
+          logs,
+          picked.map((e) => sessionExercise(e)),
+        ),
+      [logs, picked],
+    ),
     /** Whole, as picked: how to do them can be shown. */
     picked,
     picking,

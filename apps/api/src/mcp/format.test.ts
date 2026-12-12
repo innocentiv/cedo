@@ -18,12 +18,12 @@ const lift = (reps: number, weightG: number) => ({
 
 const hold = (durationS: number) => ({ reps: null, weightG: null, durationS, distanceMm: null })
 
-const BENCH = { name: 'Bench Press', tracking: 'weight_reps' } as const
-const SQUAT = { name: 'Back Squat', tracking: 'weight_reps' } as const
-const ROW = { name: 'Barbell Row', tracking: 'weight_reps' } as const
-const RAISE = { name: 'Lateral Raise', tracking: 'weight_reps' } as const
-const PULL_UP = { name: 'Weighted Pull-up', tracking: 'bodyweight_reps' } as const
-const PLANK = { name: 'Plank', tracking: 'duration' } as const
+const BENCH = { name: 'Bench Press', tracking: 'weight_reps', area: 'chest' } as const
+const SQUAT = { name: 'Back Squat', tracking: 'weight_reps', area: 'legs' } as const
+const ROW = { name: 'Barbell Row', tracking: 'weight_reps', area: 'back' } as const
+const RAISE = { name: 'Lateral Raise', tracking: 'weight_reps', area: 'chest' } as const
+const PULL_UP = { name: 'Weighted Pull-up', tracking: 'bodyweight_reps', area: 'back' } as const
+const PLANK = { name: 'Plank', tracking: 'duration', area: 'core' } as const
 
 /** A muscle's work: its working sets, the grams lifted, and its change on the period before. */
 const worked = (
@@ -489,7 +489,7 @@ describe('the example the MCP guide shows', () => {
       falling: [{ exercise: BENCH, sessions: 3, fromG: 77_000, toG: 66_500 }],
       effortDrift: [
         {
-          exercise: { name: 'Row', tracking: 'weight_reps' },
+          exercise: { name: 'Row', tracking: 'weight_reps', area: 'back' },
           effort: lift(8, 50_000),
           fromReserve: 3,
           toReserve: 1.5,

@@ -3,7 +3,7 @@ import { driftLine, fallingLine, muscleRows, stallLine } from './review.ts'
 
 /** The review, as the Progress tab says it (#28). */
 
-const bench = { name: 'Bench', tracking: 'weight_reps' as const }
+const bench = { name: 'Bench', tracking: 'weight_reps' as const, area: 'chest' as const }
 const set = { reps: 5, weightG: 80_000, durationS: null, distanceMm: null }
 
 describe('work per muscle', () => {

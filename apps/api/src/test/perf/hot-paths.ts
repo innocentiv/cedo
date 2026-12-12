@@ -272,12 +272,20 @@ export const HOT_PATHS: readonly HotPath[] = [
     why: 'Read back during a live workout, with the day it follows. Must not issue one query per logged set, nor per entry of the day.',
     dimension: 'logged sets (9 vs 60), and the entries of the day followed',
     // The session and its logs; then the day, its entries, their sets, and the five exercise reads;
-    // and one grouped read of its exercises' earlier bests, to mark a personal best (#24); and the
-    // workout's notes, by its key, to be read mid-session (#51).
-    maxQueries: 12,
+    // and its exercises as the reader sees them, with their muscles for each one's area (ADR-0033);
+    // and one grouped read of their earlier bests, to mark a personal best (#24); and the workout's
+    // notes, by its key, to be read mid-session (#51).
+    maxQueries: 13,
     budgetMs: 60,
     // Its logs LEFT JOIN the plan's entries, which reach the days, and its day reads their sets.
-    noSeqScan: ['set_logs', 'exercises', 'workout_entries', 'workout_days', 'workout_sets'],
+    noSeqScan: [
+      'set_logs',
+      'exercises',
+      'exercise_muscles',
+      'workout_entries',
+      'workout_days',
+      'workout_sets',
+    ],
     indexes: ['set_logs_session_idx'],
     run: async (fixtures, size) => {
       const profile = pick(fixtures, size)
@@ -333,10 +341,10 @@ export const HOT_PATHS: readonly HotPath[] = [
     dimension: 'sets already logged in the session (9 vs 60)',
     // Four, plus reading the set's series under the lock to number it — its logs LEFT JOINed onto
     // the plan entries the caller can still reach, in the same query — then the set answered as its
-    // session reads it, personal best and all (#24): the session, its logs, its earlier bests. And
-    // the rest it starts, kept by the server (#38): the session, its sets, the day's entries and
-    // their sets' kinds — read narrowly (`session/rest.ts`) — then written.
-    maxQueries: 13,
+    // session reads it, personal best and all (#24): the session, its logs, its earlier bests, its
+    // exercises' areas. And the rest it starts, kept by the server (#38): the session, its sets, the
+    // day's entries and their sets' kinds — read narrowly (`session/rest.ts`) — then written.
+    maxQueries: 14,
     budgetMs: 40,
     noSeqScan: ['workout_sessions', 'set_logs', 'workout_entries', 'workout_days'],
     indexes: [],
@@ -358,9 +366,10 @@ export const HOT_PATHS: readonly HotPath[] = [
     name: 'training review',
     why: 'The MCP review tool. It aggregates a whole training block and is the slowest read here.',
     dimension: 'sessions in the window (5 vs 200)',
-    // Five over the training, and three about them (#42): the period's weigh-ins, the latest
-    // before it, and the year they were born.
-    maxQueries: 8,
+    // Six over the training — the last its exercises' muscles, for each one's area (ADR-0033) —
+    // and three about them (#42): the period's weigh-ins, the latest before it, and the year they
+    // were born.
+    maxQueries: 9,
     budgetMs: 400,
     noSeqScan: ['set_logs', 'workout_sessions', 'weigh_ins'],
     indexes: ['workout_sessions_user_time_idx', 'set_logs_session_idx'],

@@ -192,7 +192,7 @@ const setLog = (fields: Partial<SetLog> = {}): SetLog =>
     id: SET,
     entryId: null,
     exerciseId: SQUAT,
-    exercise: { name: 'Squat', tracking: 'weight_reps' },
+    exercise: { name: 'Squat', tracking: 'weight_reps', area: 'legs' },
     setIndex: 0,
     weightG: 80_000,
     reps: 5,
@@ -230,7 +230,7 @@ describe('one set log', () => {
 
   test('the effort is said as its exercise is tracked: weight added to bodyweight', () => {
     const pullUp = setLog({
-      exercise: { name: 'Pull-Up', tracking: 'bodyweight_reps' },
+      exercise: { name: 'Pull-Up', tracking: 'bodyweight_reps', area: 'back' },
       reps: 6,
       weightG: 20_000,
     })
@@ -264,7 +264,7 @@ describe('one session, set by set', () => {
     setLog({
       id: THIRD_SET,
       exerciseId: PLANK,
-      exercise: { name: 'Plank', tracking: 'duration' },
+      exercise: { name: 'Plank', tracking: 'duration', area: 'core' },
       weightG: null,
       reps: null,
       durationS: 60,

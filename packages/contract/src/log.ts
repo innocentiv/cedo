@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { LoggedDistanceMm, LoggedDurationS, LoggedReps, LoggedWeightG } from './measurement.ts'
 import { SessionRest } from './rest.ts'
 import { Reserve } from './rpe.ts'
+import { Area, areaOf } from './area.ts'
 import { Exercise } from './exercise.ts'
 import { Id, PaginationQuery, Timestamp, patchOf } from './primitives.ts'
 import { WorkoutDay, WorkoutEntry } from './workout.ts'
@@ -23,7 +24,13 @@ import { PROSE_WORDS } from './prose.ts'
  * (see docs/03-domain-model.md). Carried on the log so a screen never has to rebuild it from a plan
  * it may no longer load, or from exercises picked before a reload.
  */
-export const LoggedExercise = Exercise.pick({ name: true, tracking: true })
+export const LoggedExercise = Exercise.pick({ name: true, tracking: true }).extend({
+  /**
+   * Its body area (ADR-0033), read off its muscles as the reader sees them: what its tile shows.
+   * Null only if its muscles could not be read with it.
+   */
+  area: Area.nullable(),
+})
 
 /** The highest number a set takes in its series: a thousand sets, which no session approaches. */
 export const MAX_SET_INDEX = 999
@@ -64,6 +71,16 @@ export type SetLog = z.output<typeof SetLog>
 /** An exercise a session is working through: enough to show its logger. */
 export const SessionExercise = LoggedExercise.extend({ id: Id })
 export type SessionExercise = z.output<typeof SessionExercise>
+
+/** An exercise picked from the library, as a session works through it: its area read off its muscles. */
+export const sessionExercise = (
+  exercise: Pick<Exercise, 'id' | 'name' | 'tracking' | 'muscles'>,
+): SessionExercise => ({
+  id: exercise.id,
+  name: exercise.name,
+  tracking: exercise.tracking,
+  area: areaOf(exercise.muscles),
+})
 
 /**
  * The exercises a session is working through when no plan day is shown — a session without a
