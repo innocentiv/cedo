@@ -432,6 +432,31 @@ async function startToday(page: Page, world: World): Promise<string> {
   return session.id
 }
 
+/** A day of the plan begun, nothing logged yet. */
+async function startDay(page: Page, world: World, at: number): Promise<string> {
+  const api = await page.client()
+  const day = (await api.workouts.get(world.planId)).days[at]
+  if (day === undefined) throw new Error(`The plan has no day ${String(at + 1)}`)
+  return (await api.sessions.start({ workoutId: world.planId, dayId: day.id })).id
+}
+
+/** A session without a plan, a set of squats in. */
+async function startAdHoc(page: Page, world: World): Promise<string> {
+  const api = await page.client()
+  const session = await api.sessions.start({ workoutId: null, dayId: null })
+  await api.sessions.logSet(session.id, {
+    exerciseId: world.squatId,
+    entryId: null,
+    weightG: kgToG(60),
+    reps: 8,
+    reserve: 3,
+    durationS: null,
+    distanceMm: null,
+    isWarmup: false,
+  })
+  return session.id
+}
+
 /**
  * One more warm-up of today's squat, logged now: no rest follows a warm-up, so Undo sits beside Log
  * until the next set (#63).
@@ -652,6 +677,20 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.waitFor('fix-set')
   await snap('18b-session-fix-set')
   await page.evaluate(`${FIRST_SET}.click()`)
+
+  // Upper A: a superset in the day, and the pull-up's logger, assistance asked (#42).
+  const upper = await startDay(page, world, 1)
+  await show(page, `/today/session/${upper}`, 'session-screen')
+  await page.click('[data-testid="up-next-3"]')
+  await page.waitFor('log-entry-3')
+  await snap('18c-session-superset-and-bodyweight')
+  await (await page.client()).sessions.remove(upper)
+  // A session without a plan: what was picked, logged as it goes.
+  const adHoc = await startAdHoc(page, world)
+  await show(page, `/today/session/${adHoc}`, 'session-screen')
+  await page.waitFor(`adhoc-${world.squatId}`)
+  await snap('18d-session-without-a-plan')
+  await (await page.client()).sessions.remove(adHoc)
 
   // Sam back at it, and their coach reading along (#30).
   await startToday(page, world)

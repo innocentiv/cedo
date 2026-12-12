@@ -99,7 +99,7 @@ export function FocusLogger({
               </Text>
             )}
           </Stack>
-          <Stack direction="row" gap="label" align="flex-start">
+          <Stack direction="row" gap="label" align="stretch">
             {fieldsOf(tracking).map((field) => (
               <Stepper
                 key={field.dimension}

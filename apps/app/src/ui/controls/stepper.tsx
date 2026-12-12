@@ -57,6 +57,8 @@ export function Stepper({
 const styles = StyleSheet.create({
   well: {
     flex: 1,
+    // Beside a taller well — a weight asking Added or Assisted — its own centred in the same height.
+    justifyContent: 'center',
     gap: space.sm,
     padding: STEPPER.inset,
     borderRadius: STEPPER.radius,
