@@ -3,8 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon, type IconName } from '../art/icon.tsx'
 import { Sheet } from '../layout/sheet.tsx'
 import { Text } from '../text.tsx'
-import { segmented } from './segmented.ts'
-import { color, space, stroke } from '../tokens.ts'
+import { SEGMENTED, color, radius, space, stroke } from '../tokens.ts'
 
 /**
  * How a list is narrowed (#52): one look for every filter, wherever a list is filtered. Each is a
@@ -13,8 +12,8 @@ import { color, space, stroke } from '../tokens.ts'
  */
 
 /**
- * The filters of one list, as one bar of segments — the look of reps in reserve
- * (`ReserveSegments`) — the width of the list: each in view, its value cut short in its own segment,
+ * The filters of one list, as one bar of segments inset in it — the look of a choice among
+ * alternatives (`Choice`), each a filter here rather than an alternative — the width of the list: each in view, its value cut short in its own segment,
  * never the bar cut at the screen's edge, as a line of pills scrolling sideways was. `onClear`,
  * given while any filter is off its default, puts them all back: small words on a line under the
  * bar, not a control beside it, so the bar keeps its width as a filter is set; the search typed
@@ -31,7 +30,7 @@ export function FilterRow({
 }): React.JSX.Element {
   return (
     <View style={styles.filters}>
-      <View style={segmented.bar} testID={testID}>
+      <View style={styles.bar} testID={testID}>
         {children}
       </View>
       {onClear === undefined ? null : (
@@ -104,7 +103,7 @@ export function FilterSheet({
 
 /**
  * One filter, a segment of its bar: what it narrows, by glyph; its value, cut short to the segment;
- * filled when it narrows.
+ * chalk, with ink on it, when it narrows — as a chosen segment is.
  */
 function FilterTrigger({
   icon,
@@ -131,16 +130,15 @@ function FilterTrigger({
       testID={testID}
       style={({ pressed }) => [
         styles.segment,
-        segmented.divided,
         active ? styles.active : null,
         pressed ? styles.pressed : null,
       ]}
     >
-      <Icon name={icon} size="small" tone={active ? 'onAccent' : 'muted'} />
+      <Icon name={icon} size="small" tone={active ? 'ink' : 'muted'} />
       <View style={styles.value}>
         <Text
           variant="caption"
-          tone={active ? 'onAccent' : 'default'}
+          tone={active ? 'ink' : 'default'}
           numberOfLines={1}
           testID={`${testID}-value`}
         >
@@ -158,11 +156,18 @@ const styles = StyleSheet.create({
   filters: { gap: space.sm },
   // At the bar's end, where the × beside it was.
   clear: { alignSelf: 'flex-end' },
+  bar: {
+    flexDirection: 'row',
+    height: SEGMENTED.height,
+    padding: SEGMENTED.inset,
+    gap: SEGMENTED.gap,
+    borderRadius: radius.control,
+    borderWidth: stroke.hairline,
+    borderColor: color.border,
+  },
   /**
    * Each as wide as what it says, then an equal share of what is left — so a short "All" leaves room
-   * for "My Equipment"; past the bar's width, each value is cut short. Each draws the line before it
-   * (`segmented.divided`) — the first's falls under the bar's own edge, clipped, so no segment needs
-   * to know it is first.
+   * for "My equipment"; past the bar's width, each value is cut short.
    */
   segment: {
     flexGrow: 1,
@@ -172,10 +177,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.xs,
     paddingHorizontal: space.sm,
-    paddingVertical: space.sm,
-    marginLeft: -stroke.hairline,
+    borderRadius: SEGMENTED.radius,
   },
-  active: { backgroundColor: color.accent },
+  active: { backgroundColor: color.text },
   value: { flexShrink: 1 },
   pressed: { opacity: 0.6 },
 })
