@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { MuscleLoad } from './exercise.ts'
-import { type MuscleSets, type MuscleSlug, byMostSets } from './muscle.ts'
+import { MUSCLES, type MuscleSets, type MuscleSlug, byMostSets } from './muscle.ts'
 
 /**
  * The six body areas the app shows an exercise by (ADR-0033): its tile, the colour of a day's mix.
@@ -85,6 +85,28 @@ export function muscleSets(worked: readonly Worked[]): MuscleSets[] {
     .filter(([, n]) => n > 0)
     .map(([muscle, n]) => ({ muscle, sets: n }))
     .toSorted(byMostSets)
+}
+
+/** A muscle's bar: its name, its sets to a tenth, and its share of the most worked. */
+export interface MuscleBar {
+  readonly muscle: MuscleSlug
+  readonly name: string
+  readonly sets: string
+  readonly share: number
+}
+
+const TENTHS = 10
+
+/** The muscles most worked, a bar each, as a finished session draws them: `Quads 3.9`. */
+export function muscleBars(sets: readonly MuscleSets[], most = 6): MuscleBar[] {
+  const top = sets.toSorted(byMostSets).slice(0, most)
+  const first = top[0]?.sets ?? 0
+  return top.map((m) => ({
+    muscle: m.muscle,
+    name: MUSCLES.find((x) => x.slug === m.muscle)?.name ?? m.muscle,
+    sets: String(Math.round(m.sets * TENTHS) / TENTHS),
+    share: first === 0 ? 0 : m.sets / first,
+  }))
 }
 
 const byAreaOrder = (a: Area, b: Area): number => AREAS.indexOf(a) - AREAS.indexOf(b)

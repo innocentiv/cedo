@@ -67,30 +67,20 @@ export function SessionBlock({
   )
 }
 
-/** A finished session's header: a pushed screen's, with how long it took (#25). */
+/** A finished session's header: a pushed screen's, its day's name — how long it took is under it (#25). */
 export function FinishedHeader({
   w,
   onBack,
 }: {
   readonly w: Workout
   readonly onBack: () => void
-}): React.JSX.Element | null {
-  if (w.session.data === undefined) return null
+}): React.JSX.Element {
   return (
     <PushedHeader
       title={w.day?.name ?? 'Session'}
       onBack={onBack}
       backTestID="session-header-back"
       testID="session-header"
-      action={
-        <RunningClock
-          startedAt={w.session.data.startedAt}
-          endedAt={w.session.data.endedAt}
-          variant="timer"
-          tone="muted"
-          testID="session-header-elapsed"
-        />
-      }
     />
   )
 }

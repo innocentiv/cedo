@@ -145,6 +145,9 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Section` | `title`, `line`, `action` | the parts of a screen |
 | `Sheet` | `title`, `lead` (a tile before it), `onClose` |
 | `Well` | — | something read inside a card or sheet: a workout's notes (`Prose` `well`), a cue |
+| `Stats` | `stats` (value, label, `icon`, `tone` best) | what something came to: a finished session's time, sets, bests |
+| `MuscleBars` | `bars` (the contract's `muscleBars`) | the muscles a session worked most, a bar each |
+| `SetRow` | `label`, `warmup`, `effort`, `rest`, `best`, `open` | a set of a finished session, opened to be fixed |
 | `MuscleShares` | `muscles`, `loads` | what an exercise works: the body map beside each muscle's share | menus, how-to, filters |
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |

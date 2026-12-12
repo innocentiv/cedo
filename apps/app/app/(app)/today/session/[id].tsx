@@ -47,7 +47,7 @@ export default function LiveSession(): React.JSX.Element {
       ownHeading={w.ended ? <FinishedHeader w={w} onBack={goBack} /> : undefined}
       footer={
         w.ended ? (
-          <Button title="Done" kind="secondary" onPress={goBack} testID="leave-session" />
+          <Button title="Done" kind="primary" onPress={goBack} testID="leave-session" />
         ) : undefined
       }
       columns={sessionColumns(w)}

@@ -8,6 +8,7 @@ import {
   areaOfExercise,
   bodyLoads,
   exerciseLoads,
+  muscleBars,
   mixLegend,
   muscleSets,
 } from './area.ts'
@@ -263,5 +264,21 @@ describe('the area of an exercise as a screen holds it', () => {
 
   test('is none for an exercise out of reach', () => {
     expect(areaOfExercise(null)).toBeNull()
+  })
+})
+
+/** A finished session's summary: the muscles it worked most (#24). */
+describe('what a session worked', () => {
+  test('draws the most worked as bars: its sets to a tenth, its share of the first', () => {
+    expect(
+      muscleBars([
+        { muscle: 'gluteus_maximus', sets: 1.25 },
+        { muscle: 'quadriceps', sets: 3 },
+      ]),
+    ).toEqual([
+      { muscle: 'quadriceps', name: 'Quads', sets: '3', share: 1 },
+      { muscle: 'gluteus_maximus', name: 'Glute max', sets: '1.3', share: 1.25 / 3 },
+    ])
+    expect(muscleBars([{ muscle: 'quadriceps', sets: 1 }], 0)).toEqual([])
   })
 })

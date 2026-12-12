@@ -151,6 +151,9 @@ export const ROW_PADDING = 10
 /** A row boxed on its own — a step of the session's day, a set logged — padded all round. */
 export const ROW_BOX = { radius: 14, side: 12 } as const
 
+/** A set's line in a finished session: the width its name takes, so every effort starts level. */
+export const SET_ROW = { label: 88 } as const
+
 /**
  * A segmented choice (`Segmented`): a bar a step shorter than a field, its segments inset in it,
  * the chosen one a chalk pill with corners that follow the bar's.

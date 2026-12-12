@@ -7,12 +7,12 @@ import {
   effortPieces,
   exerciseName,
   exerciseOfSet,
-  joinMeta,
+  formatEffort,
   loggedTitle,
 } from '@cedo/contract'
 import type { SessionSets } from '../api/pending.ts'
 import { useWeightUnit } from './weight-unit.ts'
-import { AreaTile, Icon, ListRow, Row, Stack, Text } from '../ui/index.ts'
+import { AreaTile, Icon, Row, SetRow, Stack, Text } from '../ui/index.ts'
 import { FixSet } from './fix-set.tsx'
 
 /** The pieces the live session screen is assembled from, so the route itself stays control flow. */
@@ -188,15 +188,22 @@ export function SetsByExercise({
   return (
     <Stack gap="section" testID="session-logs">
       {byExercise(logs).map((sets) => (
-        <Stack key={sets[0]?.exerciseId} gap="tight">
+        <Stack key={sets[0]?.exerciseId} gap="label">
           {historyHref === undefined || sets[0]?.exercise == null ? (
-            <Text variant="label" tone="muted">
-              {exerciseName(sets[0]?.exercise ?? null)}
-            </Text>
+            <Stack direction="row" align="center" gap="label">
+              <AreaTile area={areaOfExercise(sets[0]?.exercise ?? null)} size="chip" />
+              <Text variant="rowTitle">{exerciseName(sets[0]?.exercise ?? null)}</Text>
+            </Stack>
           ) : (
-            <ListRow
+            <Row
+              lead={<AreaTile area={areaOfExercise(sets[0].exercise)} size="chip" />}
               title={exerciseName(sets[0].exercise)}
-              trailing="History"
+              trail={
+                <Text variant="meta" tone="muted">
+                  History
+                </Text>
+              }
+              opens
               onPress={() => {
                 router.push(historyHref(sets[0]?.exerciseId ?? ''))
               }}
@@ -205,17 +212,13 @@ export function SetsByExercise({
           )}
           {sets.map((log) => (
             <Fragment key={log.id}>
-              <ListRow
-                title={loggedTitle(log, logs)}
-                subtitle={joinMeta(effortPieces(log, log.exercise?.tracking ?? null, unit))}
-                accessory={
-                  log.personalBest ? (
-                    <Text variant="label" tone="best">
-                      PB
-                    </Text>
-                  ) : undefined
-                }
-                selected={fixing.isOpen(log)}
+              <SetRow
+                label={loggedTitle(log, logs)}
+                warmup={log.isWarmup}
+                effort={formatEffort(log, log.exercise?.tracking ?? null, unit)}
+                rest={effortPieces(log, log.exercise?.tracking ?? null, unit).slice(1)}
+                best={log.personalBest}
+                open={fixing.isOpen(log)}
                 onPress={
                   sessionId === undefined
                     ? undefined

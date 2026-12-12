@@ -1,67 +1,138 @@
 import {
   type SessionDetail,
+  areaMix,
+  areaOfExercise,
+  bodyLoads,
   exerciseName,
   formatDay,
   formatDuration,
   formatEffort,
+  muscleBars,
   personalBestsLabel,
   sessionSummary,
 } from '@cedo/contract'
-import { Card, Prose, Stack, Text } from '../ui/index.ts'
+import {
+  AreaLegend,
+  AreaMix,
+  AreaTile,
+  BodyMap,
+  Card,
+  MuscleBars,
+  Prose,
+  Row,
+  Stack,
+  Stats,
+  Text,
+  useLayout,
+} from '../ui/index.ts'
 import { useWeightUnit } from './weight-unit.ts'
 import { WrittenNotes } from './written-notes.tsx'
 
 /**
- * What a finished session came to (#24): how long it took, its working sets, and its personal
- * bests by name — shown once it is finished, and whenever it is opened again from history (#25). Its
- * notes are written beside it, its sets by exercise. The numbers are the contract's
- * `sessionSummary`.
+ * What a finished session came to (#24): how long it took, its working sets and personal bests, what
+ * it worked — the body, the muscles most worked, its areas — and its bests by name; shown once it is
+ * finished, and whenever it is opened again from history (#25). The numbers are the contract's
+ * `sessionSummary`, and the server's `muscleSets`.
  */
 export function FinishedSummary({
   session,
 }: {
   readonly session: SessionDetail
 }): React.JSX.Element {
-  const unit = useWeightUnit()
   const summary = sessionSummary(session)
+  const bests = summary.personalBests.length
   return (
-    <Card testID="session-finished">
-      <Stack gap="group">
+    <Stack gap="section" testID="session-finished">
+      <Stack gap="label">
         <Text variant="label" tone="muted">
           {formatDay(new Date(session.startedAt))}
         </Text>
-        <Stack direction="row" gap="section">
-          <Stack gap="tight">
-            <Text variant="caption" tone="muted">
-              Time
-            </Text>
-            <Text variant="number" testID="session-finished-time">
-              {summary.durationS === null ? '—' : formatDuration(summary.durationS)}
-            </Text>
+        <Stats
+          stats={[
+            {
+              value: summary.durationS === null ? '—' : formatDuration(summary.durationS),
+              label: 'Time',
+              testID: 'session-finished-time',
+            },
+            {
+              value: String(summary.workingSets),
+              label: 'Working sets',
+              testID: 'session-finished-sets',
+            },
+            ...(bests === 0
+              ? []
+              : [
+                  {
+                    value: String(bests),
+                    label: bests === 1 ? 'Personal best' : 'Personal bests',
+                    icon: 'personal-best' as const,
+                    tone: 'best' as const,
+                  },
+                ]),
+          ]}
+        />
+      </Stack>
+      <Worked session={session} />
+      <Bests session={session} />
+    </Stack>
+  )
+}
+
+/** What it worked: the body lit, the muscles most worked, and its areas. Nothing, for no sets. */
+function Worked({ session }: { readonly session: SessionDetail }): React.JSX.Element | null {
+  const wide = useLayout() === 'tablet'
+  const sets = session.muscleSets
+  if (sets.length === 0) return null
+  const mix = areaMix(sets)
+  return (
+    <Card>
+      <Stack gap="group">
+        <Stack
+          direction={wide ? 'row' : 'column'}
+          align={wide ? 'center' : 'stretch'}
+          gap="section"
+        >
+          <Stack align="center">
+            <BodyMap loads={bodyLoads(sets)} label="Muscles the session worked" />
           </Stack>
-          <Stack gap="tight">
-            <Text variant="caption" tone="muted">
-              Working sets
+          <Stack grow gap="label">
+            <Text variant="fieldLabel" tone="muted">
+              Working sets per muscle
             </Text>
-            <Text variant="number" testID="session-finished-sets">
-              {String(summary.workingSets)}
-            </Text>
+            <MuscleBars bars={muscleBars(sets)} testID="session-finished-muscles" />
           </Stack>
         </Stack>
-        {summary.personalBests.length === 0 ? null : (
-          <Stack gap="tight" testID="session-finished-bests">
-            <Text variant="label" tone="best">
-              {personalBestsLabel(summary.personalBests.length)}
-            </Text>
-            {summary.personalBests.map((log) => (
-              <Text key={log.id}>
-                {`${exerciseName(log.exercise)} · ${formatEffort(log, log.exercise?.tracking ?? null, unit)}`}
-              </Text>
-            ))}
-          </Stack>
-        )}
+        <AreaMix mix={mix} />
+        <AreaLegend mix={mix} />
       </Stack>
     </Card>
+  )
+}
+
+/** Its personal bests, each by its exercise and what was done. Nothing, for none. */
+function Bests({ session }: { readonly session: SessionDetail }): React.JSX.Element | null {
+  const unit = useWeightUnit()
+  const { personalBests } = sessionSummary(session)
+  const label = personalBestsLabel(personalBests.length)
+  if (label === null) return null
+  return (
+    <Stack gap="label" testID="session-finished-bests">
+      <Text variant="heading">{label}</Text>
+      {personalBests.map((log) => (
+        <Row
+          key={log.id}
+          lead={<AreaTile area={areaOfExercise(log.exercise)} />}
+          title={exerciseName(log.exercise)}
+          meta={[
+            {
+              text: formatEffort(log, log.exercise?.tracking ?? null, unit),
+              icon: 'personal-best',
+              tone: 'best',
+            },
+          ]}
+        />
+      ))}
+    </Stack>
   )
 }
 
@@ -69,10 +140,8 @@ export function FinishedSummary({
 export function ReadNotes({ notes }: { readonly notes: string | null }): React.JSX.Element | null {
   if (notes === null) return null
   return (
-    <Stack gap="tight">
-      <Text variant="label" tone="muted">
-        Notes
-      </Text>
+    <Stack gap="label">
+      <Text variant="heading">Notes</Text>
       <Prose text={notes} testID="session-notes-read" />
     </Stack>
   )
@@ -91,10 +160,8 @@ export function SessionNotes({
   readonly onSave: (notes: string | null) => Promise<void>
 }): React.JSX.Element {
   return (
-    <Stack gap="tight">
-      <Text variant="label" tone="muted">
-        Notes
-      </Text>
+    <Stack gap="label">
+      <Text variant="heading">Notes</Text>
       <WrittenNotes
         notes={notes}
         onKeep={(kept) => {
