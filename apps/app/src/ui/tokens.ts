@@ -29,6 +29,8 @@ export const color = {
   bg: floor,
   surface: '#25262a',
   surfaceRaised: '#303136',
+  /** The dock's bar on a phone: floating over the page, a shade off the card under it. */
+  dock: '#2a2b30',
   /** Every line: a border, the rule between rows. */
   border: '#3a3b40',
   /** Over the screen behind a sheet: dimmed, still there. */
@@ -178,6 +180,14 @@ export const type = {
   fieldLabel: { fontSize: 14, lineHeight: 18, fontFamily: font.semibold },
   caption: { fontSize: 13, lineHeight: 18, fontFamily: font.medium },
   mono: { fontSize: 17, lineHeight: 22, fontFamily: font.numeral, fontVariant: tabular },
+  /** A tab of the dock, under its glyph. */
+  tab: { fontSize: 11, lineHeight: 13, fontFamily: font.semibold },
+  /** A tab of the sidebar, beside its glyph. */
+  sideTab: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
+  /** A running clock where it is said beside its words: the sidebar's Resume. */
+  clock: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold, fontVariant: tabular },
+  /** An initial standing for someone: the account at the sidebar's foot. */
+  initial: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold },
 } as const
 
 export type TypeVariant = keyof typeof type
@@ -227,6 +237,20 @@ export const ICON_BUTTON = 44
 /** A sheet's grab handle, at its top on a phone. */
 export const SHEET_GRAB = { width: 36, height: 4 } as const
 
+/**
+ * The phone's dock (docs/design/README.md, "Navigation"): a bar of tabs inset in its own line, and
+ * the start button beside it, larger, as round as the bar. Clear of the page above it by `top`.
+ */
+export const DOCK = { top: 12, side: 12, inset: 5, radius: 22, start: 64 } as const
+/** A tab of the dock: its height, its corners inset in the bar's, and between glyph and word. */
+export const DOCK_TAB = { height: 52, radius: 17, gap: 3 } as const
+
+/** The sidebar on a wider screen: its width, its padding, and a tab's own height. */
+export const SIDEBAR = { width: 240, padding: 20, side: 16, tabHeight: 44 } as const
+
+/** Someone's initial, in a circle: the account at the sidebar's foot. */
+export const AVATAR = 40
+
 /** A compact button and a chip: beside other content in a row, a step shorter than a control. */
 export const COMPACT_HEIGHT = 36
 
@@ -258,17 +282,11 @@ export const CONTENT_MAX_WIDTH = 720
  */
 export const WIDE_CONTENT_MAX_WIDTH = 1120
 
-/**
- * The mark (#61): large where you come in — signing in, registering — every detail of the plate
- * showing; beside a title, a heading's height.
- */
+/** The mark (#61): large where you come in, every detail of the plate showing; beside a title. */
 export const BRAND_MARK_SIZE = { door: 128, heading: 36 } as const
 
 /** The way in — signing in, registering: one narrow column, on a phone and a desktop alike. */
 export const DOOR_MAX_WIDTH = 400
 
-/**
- * How far the tab bar sits down into the home indicator's inset, as a native one does (#61): the
- * inset's top part is room the swipe never reaches.
- */
+/** How far the dock sits down into the home indicator's inset, as a native bar does (#61). */
 export const HOME_INDICATOR_OVERLAP = 12

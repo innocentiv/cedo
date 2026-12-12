@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { type SessionStart, formatLongDay, startOfWeek } from '@cedo/contract'
-import { BrandHeading, FormError, Loaded, Screen, useLayout } from '../../../src/ui/index.ts'
+import { FormError, IconButton, Loaded, Screen, useLayout } from '../../../src/ui/index.ts'
 import { useHistory, useStartSession, useToday } from '../../../src/api/queries.ts'
 import { Now, PagedHistory } from '../../../src/lib/today-parts.tsx'
 import { ownSession } from '../../../src/lib/addresses.ts'
@@ -32,9 +32,22 @@ export default function Today(): React.JSX.Element {
 
   return (
     <Screen
-      // The day itself (#61): the tab already says Today. The mark beside it on a phone; a
-      // desktop's is atop the sidebar, beside it already.
-      ownHeading={<BrandHeading text={formatLongDay(day)} mark={phone} testID="today-heading" />}
+      // The day itself (#61): the tab already says Today. Settings beside it on a phone, where
+      // it is no tab; a wider screen has it at the sidebar's foot.
+      title={formatLongDay(day)}
+      titleTestID="today-heading"
+      action={
+        phone ? (
+          <IconButton
+            name="settings"
+            label="Settings"
+            onPress={() => {
+              router.push('/settings')
+            }}
+            testID="today-settings"
+          />
+        ) : undefined
+      }
       testID="today-screen"
       columns={{
         main: (

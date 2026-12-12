@@ -85,6 +85,7 @@ export function ExerciseForm({
   return (
     <Screen
       title={title}
+      onBack={goBack}
       testID={testID}
       footer={<Button title="Save" onPress={save} busy={busy} testID={`${testID}-save`} />}
     >

@@ -2,9 +2,8 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CONTENT_MAX_WIDTH, WIDE_CONTENT_MAX_WIDTH, color, space } from '../tokens.ts'
 import { Columns, type Narrow, ScrollingColumns } from './columns.tsx'
-import { IconButton } from '../art/icon.tsx'
+import { PushedHeader, TopHeader } from './header.tsx'
 import { Stack } from './stack.tsx'
-import { Text } from '../text.tsx'
 import { useLayout } from '../use-layout.ts'
 
 export interface ScreenProps {
@@ -15,10 +14,14 @@ export interface ScreenProps {
   /** Pinned to the top, outside the scroll area, in place of the title — a session's own header. */
   readonly header?: React.ReactNode | undefined
   /**
-   * A way back beside the title, for a screen reached from another with no other way out — an
-   * installed app on a desktop has no browser Back.
+   * Back, beside the title: a pushed screen (`PushedHeader`). A pushed screen has no dock, and an
+   * installed app has no browser Back, so this is its way out. Without it, a top-level screen.
    */
   readonly onBack?: (() => void) | undefined
+  /** At the header's right: the screen's own buttons — Today's Settings, a menu. */
+  readonly action?: React.ReactNode
+  /** The title's own id, where a driver reads it. */
+  readonly titleTestID?: string | undefined
   /**
    * A heading of the screen's own, in place of its title and Back — a name edited where it is read,
    * Today's date with the mark beside it. Laid out where a title is: atop the page's scroll on a
@@ -68,6 +71,8 @@ export function Screen({
   footer,
   header,
   onBack,
+  action,
+  titleTestID,
   ownHeading,
   scroll = true,
   wide: wideAsked = false,
@@ -90,22 +95,17 @@ export function Screen({
     ownHeading ??
     (onBack === undefined ? (
       title === undefined ? null : (
-        <Text variant="title">{title}</Text>
+        <TopHeader title={title} action={action} titleTestID={titleTestID} />
       )
     ) : (
-      <Stack direction="row" align="center" gap="label">
-        <IconButton
-          name="back"
-          label="Back"
-          tone="default"
-          onPress={onBack}
-          // The screen's own: a stack keeps the screens behind mounted, each with its Back.
-          testID={`${testID ?? 'screen'}-back`}
-        />
-        <Stack grow>
-          <Text variant="title">{title ?? ''}</Text>
-        </Stack>
-      </Stack>
+      <PushedHeader
+        title={title ?? ''}
+        onBack={onBack}
+        // The screen's own: a stack keeps the screens behind mounted, each with its Back.
+        backTestID={`${testID ?? 'screen'}-back`}
+        action={action}
+        titleTestID={titleTestID}
+      />
     ))
   const body = (
     <Stack gap="group" grow>

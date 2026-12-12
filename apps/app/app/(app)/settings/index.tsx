@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type SignUp, VERSION, type WeightUnit, equipmentCount } from '@cedo/contract'
+import { type SignUp, type WeightUnit, equipmentCount } from '@cedo/contract'
 import {
   Button,
   type ChoiceOption,
@@ -15,35 +15,14 @@ import {
 import { useGroups, useInstance, useSetSignUp } from '../../../src/api/queries.ts'
 import { useEquipment } from '../../../src/api/equipment-queries.ts'
 import { useAuth } from '../../../src/auth/auth-provider.tsx'
-import { type VersionNotice, hostOf, versionNotice } from '../../../src/auth/server.ts'
+import { useGoBackOnPhone } from '../../../src/lib/use-go-back.ts'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
 import { useWeightUnit } from '../../../src/lib/weight-unit.ts'
-import {
-  type AlertKind,
-  ringsAlarms,
-  tellsWhileClosed,
-  useAlertKind,
-  useChooseAlertKind,
-} from '../../../src/lib/rest-alert-device.ts'
+import { RestAlertSetting, ServerSetting } from '../../../src/lib/device-settings.tsx'
 
 const UNIT_OPTIONS: readonly ChoiceOption<WeightUnit>[] = [
   { value: 'kg', label: 'Kilograms' },
   { value: 'lb', label: 'Pounds' },
-]
-
-/** What each choice does, said under it (#39): the two that tell differ most on silent. */
-const ALERT_SAID: Readonly<Record<AlertKind, string>> = {
-  off: 'Only the app tells you, while it is open.',
-  notification:
-    'cedo’s chime, and the rest counting down on the Lock Screen and in the Dynamic Island. Quiet when the phone is on silent.',
-  alarm: 'cedo’s chime as an alarm, even on silent, until you stop it — and the countdown too.',
-}
-
-/** Alarm only where AlarmKit is: iOS 26 and later (#39). */
-const ALERT_OPTIONS: readonly ChoiceOption<AlertKind>[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'notification', label: 'Notification' },
-  ...(ringsAlarms ? [{ value: 'alarm', label: 'Alarm' } as const] : []),
 ]
 
 const SIGN_UP_OPTIONS: readonly ChoiceOption<SignUp>[] = [
@@ -57,9 +36,11 @@ export default function Settings(): React.JSX.Element {
   const equipment = useEquipment()
   const { submit, error } = useSubmit()
   const unit = useWeightUnit()
+  // Reached from Today's header on a phone, so pushed: back to it. A tab of the sidebar elsewhere.
+  const goBack = useGoBackOnPhone('/today')
 
   return (
-    <Screen title="Settings" testID="settings-screen">
+    <Screen title="Settings" onBack={goBack} testID="settings-screen">
       <Stack gap="group">
         <Text tone="muted">{me === null ? '' : `Signed in as ${me.user.displayName}`}</Text>
 
@@ -82,7 +63,7 @@ export default function Settings(): React.JSX.Element {
           <FormError message={error} testID="weight-unit-error" />
         </Stack>
 
-        {tellsWhileClosed ? <RestAlertSetting /> : null}
+        <RestAlertSetting />
 
         <BirthYear />
 
@@ -185,29 +166,6 @@ function SignUpSetting(): React.JSX.Element {
   )
 }
 
-/**
- * How this phone tells a rest's end with cedo closed (#39): kept on the phone, which alone knows
- * what iOS allows it. The native app's only — a home-screen web app cannot be told anything closed.
- */
-function RestAlertSetting(): React.JSX.Element {
-  const chosen = useAlertKind()
-  const { choose, refused } = useChooseAlertKind()
-  return (
-    <Stack gap="label">
-      <ListRow
-        title="Rest over"
-        subtitle="How this phone tells you, with cedo closed"
-        testID="settings-rest-alert"
-      />
-      <Choice options={ALERT_OPTIONS} value={chosen} onChange={choose} testID="rest-alert-kind" />
-      <Text variant="caption" tone="muted" testID="rest-alert-said">
-        {ALERT_SAID[chosen]}
-      </Text>
-      <FormError message={refused} testID="rest-alert-error" />
-    </Stack>
-  )
-}
-
 /** The year they were born (#42), kept for whoever plans their training — empty to forget it. */
 function BirthYear(): React.JSX.Element {
   const { me, updateAccount } = useAuth()
@@ -241,38 +199,4 @@ function BirthYear(): React.JSX.Element {
       <FormError message={error} testID="birth-year-error" />
     </Stack>
   )
-}
-
-/**
- * On native, which server — read here only; changing it is done signed out, from the sign-in
- * screen — and this app's version beside the server's (#78). A difference is said, never refused
- * (ADR-0032), naming the side to update. The web app is its server's own, so never shows it.
- */
-function ServerSetting(): React.JSX.Element | null {
-  const { server } = useAuth()
-  const instance = useInstance()
-  // The web app keeps no server: its page is its server's own.
-  if (server.base === null) return null
-  const notice = instance.data === undefined ? null : versionNotice(VERSION, instance.data.version)
-  return (
-    <Stack gap="label">
-      <ListRow title="Server" subtitle={hostOf(server.base)} testID="settings-server" />
-      <Text tone={notice === null ? 'faint' : 'default'} testID="settings-version">
-        {instance.isError
-          ? `This app is cedo ${VERSION}. Your server did not say which it is: update the older one.`
-          : notice === null
-            ? `cedo ${VERSION}`
-            : versionSaid(notice)}
-      </Text>
-    </Stack>
-  )
-}
-
-function versionSaid({ app, server, update }: NonNullable<VersionNotice>): string {
-  if (update === 'app')
-    return `This app is cedo ${app}, and your server ${server}: update this app.`
-  if (update === 'server') {
-    return `Your server is cedo ${server}, and this app ${app}: update the server.`
-  }
-  return `This app is cedo ${app}, and your server ${server}: update the older one.`
 }

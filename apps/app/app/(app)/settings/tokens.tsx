@@ -17,6 +17,7 @@ import {
 } from '../../../src/ui/index.ts'
 import { useCreateToken, useRevokeToken, useTokens } from '../../../src/api/queries.ts'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
+import { useGoBack } from '../../../src/lib/use-go-back.ts'
 
 /** Shown exactly once, at creation. The API stores only a hash, so it cannot be recovered. */
 function Secret({ token }: { readonly token: string }): React.JSX.Element {
@@ -80,6 +81,7 @@ function TokenList({
 }
 
 export default function Tokens(): React.JSX.Element {
+  const goBack = useGoBack('/settings')
   const tokens = useTokens()
   const create = useCreateToken()
   const { submit, busy, error } = useSubmit()
@@ -95,7 +97,7 @@ export default function Tokens(): React.JSX.Element {
   }
 
   return (
-    <Screen title="Access tokens" testID="tokens-screen">
+    <Screen onBack={goBack} title="Access tokens" testID="tokens-screen">
       <Text tone="muted">
         A token lets an MCP client act as you, with exactly your permissions. Paste it into the
         client's configuration.

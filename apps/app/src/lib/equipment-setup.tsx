@@ -59,6 +59,7 @@ export function EquipmentForm({
   return (
     <Screen
       title="Your equipment"
+      onBack={goBack}
       testID="equipment-screen"
       footer={<Button title="Save" busy={busy} onPress={onSave} testID="equipment-save" />}
     >

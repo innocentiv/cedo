@@ -64,7 +64,8 @@ src/ui/                      the entire visual vocabulary: tokens.ts, text.tsx, 
 src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
                              what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
                              body-map.tsx, brand.tsx, thumbnail.tsx
-src/ui/layout/               screen, stack, columns, card, section, sheet, sidebar, nav-item, and the states
+src/ui/layout/               screen, header, stack, columns, card, section, sheet, the shell (shell, dock,
+                             sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
 src/ui/controls/             button, nav-button, confirm-, remove- and pin-button, chips, choice,
                              segmented, input, number-input, use-focus, growing- and
@@ -108,14 +109,20 @@ e2e/                         harness.ts, server.ts, shot.ts, routes.e2e.ts, jour
 ```
 
 Each tab directory has its own `_layout.tsx` holding a `Stack`, so pushing a detail screen keeps the
-tab bar and the back gesture. A route that is **not** a `TabTrigger` in `app/(app)/_layout.tsx` is
+tab's history and the back gesture. A route that is **not** a `TabTrigger` in `app/(app)/_layout.tsx` is
 unreachable under the headless tabs navigator — which is why live logging sits under `today/` rather
 than at a top-level `log/`.
 
 ### One navigator, two arrangements
 
-The shell uses the headless `Tabs` from `expo-router/ui`, so the chrome is ours: the same four
-triggers render as a bottom bar under 768px and a left sidebar above it. Swapping between two
+The shell uses the headless `Tabs` from `expo-router/ui`, so the chrome is ours: the same triggers
+render as the dock under 768px and a left sidebar above it (`ShellFrame`, `Dock`, `Sidebar`).
+The dock is on a tab's top screen only (`docked`, `src/lib/shell-place.ts`): a pushed screen has
+its Back instead, as the design has it. The sidebar is everywhere but the session. Settings is a
+trigger never drawn (`Unshown`), reached from Today's header on a phone and from the sidebar's
+foot above it. The start button beside the tabs — the dock's yellow square, the sidebar's
+wide band — says what it would do from Today's read (`useShellStart`): resume the session in
+progress, its clock running, or start the next day, or choose a workout. Swapping between two
 different navigators on a width change would remount every screen and throw away scroll position and
 half-typed input mid-resize.
 
@@ -139,7 +146,8 @@ on:
 | `Stack` | every layout. There is no other container. Its `gap` is one of four — `tight`, `label`, `group`, `section` — and a part inside it has no margin of its own (ADR-0034) |
 | `Text` | all text. Variants `title` / `titleCompact` / `heading` / `rowTitle` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`, and `wordmark` — the product's name, under its mark |
 | `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact`, `regular` or `large` |
-| `NavItem` | one tab of the shell's tab bar or sidebar — used only by `app/(app)/_layout.tsx` |
+| `TopHeader`, `PushedHeader` | a screen's head, drawn by `Screen` from its `title`, `action` and `onBack`: a tab's top screen has its title large and its buttons at the right, no back; a screen pushed onto it has Back and its title smaller |
+| `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
 | `PinButton` | pinning what you can see, for its list's "Pinned" filter: a pin, struck through and in chalk while pinned — the glyph is what a tap does — small on the line saying which group it is in |
 | `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge |
@@ -160,8 +168,8 @@ on:
 | `ErrorBoundary` | the last line of defence |
 | `ExerciseRow`, `MuscleFilter` | an exercise in a list — picture, name, main muscles — and narrowing a list to one muscle, chosen from a grid by region |
 | `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before |
-| `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in |
-| `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — Today's date on a phone; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
+| `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in, their initial in a circle |
+| `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
 | `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
 | `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
@@ -180,8 +188,8 @@ on:
 
 `src/ui/index.ts` exports only what some screen imports, and `bun run deadcode` fails on a name in it
 no screen does. A primitive above that no screen uses is not in the barrel:
-- `OptionGrid`, `CompactField` and every token but `color`, `space` and
-  `HOME_INDICATOR_OVERLAP` are imported inside `src/ui/` from their own files.
+- `OptionGrid`, `CompactField`, `BrandHeading` and every token are imported inside `src/ui/` from
+  their own files.
 - `Segmented` and `Select` are drawn only by the `Choice` in their own file, so a screen asks for a
   `Choice`.
 - `FilterTrigger` is drawn only by `FilterSheet`, and `BrandMark` only beside `BrandHeading` and
@@ -199,7 +207,7 @@ one Log button, and the reserve asked before it), `AfterSet` (in Log's place onc
 phone a rest's end, #39, and `LastSet` under them — the set just logged, a best, its reserve as
 said), `UpNext`
 and `AddRow`,
-`SessionHeader` and `ReturnBar`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
+`SessionHeader`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
 `weekStrip` gives them. They are still presentational — the rules they render (loads
 summing to 100, which inputs a tracking mode implies, what a progression rule contains, which set
 is next, where the focus goes, whose rest runs, what a set is called) all live in `@cedo/contract`:
@@ -434,8 +442,8 @@ there (#63).
   entry's progression alone.
 - **ⓘ** opens how to do it — cue, instructions, muscles, the video — without leaving the session.
 - **A session in progress takes over the app**: its own header — back, the day, the time since it
-  started, the menu, on one line — in place of the tab bar. Back leaves it in progress, and a bar on
-  every screen returns to it; only Finish ends it. Notes and Finish are in the menu, Finish asked
+  started, the menu, on one line — in place of the dock or the sidebar. Back leaves it in progress,
+  and the start button, from any tab, says Resume and returns to it; only Finish ends it. Notes and Finish are in the menu, Finish asked
   twice, and notes kept as the menu closes — no Save; above them, the workout's own notes, read
   only, so a bad day's rule is found on the bad day (#51); once every prescribed set is logged, Finish takes the Log
   button's place, and finishing shows the session's summary. A personal best is marked on the set as
@@ -450,14 +458,14 @@ session in progress is the whole first screen. History is grouped by week, each 
 duration, sets and personal bests; tapping one opens its summary, its sets by exercise, and its
 notes, which stay editable. The screen reads `GET /today` — the session in progress, the current
 workout and its next day, the week — rather than joining reads to decide them. It is headed by the
-day itself — "Tuesday 3 November" — not "Today", which the tab already says; on a phone the mark
-stands beside it, the one place inside the app it does (#61).
+day itself — "Tuesday 3 November" — not "Today", which the tab already says; on a phone Settings
+is the button at its right.
 
 As built (#25), on a phone top to bottom, on a desktop in two columns (`Screen` `columns`):
 
 - **What to do now** — one card. The next day: its workout, its name large, its exercises, and
   Start {day}, yellow; Another day opens the workout. With a session in progress, the card is that
-  session and Resume instead, and the return bar is not shown on Today: the card says it, larger.
+  session and Resume instead, as the start button says too.
   With no current workout, Choose a workout. Log without a plan sits under the card, quiet.
 - **The week** — "3 sessions this week" over a strip of seven days, Monday first (`WeekStrip`):
   a day trained filled, today ringed in chalk. No plate colour: a day trained is a fact, not a
@@ -630,8 +638,8 @@ As built (#27):
 
 ### Progress, and the tabs
 
-**Today · Workouts · Exercises · Progress · Settings** — and Athletes before Settings, for a coach
-(below). Progress is the training review — sessions a
+**Today · Workouts · Exercises · Progress** — and Athletes, for a coach (below). Settings is in
+Today's header on a phone, at the sidebar's foot on a wider screen. Progress is the training review — sessions a
 week and the streak, days skipped, work per muscle against the period before, and what has stalled,
 is falling or is drifting — the same read the AI gets, over HTTP.
 
@@ -664,8 +672,8 @@ Two panes where reading side by side helps: a workout's outline beside the entry
 exercise list beside the exercise, Today's next session and week beside the history — and the
 session: the set just logged and the exercise in focus, beside the day and its sets (`Screen`
 `columns`). One column 700 points wide made the Log button the loudest thing on a desk, which it is
-not there. A session left open is the same yellow band as on a phone, at the foot of the sidebar —
-a line with a yellow dot was tried and read as too little; a sheet opens in the middle of the
+not there. A session left open is resumed from the start button at the top of the sidebar, its
+clock running; a sheet opens in the middle of the
 screen, not from its bottom edge. The sidebar carries the product's name and the account.
 
 **Each column its own scroll (#50).** The page does not scroll on a desktop screen of two columns:
@@ -683,8 +691,7 @@ window dragged across the tablet width loses its scroll position, as it changes 
 
 As built (#29): the exercise chosen from the library opens in a pane beside the list
 (`ExerciseDetailView`, a pane on a desktop — its title and Edit at its head), the list kept; the
-sidebar names the product at its head, and at its foot who is signed in — a tap to Settings —
-above the band of a session left open. On a phone it opens over the list in a sheet
+sidebar names the product at its head, and at its foot Settings and who is signed in. On a phone it opens over the list in a sheet
 (`ExerciseSheet`), put away with its × or a tap around it, as an entry's settings are over a plan:
 it was a screen of its own, which an installed app gave no way back from. Its editor, pushed from
 inside the sheet, is not covered by it (`useFocused`); the sheet is there again on coming back. Its
@@ -1012,7 +1019,7 @@ blurs a native app under its header; a title at rest sat half in it, and a solid
 clock (a pseudo-element) did not stop it. So on an installed iPhone `#root` starts 12pt lower —
 a title's capitals clear the blur at rest, and what scrolls there takes it as a native list does —
 and in those 12pt a real element, `#top-edge`, is fixed: a fixed, opaque, full-width box over the
-edge is reported to make iOS paint its colour in place of the blur. Inside the page the tab bar
+edge is reported to make iOS paint its colour in place of the blur. Inside the page the dock
 sits over the home indicator, its padding the inset less 12pt (`HOME_INDICATOR_OVERLAP`), as a
 native one does. All of it can be seen only on a device — neither a desktop browser nor the e2e
 WebView is standalone — so a change to it is proved on a phone, installed, opened twice (the first
@@ -1102,7 +1109,7 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 - **The keyboard is the app's to manage**, where a browser does it unasked. Every scroll moves a
   focused field above the keyboard (`automaticallyAdjustKeyboardInsets`); a numeric field's number
   pad, which has no key to lower it, gets a bar with Done, as Safari's has (`TypedNumber`); a tab's
-  label is held to one line, where iOS broke "Workouts" in the middle (`NavItem`). A pinned footer
+  label is held to one line, where iOS broke "Workouts" in the middle (`DockTab`). A pinned footer
   stays under the keyboard, as it does in Safari: Done, Return or a tap elsewhere lowers it.
 - **`bun run shot`, `gallery` and `e2e` are web only.** They prove the screens both platforms share.
   Nothing proves native layout, the keyboard, safe areas or sound but a device.

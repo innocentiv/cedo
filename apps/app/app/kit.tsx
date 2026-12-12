@@ -9,6 +9,8 @@ import {
   Chip,
   Choice,
   ConfirmButton,
+  Dock,
+  DockTab,
   Field,
   ICON_NAMES,
   Icon,
@@ -16,11 +18,15 @@ import {
   Input,
   List,
   Meta,
+  PushedHeader,
   Row,
   Screen,
   Section as KitSection,
+  SideTab,
   Stack,
+  StartButton,
   Text,
+  TopHeader,
 } from '../src/ui/index.ts'
 
 /**
@@ -90,6 +96,9 @@ export default function Kit(): React.JSX.Element {
         <Section title="Buttons">
           <Controls />
         </Section>
+        <KitSection title="Navigation" line="Headers, the dock on a phone, the sidebar's tabs">
+          <Navigation />
+        </KitSection>
         <KitSection title="Rows" line="One row, every list: a lead, a title, its meta, a trail">
           <Rows />
         </KitSection>
@@ -114,6 +123,51 @@ export default function Kit(): React.JSX.Element {
 const NOTHING = (): void => undefined
 
 const RESERVE = ['0', '1', '2', '3', '4', '5'].map((value) => ({ value, label: value }))
+
+/** The two headers, the dock with its start button, and the sidebar's tabs and its Resume. */
+function Navigation(): React.JSX.Element {
+  return (
+    <Stack gap="section">
+      <TopHeader
+        title="Saturday 12 December"
+        action={<IconButton name="settings" label="Settings" onPress={NOTHING} />}
+      />
+      <PushedHeader
+        title="Upper / Lower — Block 2"
+        onBack={NOTHING}
+        backTestID="kit-back"
+        action={<IconButton name="more" label="More for this workout" onPress={NOTHING} />}
+      />
+      <Dock
+        shown
+        start={
+          <StartButton label="Start Lower A" shape="dock" onPress={NOTHING} testID="kit-start" />
+        }
+      >
+        <DockTab label="Today" icon="tab-today" isFocused />
+        <DockTab label="Workouts" icon="tab-workouts" />
+        <DockTab label="Exercises" icon="tab-exercises" />
+        <DockTab label="Progress" icon="tab-progress" />
+        <DockTab label="Athletes" icon="athletes" />
+      </Dock>
+      <Stack gap="label">
+        <StartButton
+          label="Resume Lower A"
+          clock={
+            <Text variant="clock" tone="onAccent">
+              24:12
+            </Text>
+          }
+          shape="wide"
+          onPress={NOTHING}
+          testID="kit-resume"
+        />
+        <SideTab label="Today" icon="tab-today" isFocused />
+        <SideTab label="Workouts" icon="tab-workouts" />
+      </Stack>
+    </Stack>
+  )
+}
 
 /** The one row in each of its uses, in a card that holds a list, and a line of meta alone. */
 function Rows(): React.JSX.Element {

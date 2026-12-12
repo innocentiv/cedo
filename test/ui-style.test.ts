@@ -80,16 +80,6 @@ const untilPhase = (file: string, phase: string): { file: string; rule: Rule; wh
 
 /** Broken on purpose, each with why. Nothing else is. */
 const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
-  {
-    file: `${APP}/app/(app)/_layout.tsx`,
-    rule: 'react-native',
-    why: "The shell's tab bar and sidebar, laid out here until the shell phase makes them the kit's dock and sidebar.",
-  },
-  {
-    file: `${APP}/app/(app)/_layout.tsx`,
-    rule: 'style',
-    why: 'The same shell, and its hidden tab triggers, until the shell phase.',
-  },
   ...(['margin', 'negative'] as const).flatMap((rule) => [
     {
       file: `${KIT}rows/row.tsx`,
@@ -100,11 +90,6 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
       file: `${KIT}session/up-next.tsx`,
       rule,
       why: "The current entry, raised as a current row is, until the train phase draws the day's list as rows.",
-    },
-    {
-      file: `${KIT}session/return-bar.tsx`,
-      rule,
-      why: 'The return bar across the foot of a phone, until the shell phase puts Resume on the dock.',
     },
     {
       file: `${KIT}controls/filters.tsx`,
@@ -123,7 +108,7 @@ const ALLOWED: readonly { file: string; rule: Rule; why: string }[] = [
       'session/set-marks.tsx',
       'session/session-header.tsx',
       'session/up-next.tsx',
-      'session/return-bar.tsx',
+
       'session/week-strip.tsx',
     ] as const
   ).map((file) => untilPhase(file, 'train')),

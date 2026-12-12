@@ -81,7 +81,7 @@ function Group({ group }: { readonly group: GroupMembership }): React.JSX.Elemen
   const leaving = useSubmit()
 
   return (
-    <Screen title={group.name} testID="group-detail-screen">
+    <Screen title={group.name} onBack={goBack} testID="group-detail-screen">
       <Text tone="muted">
         {group.kind === 'personal'
           ? 'Your personal group: private to you.'

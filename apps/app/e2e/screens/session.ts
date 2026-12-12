@@ -1,5 +1,6 @@
 import { clockToS } from '@cedo/contract'
 import type { Page } from '../harness.ts'
+import { nav } from './nav.ts'
 import { picker } from './picker.ts'
 
 /** A session being trained: its loggers, the sets logged so far, and finishing it. */
@@ -292,16 +293,15 @@ export const session = (page: Page) => {
       await page.click('[data-testid="last-set-another"]')
     },
     /**
-     * Back to the session left open: the bar that follows it everywhere (#24) — but on Today, which
-     * says it itself, larger, with Resume (#25).
+     * Back to the session left open: the start button, which resumes it from wherever the tabs are
+     * — the dock on a phone, the sidebar on a wider screen.
      */
     returnTo: async (): Promise<void> => {
       await page.until(
-        async () => (await page.shown('session-return')) || (await page.shown('resume-session')),
-        (either) => either,
+        async () => await nav(page).startSays(),
+        (said) => said.startsWith('Resume'),
       )
-      const onToday = await page.shown('resume-session')
-      await page.click(`[data-testid="${onToday ? 'resume-session' : 'session-return'}"]`)
+      await nav(page).start()
       await shown()
     },
     /**

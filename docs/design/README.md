@@ -139,6 +139,9 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Card` | `list`, `onPress` | a surface acted on as one |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
 | `Sheet` | `title`, `onClose` | menus, how-to, filters |
+| `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
+| `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
+| `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |
 | `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size` | the art (ADR-0033, ADR-0035) |
 
 ## Navigation
@@ -158,6 +161,8 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 - A sheet has a grab handle, its title in Barlow Condensed 26/30 700 (an exercise's sheet puts its
   40 tile first), and a close button at the right.
 - Pushed screens and sheets have no dock.
+- As built, the dock sits under the page rather than over it: the page ends above the dock, so it
+  needs no fade, and nothing scrolls beneath a tab a thumb is reaching for.
 
 ## Type and copy
 

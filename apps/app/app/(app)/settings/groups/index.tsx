@@ -14,8 +14,10 @@ import {
 } from '../../../../src/ui/index.ts'
 import { useCreateGroup, useGroups } from '../../../../src/api/queries.ts'
 import { useSubmit } from '../../../../src/lib/use-submit.ts'
+import { useGoBack } from '../../../../src/lib/use-go-back.ts'
 
 export default function Groups(): React.JSX.Element {
+  const goBack = useGoBack('/settings')
   const router = useRouter()
   const groups = useGroups()
   const create = useCreateGroup()
@@ -30,7 +32,7 @@ export default function Groups(): React.JSX.Element {
   }
 
   return (
-    <Screen title="Groups" testID="groups-screen">
+    <Screen onBack={goBack} title="Groups" testID="groups-screen">
       <Text tone="muted">
         Everything you own belongs to a group. Your personal one is private; shared groups let other
         people read or edit what is in them.

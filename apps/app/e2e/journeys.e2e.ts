@@ -860,9 +860,10 @@ test(
       // Put away: its sheet covers the tab bar, as any sheet does.
       await exercise.close()
 
-      // The tab keeps its stack: back to the very plan seen above, cached before the rename.
+      // Back to the plan seen above, cached before the rename: the dock is on the top of each tab
+      // only, so the plan was left by its Back, and is opened again from the list — from the cache.
       await app.nav.tab('workouts')
-      await app.workouts.shown()
+      await app.workouts.openFirst()
       const plan = await page.until(
         async () => await app.workouts.detailText(),
         (text) => text.includes(after),
@@ -3651,3 +3652,66 @@ test(
   },
   E2E_TIMEOUT_MS,
 )
+
+/**
+ * The start button: on the dock on a phone, atop the sidebar on a wider screen. It says what it
+ * would do — choose a workout with none planned, start the next day, resume the session left
+ * open — and does it from any tab, so nothing else has to follow the session around.
+ */
+for (const layout of ['phone', 'desktop'] as const) {
+  test(
+    `the start button starts the next day and resumes it from another tab (${layout})`,
+    async () => {
+      await withApp(
+        `start-button-${layout}`,
+        async (page) => {
+          const app = screens(page)
+          await app.auth.register(unique('start'))
+          await app.nav.onToday()
+          expect(await app.nav.startSays()).toBe('Choose a workout')
+          for (const tab of ['today', 'workouts', 'exercises', 'progress'] as const) {
+            expect(await app.nav.offered(tab)).toBe(true)
+          }
+          // Athletes only to a coach (#30).
+          expect(await app.nav.offered('athletes')).toBe(false)
+
+          const mine = await page.client()
+          const [goblet] = (await mine.exercises.list({ q: 'Goblet Squat', limit: 1 })).items
+          if (goblet === undefined) throw new Error('The seeded library has no Goblet Squat')
+          const day = (name: string) => ({
+            name,
+            entries: [{ exerciseId: goblet.id, sets: [{ targetReps: 8 }] }],
+          })
+          const plan = await mine.workouts.create({ name: 'Legs', notes: null })
+          const saved = await mine.workouts.replacePlan(
+            plan.id,
+            WorkoutPlanInput.parse({ days: [day('Upper A'), day('Lower A')] }),
+          )
+          // A plan is current once a day of it was trained: Upper A was, so Lower A is next.
+          const first = await mine.sessions.start({
+            workoutId: plan.id,
+            dayId: saved.days[0]?.id ?? null,
+          })
+          await mine.sessions.update(first.id, { endedAt: new Date().toISOString() })
+          // A navigation reloads the page, so Today is read again with the plan in it.
+          await page.goto('/exercises')
+          expect(
+            await page.until(
+              async () => await app.nav.startSays(),
+              (said) => said === 'Start Lower A',
+            ),
+          ).toBe('Start Lower A')
+          await app.nav.start()
+          expect(await app.session.entry(0).canLog()).toBe(true)
+
+          await app.nav.tab('progress')
+          expect(await app.nav.startSays()).toBe('Resume Lower A')
+          await app.session.returnTo()
+          expect(await app.session.entry(0).canLog()).toBe(true)
+        },
+        { layout },
+      )
+    },
+    E2E_TIMEOUT_MS,
+  )
+}
