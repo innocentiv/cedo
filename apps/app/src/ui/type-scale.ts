@@ -53,6 +53,8 @@ export const type = {
   fieldLabel: { fontSize: 14, lineHeight: 18, fontFamily: font.semibold },
   caption: { fontSize: 13, lineHeight: 18, fontFamily: font.medium },
   mono: { fontSize: 17, lineHeight: 22, fontFamily: font.numeral, fontVariant: tabular },
+  /** A number typed in a field: a set's target, a count, an increment. */
+  field: { fontSize: 22, lineHeight: 26, fontFamily: font.numeralBold, fontVariant: tabular },
   /** A tab of the dock, under its glyph. */
   tab: { fontSize: 11, lineHeight: 13, fontFamily: font.semibold },
   /** A tab of the sidebar, beside its glyph. */

@@ -14,6 +14,11 @@ export interface DimensionInputProps {
   /** Defaults to the dimension's unit. A progression increment says "Add kg". */
   readonly label?: string | undefined
   readonly size?: 'regular' | 'large' | undefined
+  /**
+   * The unit in the field's box, after the number, not over it: a set's targets, where the set's
+   * name labels the pair — "40 kg", "5 reps".
+   */
+  readonly unitInside?: boolean | undefined
   readonly testID?: string | undefined
 }
 
@@ -29,6 +34,7 @@ export function DimensionInput({
   onChange,
   label,
   size,
+  unitInside = false,
   testID,
 }: DimensionInputProps): React.JSX.Element {
   // Weight in the person's own unit; every other dimension is the same for everyone.
@@ -47,6 +53,7 @@ export function DimensionInput({
   }
   const caption = label ?? field.unit(tracking, assisted)
   const large = size === 'large'
+  const inline = large || unitInside
   const input = (
     <TypedNumber
       value={canAssist ? assistance.shown(value) : value}
@@ -55,13 +62,13 @@ export function DimensionInput({
       }}
       typing={field}
       size={size}
-      // Shown large, the unit is said on the number's line; otherwise it labels the field.
-      unit={large ? caption : undefined}
+      // Shown large, or in its box, the unit is said on the number's line; otherwise it labels it.
+      unit={inline ? caption : undefined}
       testID={testID}
     />
   )
   return (
-    <CompactField label={large ? null : caption}>
+    <CompactField label={inline ? null : caption}>
       {input}
       {canAssist ? (
         <Choice

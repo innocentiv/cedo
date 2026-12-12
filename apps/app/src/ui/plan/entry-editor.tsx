@@ -36,7 +36,7 @@ export interface EntryEditorProps {
 /**
  * Everything one entry of a plan asks (docs/08-frontend.md, "An entry's settings", ADR-0026), in
  * titled sections, in order — because what the rule is decides what every field below it means:
- * Progression, Sets, Rest & superset, Cue. Only the fields: the sheet or pane it opens in says which
+ * Progression, Sets, Rest and superset, Cue. Only the fields: the sheet or pane it opens in says which
  * exercise it is, and holds what is done to the entry whole — moving it, removing it.
  */
 export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
@@ -65,7 +65,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
           testID={testID}
         />
       </Section>
-      <Section title="Rest & superset">
+      <Section title="Rest and superset">
         <Stack direction="row" gap="label">
           <DimensionInput
             dimension="duration"

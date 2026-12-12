@@ -77,7 +77,7 @@ export function EntryRead({
           </Stack>
         ) : null}
       </Section>
-      <Section title="Rest & superset">
+      <Section title="Rest and superset">
         <Text testID={`${testID}-rest-said`}>
           {[
             restTitle(entry.restSeconds, rest),

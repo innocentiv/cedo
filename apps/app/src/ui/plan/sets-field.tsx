@@ -118,6 +118,7 @@ function Ruled({
                       // Only what changed, on every working set: their reserves stay their own.
                       onChange(prescribe(entry, { [field.targetKey]: value }))
                     }}
+                    unitInside
                     testID={`${testID}-${field.dimension}`}
                   />
                 ),

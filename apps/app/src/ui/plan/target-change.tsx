@@ -16,6 +16,7 @@ import { Choice } from '../controls/choice.tsx'
 import { DimensionInput } from '../controls/dimension-input.tsx'
 import { Help, Label } from './entry-section.tsx'
 import { Stack } from '../layout/stack.tsx'
+import { Well } from '../layout/well.tsx'
 import { Text } from '../text.tsx'
 
 /** Setting the viewer's own target by hand, as the editor's screen wires it to the server. */
@@ -51,36 +52,39 @@ export function NextSession({
   if (target === null) {
     return <Help>Saved, it starts from the plan.</Help>
   }
+  // Boxed: read only, beside the Plan's fields, and what Change changes.
   return (
-    <Stack gap="label">
-      <Text variant="mono" testID={`${testID}-next`}>
-        {formatEffort(target, tracking, unit)}
-      </Text>
-      {change === null ? null : draft === null ? (
-        <Button
-          title="Change"
-          kind="secondary"
-          size="compact"
-          onPress={() => {
-            setDraft({})
-          }}
-          testID={`${testID}-change`}
-        />
-      ) : (
-        <ChangeForm
-          rule={rule}
-          tracking={tracking}
-          target={target}
-          draft={draft}
-          onDraft={setDraft}
-          change={change}
-          onClose={() => {
-            setDraft(null)
-          }}
-          testID={`${testID}-change`}
-        />
-      )}
-    </Stack>
+    <Well>
+      <Stack gap="label">
+        <Text variant="number" testID={`${testID}-next`}>
+          {formatEffort(target, tracking, unit)}
+        </Text>
+        {change === null ? null : draft === null ? (
+          <Button
+            title="Change"
+            kind="secondary"
+            size="compact"
+            onPress={() => {
+              setDraft({})
+            }}
+            testID={`${testID}-change`}
+          />
+        ) : (
+          <ChangeForm
+            rule={rule}
+            tracking={tracking}
+            target={target}
+            draft={draft}
+            onDraft={setDraft}
+            change={change}
+            onClose={() => {
+              setDraft(null)
+            }}
+            testID={`${testID}-change`}
+          />
+        )}
+      </Stack>
+    </Well>
   )
 }
 

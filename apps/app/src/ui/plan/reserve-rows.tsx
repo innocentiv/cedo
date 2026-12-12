@@ -52,15 +52,17 @@ export function ReserveRows({
           }}
           testID={`${testID}-reserve`}
         />
-        <Button
-          title="Vary by set"
-          kind="secondary"
-          size="compact"
-          onPress={() => {
-            setBySet(true)
-          }}
-          testID={`${testID}-reserve-vary`}
-        />
+        <Stack align="flex-start">
+          <Button
+            title="Vary by set"
+            kind="secondary"
+            size="compact"
+            onPress={() => {
+              setBySet(true)
+            }}
+            testID={`${testID}-reserve-vary`}
+          />
+        </Stack>
       </Stack>
     )
   }

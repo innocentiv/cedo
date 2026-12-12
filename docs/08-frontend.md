@@ -606,7 +606,7 @@ look. In order, because what the rule is decides what every field below it means
      is **Same for all sets**, which asks first to use set 1's for every set. A difference is never hidden
      behind a summary — the first editor showed set 1's reserve for all three, and a tap wrote it
      over the other two.
-3. **Rest & superset** — the rest, and the superset's letter or none, one `Segmented`.
+3. **Rest and superset** — the rest, and the superset's letter or none, one `Segmented`.
 4. **Cue** — the one line for the athlete.
 
 The rules behind each — which rules fit, what a target may differ in, how warm-ups scale — are the

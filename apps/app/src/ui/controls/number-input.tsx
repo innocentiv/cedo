@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react'
-import { StyleSheet, TextInput, View } from 'react-native'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import {
   COUNT,
   type FieldEvent,
@@ -30,7 +30,7 @@ export function CompactField({
   return (
     <Stack gap="tight" grow>
       {label === null ? null : (
-        <Text variant="caption" tone="faint">
+        <Text variant="label" tone="muted">
           {label}
         </Text>
       )}
@@ -49,8 +49,9 @@ export interface TypedNumberProps {
   /** `large`: the next set's numbers on the workout screen — display size, typed where they stand. */
   readonly size?: 'regular' | 'large' | undefined
   /**
-   * Large only: the unit, on the number's line just after it — smaller, quieter — the pair centred
-   * as one: "102.5 kg".
+   * The unit, on the number's line just after it — smaller, quieter — the pair centred as one:
+   * "102.5 kg". Large, on the screen; regular, in the field's box, where a set's name labels the
+   * pair of fields rather than each its unit.
    */
   readonly unit?: string | undefined
   readonly testID?: string | undefined
@@ -81,9 +82,12 @@ export function TypedNumber({
     send({ kind: 'blur' })
   })
   const shown = fieldText(edit, typing)
+  const ref = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const boxed = size === 'regular' && unit !== undefined
   const input = (
     <>
       <TextInput
+        ref={ref}
         testID={testID}
         value={shown}
         {...onDoneBar(doneBarId)}
@@ -110,24 +114,47 @@ export function TypedNumber({
           styles.numeric,
           focus.focused && size === 'regular' ? fieldBox.focused : null,
           size === 'large' ? styles.large : null,
+          boxed ? styles.bare : null,
         ]}
       />
       <DoneBar id={doneBarId} />
     </>
   )
-  if (size === 'regular') return input
+  if (size === 'regular' && !boxed) return input
+  const sized = (
+    <View>
+      <View style={styles.unseen} aria-hidden>
+        <Text variant={boxed ? 'field' : 'display'}>
+          {shown === '' ? (placeholder ?? ' ') : shown}
+        </Text>
+      </View>
+      <View style={StyleSheet.absoluteFill}>{input}</View>
+    </View>
+  )
+  if (boxed) {
+    // The box is the field: a tap anywhere in it, the unit included, types in it.
+    return (
+      <Pressable
+        accessible={false}
+        onPress={() => {
+          ref.current?.focus()
+        }}
+        style={[fieldBox.box, styles.boxed, focus.focused ? fieldBox.focused : null]}
+      >
+        {sized}
+        <Text variant="caption" tone="faint">
+          {unit}
+        </Text>
+      </Pressable>
+    )
+  }
   /**
    * A text input is as wide as it is told, not as its text, so the unit could not sit just after
    * the number: the number's own text, unseen, sizes the box the input fills.
    */
   return (
     <Stack direction="row" align="baseline" justify="center" gap="tight">
-      <View>
-        <View style={styles.unseen} aria-hidden>
-          <Text variant="display">{shown === '' ? (placeholder ?? ' ') : shown}</Text>
-        </View>
-        <View style={StyleSheet.absoluteFill}>{input}</View>
-      </View>
+      {sized}
       {unit === undefined ? null : (
         <Text variant="number" tone="faint">
           {unit}
@@ -151,8 +178,23 @@ const styles = StyleSheet.create({
   numeric: {
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
-    fontFamily: type.mono.fontFamily,
-    fontSize: type.mono.fontSize,
+    fontFamily: type.field.fontFamily,
+    fontSize: type.field.fontSize,
+  },
+  boxed: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    paddingVertical: space.sm,
+  },
+  /** In the box that is the field: the number's own text, and nothing around it. */
+  bare: {
+    minHeight: 0,
+    height: type.field.lineHeight,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
   unseen: { opacity: 0, paddingHorizontal: space.xs },
   large: {

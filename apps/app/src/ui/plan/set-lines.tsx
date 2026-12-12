@@ -55,6 +55,7 @@ function SetFields({
           onChange={(value) => {
             onPatch({ [field.targetKey]: value })
           }}
+          unitInside
           testID={`${testID}-${field.dimension}`}
         />
       ))}
