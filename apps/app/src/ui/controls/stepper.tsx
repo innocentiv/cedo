@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { type Dimension, type Load, type TrackingMode, stepped } from '@cedo/contract'
 import { useWeightUnit } from '../../lib/weight-unit.ts'
 import { DimensionInput } from './dimension-input.tsx'
@@ -34,14 +34,14 @@ export function Stepper({
   // Level with the number's line, not with an assistance choice under it.
   return (
     <Stack direction="row" align="flex-start" gap="label">
-      <Stack justify="center" style={styles.level}>
+      <View style={styles.level}>
         <IconButton
           name="remove"
           label="One step less"
           onPress={step(-1)}
           testID={`${testID}-less`}
         />
-      </Stack>
+      </View>
       <Stack grow>
         <DimensionInput
           dimension={dimension}
@@ -52,11 +52,13 @@ export function Stepper({
           testID={testID}
         />
       </Stack>
-      <Stack justify="center" style={styles.level}>
+      <View style={styles.level}>
         <IconButton name="add" label="One step more" onPress={step(1)} testID={`${testID}-more`} />
-      </Stack>
+      </View>
     </Stack>
   )
 }
 
-const styles = StyleSheet.create({ level: { height: type.display.lineHeight } })
+const styles = StyleSheet.create({
+  level: { height: type.display.lineHeight, justifyContent: 'center' },
+})

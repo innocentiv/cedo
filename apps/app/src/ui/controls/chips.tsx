@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native'
 import { Icon } from '../art/icon.tsx'
-import { COMPACT_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
+import { CHIP_GAP, COMPACT_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
 import { Text } from '../text.tsx'
 
 /**
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     minHeight: COMPACT_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: CHIP_GAP,
     paddingHorizontal: space.md,
     borderRadius: radius.control,
     borderWidth: stroke.hairline,

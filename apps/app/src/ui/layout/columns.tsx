@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { Stack } from './stack.tsx'
-import { space } from '../tokens.ts'
+import { gap, space } from '../tokens.ts'
 import { useLayout } from '../use-layout.ts'
 
 /** The column that only leads to the other. */
@@ -36,12 +36,8 @@ export function Columns({
   const desk = useLayout() === 'tablet'
   return (
     <Stack direction={desk ? 'row' : 'column'} align="stretch" gap="section" testID={testID}>
-      <Stack gap="section" style={desk ? WIDTHS[narrow].main : null}>
-        {main}
-      </Stack>
-      <Stack gap="section" style={desk ? WIDTHS[narrow].side : null}>
-        {side}
-      </Stack>
+      <View style={[styles.column, desk ? WIDTHS[narrow].main : null]}>{main}</View>
+      <View style={[styles.column, desk ? WIDTHS[narrow].side : null]}>{side}</View>
     </Stack>
   )
 }
@@ -94,6 +90,8 @@ const styles = StyleSheet.create({
   narrower: { flex: 2 },
   list: { flex: 1 },
   row: { flex: 1, flexDirection: 'row' },
+  /** One column of `Columns`: its parts a section apart, as a screen's are. */
+  column: { minWidth: 0, gap: gap.section },
   /**
    * The screen's padding, inside each scroll rather than around it, so nothing at a column's edge —
    * a field's focus ring — is cut off by it. Half the gap between the columns each, together the

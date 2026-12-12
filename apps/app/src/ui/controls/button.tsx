@@ -8,6 +8,7 @@ import {
   radius,
   space,
   stroke,
+  fade,
 } from '../tokens.ts'
 import { Text } from '../text.tsx'
 
@@ -118,6 +119,6 @@ const styles = StyleSheet.create({
   compact: { minHeight: COMPACT_HEIGHT, paddingHorizontal: space.md },
   large: { minHeight: LOG_CONTROL_HEIGHT },
   pressed: { backgroundColor: color.surfaceRaised },
-  pressedPrimary: { opacity: 0.8 },
-  inert: { opacity: 0.45 },
+  pressedPrimary: { opacity: fade.pressed },
+  inert: { opacity: fade.inert },
 })

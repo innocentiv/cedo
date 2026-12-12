@@ -1,6 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import { color, space } from '../tokens.ts'
-import { Stack } from './stack.tsx'
+import { color, gap, space } from '../tokens.ts'
 import { Text } from '../text.tsx'
 import { Button } from '../controls/button.tsx'
 
@@ -22,7 +21,7 @@ export interface EmptyProps {
 /** Empty states are a designed screen, not an accident. Every list has one. */
 export function Empty({ title, detail, action, testID }: EmptyProps): React.JSX.Element {
   return (
-    <Stack gap="group" align="center" justify="center" testID={testID} style={styles.centre}>
+    <View testID={testID} style={[styles.centre, styles.spaced]}>
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -34,7 +33,7 @@ export function Empty({ title, detail, action, testID }: EmptyProps): React.JSX.
       {action === undefined ? null : (
         <Button title={action.title} onPress={action.onPress} kind="secondary" />
       )}
-    </Stack>
+    </View>
   )
 }
 
@@ -70,17 +69,18 @@ export function ErrorNotice({
   testID = 'error-notice',
 }: ErrorNoticeProps): React.JSX.Element {
   return (
-    <Stack gap="group" align="center" justify="center" testID={testID} style={styles.centre}>
+    <View testID={testID} style={[styles.centre, styles.spaced]}>
       <Text tone="danger" align="center">
         {message}
       </Text>
       {onRetry === undefined ? null : (
         <Button title="Try again" onPress={onRetry} kind="secondary" />
       )}
-    </Stack>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  spaced: { gap: gap.group },
 })

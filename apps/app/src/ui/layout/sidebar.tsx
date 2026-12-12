@@ -1,15 +1,14 @@
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { BrandHeading } from '../art/brand.tsx'
-import { Stack } from './stack.tsx'
 import { Text } from '../text.tsx'
 import { space } from '../tokens.ts'
 
 /** The product's name and its mark, at the head of a desktop's sidebar (#29, #61). */
 export function SidebarName({ name }: { readonly name: string }): React.JSX.Element {
   return (
-    <Stack style={styles.name}>
+    <View style={styles.name}>
       <BrandHeading text={name} testID="sidebar-name" />
-    </Stack>
+    </View>
   )
 }
 

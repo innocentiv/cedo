@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '../art/icon.tsx'
-import { segmented } from './segmented.ts'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { CONTROL_HEIGHT, SEGMENT_FIT, color, radius, space } from '../tokens.ts'
+import { CONTROL_HEIGHT, SEGMENTED, SEGMENT_FIT, color, radius, space, stroke } from '../tokens.ts'
 
 /**
  * One choice among alternatives (docs/08-frontend.md, the UI vocabulary): `Segmented` when its
@@ -46,7 +45,7 @@ export function Choice<T extends string>(props: ChoiceProps<T>): React.JSX.Eleme
   return fitsOneLine(props.options) ? <Segmented {...props} /> : <Select {...props} />
 }
 
-/** One bar of equal segments, one chosen: the look reps in reserve and the filters share. */
+/** One bar of equal segments, one chosen: a chalk pill inset in a line, as the mocks draw it. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -58,8 +57,8 @@ export function Segmented<T extends string>({
   testID,
 }: ChoiceProps<T>): React.JSX.Element {
   return (
-    <View style={[segmented.bar, styles.bar]} testID={testID}>
-      {options.map((option, i) => {
+    <View style={styles.bar} testID={testID}>
+      {options.map((option) => {
         const chosen = option.value === value
         return (
           <Pressable
@@ -75,14 +74,13 @@ export function Segmented<T extends string>({
             testID={`${testID}-${option.value}`}
             style={({ pressed }) => [
               styles.segment,
-              i > 0 ? segmented.divided : null,
               chosen ? styles.chosenSegment : null,
               pressed && !disabled && !chosen ? styles.pressed : null,
             ]}
           >
             <Text
-              variant={numeric ? 'mono' : 'fieldLabel'}
-              tone={chosen ? 'ink' : 'muted'}
+              variant={numeric ? 'mono' : 'label'}
+              tone={chosen ? 'ink' : 'default'}
               numberOfLines={1}
             >
               {option.label}
@@ -162,8 +160,22 @@ function Select<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  bar: { height: CONTROL_HEIGHT },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  bar: {
+    flexDirection: 'row',
+    height: SEGMENTED.height,
+    padding: SEGMENTED.inset,
+    gap: SEGMENTED.gap,
+    borderRadius: radius.control,
+    borderWidth: stroke.hairline,
+    borderColor: color.border,
+  },
+  segment: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.xs,
+    borderRadius: SEGMENTED.radius,
+  },
   /** One look for what is chosen among alternatives: chalk, with ink on it. */
   chosenSegment: { backgroundColor: color.text },
   chosen: { backgroundColor: color.surfaceRaised },
@@ -175,13 +187,13 @@ const styles = StyleSheet.create({
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: stroke.hairline,
     borderColor: color.border,
     backgroundColor: color.bg,
   },
   list: {
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: stroke.hairline,
     borderColor: color.border,
     overflow: 'hidden',
   },
@@ -192,5 +204,5 @@ const styles = StyleSheet.create({
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
   },
-  divided: { borderTopWidth: 1, borderTopColor: color.border },
+  divided: { borderTopWidth: stroke.hairline, borderTopColor: color.border },
 })

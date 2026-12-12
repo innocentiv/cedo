@@ -58,19 +58,20 @@ app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
 app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
 
-src/ui/                      the entire visual vocabulary: tokens.ts, text.tsx, prose.tsx,
+src/ui/                      the entire visual vocabulary: tokens.ts, text.tsx, meta.tsx, prose.tsx,
                              folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
                              grouped by what it is, so a new part has one obvious home:
 src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
                              what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
                              body-map.tsx, brand.tsx, thumbnail.tsx
-src/ui/layout/               screen, stack, columns, card, sheet, sidebar, nav-item, and the states
+src/ui/layout/               screen, stack, columns, card, section, sheet, sidebar, nav-item, and the states
                              that are not content: loaded, feedback, error-boundary
 src/ui/controls/             button, nav-button, confirm-, remove- and pin-button, chips, choice,
-                             segmented, input, growing- and dimension-input, done-bar, stepper,
-                             filters
-src/ui/rows/                 exercise-row, options
-src/ui/session/ plan/        the parts of one area of the app, composed of the above: the logger,
+                             segmented, input, number-input, use-focus, growing- and
+                             dimension-input, done-bar, stepper, filters
+src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options
+src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
+                             of their own once their phase of the redesign lands: the logger,
   library/ progress/         the entry editor, the pickers, the trend
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
                              session-queries.ts (a session's writes and its offline queue),
@@ -136,7 +137,7 @@ on:
 | --- | --- |
 | `Screen` | the outermost element of every route: safe area, background, padding, optional footer. Under a status bar its title sits just below it; nothing scrolls under the clock, where iOS 26+ blurs the page (#61) |
 | `Stack` | every layout. There is no other container. Its `gap` is one of four — `tight`, `label`, `group`, `section` — and a part inside it has no margin of its own (ADR-0034) |
-| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`, and `wordmark` — the product's name, under its mark |
+| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `rowTitle` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`, and `wordmark` — the product's name, under its mark |
 | `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact`, `regular` or `large` |
 | `NavItem` | one tab of the shell's tab bar or sidebar — used only by `app/(app)/_layout.tsx` |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
@@ -149,9 +150,9 @@ on:
 | `Card`, `ListRow` | a surface on the floor — `list` when it holds a `List`, its rows edge to edge; `ListRow` is a `Row` ruled under, for the lists each screen's phase of the redesign has not yet moved to `List` |
 | `Section` | a part of a screen: its heading, a muted line under it, an action at the heading's end |
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
-| `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar of equal segments (`segmented`, the look reps in reserve set) |
+| `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar, its segments inset in it, the chosen one a chalk pill with ink on it (`SEGMENTED`) |
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
-| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, the look reps in reserve shares), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
+| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, a line between segments, until the exercises phase redraws the filters), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
 | `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips |
 | `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content" |

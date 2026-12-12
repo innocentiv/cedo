@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native'
 import { Row } from './row.tsx'
-import { Text } from '../text.tsx'
 import { Thumbnail } from '../art/thumbnail.tsx'
 import { ROW_THUMB_WIDTH, color, radius } from '../tokens.ts'
 import { useLayout } from '../use-layout.ts'
 
 /**
- * An exercise in a list (#27): its picture — its video's thumbnail, or a quiet slot with its
- * initial holding the place, so every name starts on one edge — its name, and what it mostly works.
+ * An exercise in a list (#27): its picture — its video's thumbnail, or a quiet slot holding the
+ * place, so every name starts on one edge — its name, and what it mostly works. The lead says
+ * nothing in text, so the row's first line is its name.
  * Chosen, in a picker that adds several at once, it says so with a check; `tag` says anything else
  * short — "In this day", "Pinned". The library's phase of the redesign leads it with its area's
  * tile, and puts the small body map after it.
@@ -38,11 +38,7 @@ export function ExerciseRow({
     <Row
       lead={
         thumbnail === null ? (
-          <View style={[styles.slot, { width: ROW_THUMB_WIDTH[layout] }]}>
-            <Text variant="label" tone="faint">
-              {name.charAt(0).toUpperCase()}
-            </Text>
-          </View>
+          <View style={[styles.slot, { width: ROW_THUMB_WIDTH[layout] }]} />
         ) : (
           <Thumbnail uri={thumbnail} label={`${name}, video`} size="row" />
         )
@@ -64,7 +60,5 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     borderRadius: radius.sm,
     backgroundColor: color.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 })

@@ -33,8 +33,10 @@ were a layout nobody could predict from the tree, and a look that differed from 
 - **Colour keeps one meaning each** (ADR-0033): written in the tokens and nowhere else, and an
   area's colour read only by the tile, the mix and the session's area block.
 - **`test/ui-style.test.ts` holds it**, reading the app's source as `unit-conversions.test.ts`
-  does: a colour outside the tokens, `StyleSheet`/`View`/`Text` outside the kit, a margin in the
-  kit, a negative value in a style, an area's colour anywhere else, a `style` handed to a kit part.
+  does: a colour outside the tokens, `StyleSheet`/`View`/`Text` outside the kit, a `StyleSheet` in
+  an area's parts, a margin in the kit, a negative value in a style, an area's colour anywhere else,
+  a `style` handed to a kit part. It matches the whole file, comments blanked, so an import written
+  over several lines is still seen.
   What breaks a rule on purpose is listed in the test with its reason, and an entry nothing breaks
   any more fails, so the list only shrinks.
 
@@ -53,7 +55,10 @@ were a layout nobody could predict from the tree, and a look that differed from 
 
 - A part looks the same wherever it is put, and a screen is a tree of containers with gaps.
 - The allowlist starts with what the redesign has not reached yet — the shell, the session's day
-  list, the return bar — each named with the phase that removes it, and two on purpose: a row open
-  beside its list, raised past its text as the mocks draw it, and the brand mark centred on a
-  title's capitals.
+  list, the return bar, the filters' overlapping lines, the area parts that still style themselves —
+  each named with the phase that removes it, and two on purpose: a row open beside its list, raised
+  past its text as the mocks draw it, and the brand mark centred on a title's capitals. The plan
+  wanted it to start empty; it starts with what the phases after this one redraw, so nothing is
+  restyled twice.
+- `Stack` takes no `style`. Inside the kit a part that needs a box of its own draws a `View`.
 - `CLAUDE.md` carries it as invariant 9.

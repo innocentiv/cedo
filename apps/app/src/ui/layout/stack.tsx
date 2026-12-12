@@ -1,4 +1,4 @@
-import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native'
+import { StyleSheet, View, type ViewStyle } from 'react-native'
 import { gap as GAP } from '../tokens.ts'
 
 export interface StackProps {
@@ -12,8 +12,6 @@ export interface StackProps {
   readonly busy?: boolean
   readonly children?: React.ReactNode
   readonly testID?: string | undefined
-  /** Escape hatch for layout only — never for colour, spacing or type. */
-  readonly style?: StyleProp<ViewStyle>
 }
 
 /** Every layout in the app is a Stack. There is no other container. */
@@ -27,7 +25,6 @@ export function Stack({
   busy,
   children,
   testID,
-  style,
 }: StackProps): React.JSX.Element {
   return (
     <View
@@ -43,7 +40,6 @@ export function Stack({
           flexWrap: wrap ? 'wrap' : 'nowrap',
           ...(grow ? { flex: 1 } : {}),
         },
-        style,
       ]}
     >
       {children}

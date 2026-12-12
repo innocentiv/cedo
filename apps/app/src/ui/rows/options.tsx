@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '../art/icon.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { CONTROL_HEIGHT, color, radius, space } from '../tokens.ts'
+import { Row } from './row.tsx'
+import { CONTROL_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
 
 /**
  * What a filter's sheet holds (#52), laid out for how many there are: a few, one per line
@@ -24,27 +25,13 @@ export function OptionRow({
   readonly testID: string
 }): React.JSX.Element {
   return (
-    <Pressable
-      accessibilityRole="button"
-      aria-selected={selected}
+    <Row
+      title={label}
+      meta={detail === undefined ? undefined : [detail]}
+      chosen={selected}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [
-        styles.row,
-        selected ? styles.chosen : null,
-        pressed ? styles.pressed : null,
-      ]}
-    >
-      <Stack grow gap="tight">
-        <Text numberOfLines={1}>{label}</Text>
-        {detail === undefined ? null : (
-          <Text variant="caption" tone="muted">
-            {detail}
-          </Text>
-        )}
-      </Stack>
-      {selected ? <Icon name="check" size="inline" /> : null}
-    </Pressable>
+    />
   )
 }
 
@@ -129,16 +116,6 @@ export function OptionSection({
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
-  row: {
-    minHeight: CONTROL_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.control,
-  },
-  chosen: { backgroundColor: color.surfaceRaised },
   /** A cell chosen, as a chip is: chalk, with ink on it. */
   chosenCell: { backgroundColor: color.text, borderColor: color.text },
   grid: { gap: space.sm },
@@ -151,7 +128,7 @@ const styles = StyleSheet.create({
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: stroke.hairline,
     borderColor: color.border,
   },
   cellLabel: { flex: 1 },

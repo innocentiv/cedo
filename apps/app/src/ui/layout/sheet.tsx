@@ -1,6 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { CONTENT_MAX_WIDTH, SHEET_GRAB, color, radius, space } from '../tokens.ts'
+import { CONTENT_MAX_WIDTH, SHEET_GRAB, color, gap, radius, space } from '../tokens.ts'
 import { IconButton } from '../art/icon.tsx'
 import { Stack } from './stack.tsx'
 import { Text } from '../text.tsx'
@@ -37,12 +37,12 @@ export function Sheet({ open, onClose, title, children, testID }: SheetProps): R
           style={[styles.sheet, desk ? styles.dialog : { paddingBottom: insets.bottom + space.lg }]}
         >
           {desk ? null : <View style={styles.grab} />}
-          <Stack direction="row" align="center" gap="group" style={styles.gutter}>
+          <View style={[styles.gutter, styles.head]}>
             <Stack grow>
               <Text variant="titleCompact">{title}</Text>
             </Stack>
             <IconButton name="close" label="Close" onPress={onClose} testID={`${testID}-close`} />
-          </Stack>
+          </View>
           {/* A focused field above the keyboard, as a browser keeps it: see `Screen`. */}
           <ScrollView
             contentContainerStyle={[styles.gutter, styles.body]}
@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
    * the sheet's edge and its bar sits in the gutter, not over the content (#61).
    */
   gutter: { paddingHorizontal: space.lg },
+  head: { flexDirection: 'row', alignItems: 'center', gap: gap.group },
   dialog: { borderRadius: radius.card, paddingTop: space.lg, paddingBottom: space.lg },
   /** The grab handle, centred at the sheet's top: it can be put away. */
   grab: {

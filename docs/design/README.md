@@ -120,6 +120,27 @@ another screen, and the row open in the pane is marked with the raised colour. A
   1 px line border.
 - Inputs and the search field: 48 high, radius 12, 1 px line border, a chalk border when focused.
 
+## The kit in code
+
+What the app draws with, in `apps/app/src/ui/`, each drawn on the app's `/kit` route before a
+screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
+
+| Part | Props that matter | Used by |
+| --- | --- | --- |
+| `Stack` | `direction`, `gap` (`tight` 2, `label` 8, `group` 12, `section` 24), `align`, `grow`, `busy` | every layout |
+| `Text` | `variant` (title 34/38, titleCompact 26/30, heading 20/26, rowTitle 16/21, label, fieldLabel 14/18, meta 14/20, body, caption, mono), `tone` | all text |
+| `Button`, `NavButton` | `kind` (primary, secondary, destructive, ghost), `size` (compact 36, regular 48, large 56 where a set is logged), `icon` | every action with words |
+| `IconButton` | `name`, `label` (spoken), `tone` (danger), `size` (regular: the 44 square; small: borderless, in a line of meta — the pin, the transfer, the notes' edit, until their screens move them to a menu) | back, close, undo, remove, the stepper |
+| `ConfirmButton` | `kind` (secondary, destructive), `size` | every delete and remove |
+| `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
+| `Chip` | `selected` | multi-select: muscles, equipment |
+| `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error` | forms |
+| `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces), `trail`, `opens`, `chosen`, `current` | every list; `ListRow`, `ExerciseRow` and `OptionRow` are rows built on it |
+| `Card` | `list`, `onPress` | a surface acted on as one |
+| `Section` | `title`, `line`, `action` | the parts of a screen |
+| `Sheet` | `title`, `onClose` | menus, how-to, filters |
+| `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size` | the art (ADR-0033, ADR-0035) |
+
 ## Navigation
 
 - On a phone, every top-level screen (Today, Workouts, Exercises, Progress, Athletes) has the same
@@ -159,7 +180,7 @@ another screen, and the row open in the pane is marked with the raised colour. A
 - A history row: the day's name (17/600), date, time and sets in muted, the personal bests in green
   with the trophy, then the 96 body map and the chevron.
 - Space belongs to the parent: a component has no outer margin, and the container that holds it
-  sets the gap. The plan's "Space" section has the full rule.
+  sets the gap (ADR-0034).
 
 ## The mocks' world
 

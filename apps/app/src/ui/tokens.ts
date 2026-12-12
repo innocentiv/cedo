@@ -1,6 +1,6 @@
 /**
- * The entire visual vocabulary: every colour, size and space the kit draws with, and the only
- * numbers it uses. See docs/design/README.md and ADR-0033.
+ * The entire visual vocabulary: every colour, size and space the kit draws with. See
+ * docs/design/README.md and ADR-0033.
  *
  * Dark only, deliberately: this is used in a gym, usually in poor light. A single palette means
  * every primitive is one style object rather than a themed one resolved per render.
@@ -170,6 +170,8 @@ export const type = {
   button: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
   /** A row's title, a compact button's words: the line read first. */
   label: { fontSize: 15, lineHeight: 20, fontFamily: font.semibold },
+  /** A row's title: what the row is, a step above the meta under it. */
+  rowTitle: { fontSize: 16, lineHeight: 21, fontFamily: font.semibold },
   /** A row's meta pieces, a line under a heading: read after the title, muted. */
   meta: { fontSize: 14, lineHeight: 20, fontFamily: font.regular },
   /** What a field or a group of things is: over it, muted. */
@@ -197,6 +199,21 @@ export const SEGMENT_FIT = { lineWidth: 320, charWidth: 8, padding: 20 } as cons
 
 /** A row of a list: a thumb's height, and room for a name over a line of detail. */
 export const ROW_HEIGHT = 56
+
+/** A row's own space above and below its text: it pads nothing at the sides (ADR-0034). */
+export const ROW_PADDING = 10
+
+/**
+ * A segmented choice (`Segmented`): a bar a step shorter than a field, its segments inset in it,
+ * the chosen one a chalk pill with corners that follow the bar's.
+ */
+export const SEGMENTED = { height: 44, inset: 3, gap: 2, radius: 9 } as const
+
+/** Between a chip's check and its label. */
+export const CHIP_GAP = 6
+
+/** How a control fades: pressed, where it has no ground to raise; and shown but not to be used. */
+export const fade = { pressed: 0.8, inert: 0.45 } as const
 
 /**
  * A glyph (`icon.tsx`), drawn on a 24-point grid: 24 in headers, buttons and the dock, 20 inline

@@ -4,7 +4,7 @@ import { Icon } from '../art/icon.tsx'
 import { Meta, type MetaPiece } from '../meta.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { ROW_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
+import { ROW_HEIGHT, ROW_PADDING, color, radius, space, stroke } from '../tokens.ts'
 
 export interface RowProps {
   /** What it is, before its title: an area's tile, an avatar, a glyph. Never text. */
@@ -49,7 +49,7 @@ export function Row({
     <>
       {lead}
       <Stack grow gap="tight">
-        <Text variant="label" numberOfLines={2} testID={nameTestID}>
+        <Text variant="rowTitle" numberOfLines={2} testID={nameTestID}>
           {title}
         </Text>
         {meta === undefined || meta.length === 0 ? null : <Meta pieces={meta} />}
@@ -62,7 +62,7 @@ export function Row({
   const look = [styles.row, ruled ? styles.ruled : null, current ? styles.current : null]
   if (onPress === undefined) {
     return (
-      <View testID={testID} style={look}>
+      <View testID={testID} aria-selected={chosen} style={look}>
         {content}
       </View>
     )
@@ -71,7 +71,8 @@ export function Row({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      aria-selected={chosen || current}
+      aria-selected={chosen}
+      aria-current={current ? true : undefined}
       onPress={onPress}
       style={({ pressed }) => [look, pressed ? styles.pressed : null]}
     >
@@ -107,14 +108,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.md,
+    paddingVertical: ROW_PADDING,
   },
   ruled: { borderBottomWidth: stroke.hairline, borderBottomColor: color.border },
   rule: { height: stroke.hairline, backgroundColor: color.border },
   pressed: { backgroundColor: color.surface },
   /**
    * Its ground raised past the text's edge, as the mocks draw it, so the title keeps the list's one
-   * left edge: the one negative value in the kit (`test/ui-style.test.ts`).
+   * left edge: allowed on purpose, with its reason, in `test/ui-style.test.ts`.
    */
   current: {
     backgroundColor: color.surfaceRaised,

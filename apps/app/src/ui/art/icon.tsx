@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from 'react-native'
 import Svg from 'react-native-svg'
 import { ArtShape } from './art.tsx'
 import { ICONS } from './icons.generated.ts'
-import { CONTROL_HEIGHT, ICON_BUTTON, ICON_SIZES, color, radius, stroke } from '../tokens.ts'
+import { CONTROL_HEIGHT, ICON_BUTTON, ICON_SIZES, color, fade, radius, stroke } from '../tokens.ts'
 
 /**
  * An icon of the set (`assets/design/icons/`), by the one meaning `manifest.json` gives its name:
@@ -110,5 +110,5 @@ const styles = StyleSheet.create({
   },
   small: { width: SMALL_BOX, height: SMALL_BOX, alignItems: 'center', justifyContent: 'center' },
   pressed: { backgroundColor: color.surfaceRaised },
-  busy: { opacity: 0.45 },
+  busy: { opacity: fade.inert },
 })

@@ -1,5 +1,5 @@
 import { MUSCLES, type MuscleLoad, type MuscleSlug, withMuscleToggled } from '@cedo/contract'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { Chip } from '../controls/chips.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
@@ -43,12 +43,12 @@ export function MusclePicker({ value, onChange }: MusclePickerProps): React.JSX.
       <Stack gap="tight">
         {value.map((m) => (
           <Stack key={m.muscle} direction="row" gap="label" align="center">
-            {/* Width lives on a Stack, not the Text: `Text` takes no style by design. */}
-            <Stack gap="tight" style={styles.name}>
+            {/* Width lives on a View, not the Text: `Text` takes no style by design. */}
+            <View style={styles.name}>
               <Text variant="caption">
                 {MUSCLES.find((x) => x.slug === m.muscle)?.name ?? m.muscle}
               </Text>
-            </Stack>
+            </View>
             <NumberInput
               value={m.loadPct === 0 ? null : m.loadPct}
               onChange={(next) => {

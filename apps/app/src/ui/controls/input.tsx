@@ -1,5 +1,5 @@
 import { StyleSheet, TextInput } from 'react-native'
-import { CONTROL_HEIGHT, color, radius, space, type } from '../tokens.ts'
+import { CONTROL_HEIGHT, color, radius, space, stroke, type } from '../tokens.ts'
 import { GrowingInput } from './growing-input.tsx'
 import { useFocus } from './use-focus.ts'
 import { Stack } from '../layout/stack.tsx'
@@ -139,7 +139,7 @@ export const fieldBox = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.control,
     backgroundColor: color.bg,
-    borderWidth: 1,
+    borderWidth: stroke.hairline,
     borderColor: color.border,
     color: color.text,
     fontSize: type.body.fontSize,
