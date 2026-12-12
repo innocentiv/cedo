@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router'
 import { Linking } from 'react-native'
+import type { IconName } from '../art/icon.tsx'
 import { Button, type ButtonKind } from './button.tsx'
 
 export interface NavButtonProps {
   readonly title: string
   readonly href: string
   readonly kind?: ButtonKind | undefined
+  readonly icon?: IconName | undefined
   readonly testID?: string | undefined
 }
 
@@ -19,12 +21,13 @@ export interface NavButtonProps {
  * An absolute `http(s)` href leaves the app: opened by the platform — a new tab on web, the browser
  * on native — rather than pushed onto a stack that has no such route.
  */
-export function NavButton({ title, href, kind, testID }: NavButtonProps): React.JSX.Element {
+export function NavButton({ title, href, kind, icon, testID }: NavButtonProps): React.JSX.Element {
   const router = useRouter()
   return (
     <Button
       title={title}
       kind={kind ?? 'ghost'}
+      icon={icon}
       testID={testID}
       onPress={() => {
         if (/^https?:\/\//u.test(href)) void Linking.openURL(href)

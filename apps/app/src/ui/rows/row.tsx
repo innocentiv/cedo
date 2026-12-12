@@ -13,6 +13,8 @@ export interface RowProps {
   /** The title's own id, `<row>-name`, where a driver reads a row by its name. */
   readonly nameTestID?: string | undefined
   readonly meta?: readonly MetaPiece[] | undefined
+  /** A line of its own under the meta: a session's personal bests. */
+  readonly note?: MetaPiece | undefined
   /** After the title: a body map, a value, a chip. */
   readonly trail?: React.ReactNode
   /** It opens another screen: a chevron ends it. Never for a sheet, or a row that expands. */
@@ -37,6 +39,7 @@ export function Row({
   title,
   nameTestID,
   meta,
+  note,
   trail,
   opens = false,
   chosen = false,
@@ -53,6 +56,7 @@ export function Row({
           {title}
         </Text>
         {meta === undefined || meta.length === 0 ? null : <Meta pieces={meta} />}
+        {note === undefined ? null : <Meta pieces={[note]} />}
       </Stack>
       {trail}
       {chosen ? <Icon name="check" size="inline" /> : null}

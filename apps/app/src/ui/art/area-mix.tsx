@@ -12,9 +12,12 @@ const said = (share: AreaShare): string => `${AREA_LABELS[share.area]} ${String(
  */
 export function AreaMix({
   mix,
+  stacked = false,
   testID,
 }: {
   readonly mix: readonly AreaShare[]
+  /** Its shares one above another, filling what holds it: a day of the week's strip. */
+  readonly stacked?: boolean
   readonly testID?: string
 }): React.JSX.Element {
   return (
@@ -22,12 +25,15 @@ export function AreaMix({
       accessibilityRole="image"
       accessibilityLabel={mix.map((share) => said(share)).join(', ')}
       testID={testID}
-      style={styles.bar}
+      style={stacked ? styles.stack : styles.bar}
     >
       {mix.map((share) => (
         <View
           key={share.area}
-          style={[styles.segment, { flex: share.pct, backgroundColor: art.area[share.area] }]}
+          style={[
+            stacked ? null : styles.segment,
+            { flex: share.pct, backgroundColor: art.area[share.area] },
+          ]}
         />
       ))}
     </View>
@@ -53,6 +59,7 @@ export function AreaLegend({ mix }: { readonly mix: readonly AreaShare[] }): Rea
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', height: art.mix.thickness, gap: art.mix.gap },
+  stack: { flex: 1, gap: art.mix.stackGap },
   segment: { borderRadius: art.mix.corner },
   legend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs, columnGap: space.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

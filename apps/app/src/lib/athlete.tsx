@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { type Athlete, ageLine, sessionLine, sessionName } from '@cedo/contract'
-import { Empty, ListRow, Loaded, Screen, Stack, Text } from '../ui/index.ts'
+import { type Athlete, ageLine, sessionMeta, sessionName } from '@cedo/contract'
+import { Empty, Loaded, Row, Screen, Stack, Text } from '../ui/index.ts'
 import {
   useAthleteHistory,
   useAthleteReview,
@@ -13,7 +13,7 @@ import { athleteSession } from './addresses.ts'
 import { AthleteEquipmentCard } from './athlete-equipment.tsx'
 import { Notes } from './athlete-notes.tsx'
 import { BodyweightCard, FIRST_PERIOD, Period, Review } from './progress-parts.tsx'
-import { PagedHistory } from './today-parts.tsx'
+import { PagedHistory } from './history.tsx'
 
 /**
  * An athlete's training, read by their coach (#30): the session they are in now, their Progress as
@@ -129,9 +129,11 @@ function TrainingNow({ id }: { readonly id: string }): React.JSX.Element {
             <Text variant="label" tone="accent">
               Training now
             </Text>
-            <ListRow
+            <Row
               title={sessionName(session)}
-              subtitle={sessionLine(session)}
+              meta={sessionMeta(session)}
+              opens
+              ruled
               onPress={() => {
                 router.push(athleteSession(id)(session.id))
               }}

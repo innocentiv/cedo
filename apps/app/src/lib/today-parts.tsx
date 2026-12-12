@@ -4,34 +4,38 @@ import {
   type SessionStart,
   type Today,
   type WorkoutSessionSummary,
-  byWeek,
+  areaMix,
+  bodyLoads,
   counted,
-  personalBestsShort,
-  sessionLine,
+  plannedLine,
+  sessionMeta,
   sessionName,
   weekStrip,
 } from '@cedo/contract'
-import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 import {
+  AreaLegend,
+  AreaMix,
+  AreaTile,
+  BodyMap,
   Button,
   Card,
-  Empty,
-  ListRow,
-  Loaded,
+  Meta,
   NavButton,
   Stack,
   Text,
   WeekStrip,
 } from '../ui/index.ts'
+import { RunningClock } from './running-clock.tsx'
+import { useWeightUnit } from './weight-unit.ts'
 
 /**
- * Today's parts (#25): what to do now — the session in progress, else the next day of the current
- * workout — the week, and history by week. What is next and what counts are the server's
- * (`GET /today`) and the contract's (`week.ts`); these only lay them out. See docs/08-frontend.md,
- * "Today".
+ * Today's parts (#25): the week, then what to do now — the session in progress, else the next day
+ * of the current workout. History by week is `history.tsx`. What is next and what counts are the server's
+ * (`GET /today`) and the contract's (`week.ts`, `area.ts`); these only lay them out. See
+ * docs/08-frontend.md, "Today", and docs/design/mocks/today.html.
  */
 
-/** What to do now, then the week: the first thing the screen says. */
+/** The week, then what to do now: the first things the screen says. */
 export function Now({
   today,
   weekStart,
@@ -46,8 +50,9 @@ export function Now({
   const adHoc = { workoutId: null, dayId: null }
   return (
     <Stack gap="section">
+      <ThisWeek week={today.week} weekStart={weekStart} />
       {today.inProgress === null ? (
-        <Stack gap="label">
+        <Stack gap="group">
           {today.next === null ? (
             <NothingNext />
           ) : (
@@ -55,7 +60,8 @@ export function Now({
           )}
           <Button
             title="Log without a plan"
-            kind="ghost"
+            kind="secondary"
+            icon="add"
             onPress={() => {
               onStart(adHoc)
             }}
@@ -65,27 +71,29 @@ export function Now({
       ) : (
         <InProgress session={today.inProgress} />
       )}
-      <ThisWeek week={today.week} weekStart={weekStart} />
     </Stack>
   )
 }
 
-/** A session in progress is the whole of what to do: Resume, and nothing to start beside it. */
+/** A session in progress is the whole of what to do: how long it has run, and Resume. */
 function InProgress({ session }: { readonly session: WorkoutSessionSummary }): React.JSX.Element {
   const router = useRouter()
   return (
     <Card testID="today-resume">
       <Stack gap="group">
+        <Stack direction="row" gap="label" align="center">
+          <Stack grow>
+            <Text variant="label">In progress</Text>
+          </Stack>
+          <RunningClock startedAt={session.startedAt} on="card" />
+        </Stack>
         <Stack gap="tight">
-          <Text variant="label" tone="accent">
-            In progress
-          </Text>
-          <Text variant="title">{sessionName(session)}</Text>
-          <Text tone="muted">{sessionLine(session)}</Text>
+          <Text variant="dayTitle">{sessionName(session)}</Text>
+          <Meta pieces={sessionMeta(session)} />
         </Stack>
         <Button
           title="Resume"
-          size="large"
+          icon="start"
           onPress={() => {
             router.push(`/today/session/${session.id}`)
           }}
@@ -96,7 +104,10 @@ function InProgress({ session }: { readonly session: WorkoutSessionSummary }): R
   )
 }
 
-/** The next day of the current workout, and Start: one tap from opening the app to the first set. */
+/**
+ * The next day of the current workout: what it works — on the body, and by area — each exercise
+ * and what it asks, and Start: one tap from opening the app to the first set.
+ */
 function UpNextDay({
   next,
   onStart,
@@ -106,26 +117,49 @@ function UpNextDay({
   readonly onStart: (start: SessionStart) => void
   readonly busy: boolean
 }): React.JSX.Element {
+  const unit = useWeightUnit()
+  const mix = areaMix(next.muscleSets)
   return (
     <Card testID="today-next">
       <Stack gap="group">
         <Stack gap="tight">
-          <Text variant="caption" tone="muted">
+          <Text variant="meta" tone="muted">
             {`Next in ${next.workoutName}`}
           </Text>
-          <Text variant="title" testID="today-next-day">
+          <Text variant="dayTitle" testID="today-next-day">
             {next.dayName}
           </Text>
-          <Text tone="muted">
-            {next.entries.length === 0
-              ? 'No exercises yet'
-              : next.entries.map((entry) => entry.name).join(', ')}
-          </Text>
         </Stack>
-        <Stack gap="tight">
+        {next.entries.length === 0 ? (
+          <Text tone="muted">No exercises yet</Text>
+        ) : (
+          <>
+            <Stack align="center">
+              <BodyMap loads={bodyLoads(next.muscleSets)} label={`Muscles ${next.dayName} works`} />
+            </Stack>
+            <Stack gap="label">
+              <AreaMix mix={mix} />
+              <AreaLegend mix={mix} />
+            </Stack>
+            <Stack gap="group" testID="today-next-entries">
+              {next.entries.map((entry) => (
+                <Stack key={entry.entryId} direction="row" gap="group" align="center">
+                  <AreaTile area={entry.area} />
+                  <Stack grow>
+                    <Text variant="rowTitle">{entry.name}</Text>
+                    <Text variant="mono" tone="muted">
+                      {plannedLine(entry, unit)}
+                    </Text>
+                  </Stack>
+                </Stack>
+              ))}
+            </Stack>
+          </>
+        )}
+        <Stack gap="group">
           <Button
             title={`Start ${next.dayName}`}
-            size="large"
+            icon="start"
             busy={busy}
             onPress={() => {
               onStart({ workoutId: next.workoutId, dayId: next.dayId })
@@ -135,6 +169,8 @@ function UpNextDay({
           <NavButton
             title="Another day"
             href={`/workouts/${next.workoutId}`}
+            kind="secondary"
+            icon="swap-day"
             testID="today-other-day"
           />
         </Stack>
@@ -158,7 +194,7 @@ function NothingNext(): React.JSX.Element {
   )
 }
 
-/** The week so far: a mark per day, today ringed, and how many sessions. */
+/** The week so far: a mark per day, what each trained, today ringed, and how many sessions. */
 function ThisWeek({
   week,
   weekStart,
@@ -168,107 +204,10 @@ function ThisWeek({
 }): React.JSX.Element {
   return (
     <Stack gap="label">
-      <Text variant="label" tone="muted" testID="today-week-count">
+      <Text variant="label" testID="today-week-count">
         {`${counted(week.length, 'session')} this week`}
       </Text>
       <WeekStrip days={weekStrip(new Date(weekStart), week, new Date())} testID="today-week" />
     </Stack>
-  )
-}
-
-/** Finished sessions, newest first, by week: each its day, how long, its sets, and its bests. */
-function History({
-  sessions,
-  older,
-  sessionHref,
-}: {
-  readonly sessions: readonly WorkoutSessionSummary[]
-  /** Where one opens: your own, or — read by their coach — an athlete's (#30). */
-  readonly sessionHref: (sessionId: string) => string
-  /** The next page of older sessions, while there is one. */
-  readonly older: { readonly load: () => void; readonly busy: boolean } | null
-}): React.JSX.Element {
-  const router = useRouter()
-  if (sessions.length === 0) {
-    return (
-      <Empty title="No history yet" detail="Finished sessions appear here." testID="today-empty" />
-    )
-  }
-  return (
-    <Stack gap="group">
-      <Text variant="heading">History</Text>
-      {byWeek(sessions, new Date()).map((week) => (
-        <Stack key={week.label} gap="tight">
-          <Text variant="label" tone="muted">
-            {week.label}
-          </Text>
-          {week.items.map((session) => {
-            const bests = personalBestsShort(session.personalBests)
-            return (
-              <ListRow
-                key={session.id}
-                title={sessionName(session)}
-                subtitle={sessionLine(session)}
-                accessory={
-                  bests === null ? undefined : (
-                    <Text variant="label" tone="best">
-                      {bests}
-                    </Text>
-                  )
-                }
-                onPress={() => {
-                  router.push(sessionHref(session.id))
-                }}
-                testID={`session-row-${session.id}`}
-              />
-            )
-          })}
-        </Stack>
-      ))}
-      {older === null ? null : (
-        <Button
-          title="Show older sessions"
-          kind="ghost"
-          busy={older.busy}
-          onPress={older.load}
-          testID="today-older"
-        />
-      )}
-    </Stack>
-  )
-}
-
-/**
- * History as read, a page at a time — your own (#25), or an athlete's read by their coach (#30):
- * older sessions asked for only when shown more.
- */
-export function PagedHistory({
-  history,
-  sessionHref,
-  testID,
-}: {
-  readonly history: UseInfiniteQueryResult<WorkoutSessionSummary[]>
-  readonly sessionHref: (sessionId: string) => string
-  readonly testID: string
-}): React.JSX.Element {
-  return (
-    <Loaded query={history} testID={testID}>
-      {(data) => (
-        <History
-          sessions={data}
-          sessionHref={sessionHref}
-          older={
-            history.hasNextPage
-              ? {
-                  load: () => {
-                    void history.fetchNextPage()
-                  },
-                  busy: history.isFetchingNextPage,
-                }
-              : null
-          }
-        />
-      )}
-    </Loaded>
   )
 }

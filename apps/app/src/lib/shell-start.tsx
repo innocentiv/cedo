@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router'
-import { elapsedS, formatDuration, sessionName, startOfWeek } from '@cedo/contract'
+import { sessionName, startOfWeek } from '@cedo/contract'
 import { useStartSession, useToday } from '../api/queries.ts'
-import { Text } from '../ui/index.ts'
 import { ownSession } from './addresses.ts'
-import { useNow } from './use-now.ts'
+import { RunningClock } from './running-clock.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /** What the start button says, and does: resume, start the next day, or choose what to follow. */
@@ -20,16 +19,6 @@ export interface ShellStart {
    * which has the app to itself (#24).
    */
   readonly session: string | null | undefined
-}
-
-/** A running session's clock, ticking on its own. */
-function RunningClock({ startedAt }: { readonly startedAt: string }): React.JSX.Element {
-  const now = useNow(true)
-  return (
-    <Text variant="clock" tone="onAccent">
-      {formatDuration(elapsedS(startedAt, now))}
-    </Text>
-  )
 }
 
 /**
@@ -62,7 +51,7 @@ export function useShellStart(signedIn: boolean): ShellStart {
   if (running !== null) {
     return {
       label: `Resume ${sessionName(running)}`,
-      clock: <RunningClock startedAt={running.startedAt} />,
+      clock: <RunningClock startedAt={running.startedAt} on="accent" />,
       busy: false,
       onPress: () => {
         router.push(ownSession(running.id))

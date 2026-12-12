@@ -1855,8 +1855,8 @@ test(
       expect(await app.today.weekCount()).toBe('2 sessions this week')
       const rows = await app.today.rows()
       expect(rows).toHaveLength(2)
-      expect(rows[0]).toMatch(/^Heavy \| .* · 1 set \| PB$/u)
-      expect(rows[1]).not.toContain('PB')
+      expect(rows[0]).toMatch(/^Heavy \| .* \| 1 set \| A personal best$/u)
+      expect(rows[1]).not.toContain('personal best')
 
       await app.today.startNext()
       const [open] = (await mine.sessions.list({ inProgress: true, limit: 1 })).items
@@ -1948,7 +1948,7 @@ test(
       // Logged from the test process, which this app's cache cannot know of: opened afresh.
       await page.goto('/today')
       expect(await app.today.history()).toHaveLength(2)
-      expect((await app.today.rows())[0]).not.toContain('PB')
+      expect((await app.today.rows())[0]).not.toContain('personal best')
 
       await app.today.open(1)
       const [typo, twice] = await app.session.loggedIds()
@@ -1970,7 +1970,7 @@ test(
       await app.nav.tab('today')
       const rows = await page.until(
         async () => await app.today.rows(),
-        (shown) => shown[0]?.endsWith('| PB') === true,
+        (shown) => shown[0]?.endsWith('| A personal best') === true,
       )
       expect(rows[1]).toContain('1 set')
 

@@ -1,11 +1,6 @@
 /**
- * The entire visual vocabulary: every colour, size and space the kit draws with. See
- * docs/design/README.md and ADR-0033.
- *
- * Dark only, deliberately: this is used in a gym, usually in poor light. A single palette means
- * every primitive is one style object rather than a themed one resolved per render.
- *
- * Chalk on a rubber floor, and each colour one meaning (ADR-0033): yellow is the one main action on
+ * The entire visual vocabulary: every colour, size and space the kit draws with (docs/design/
+ * README.md, ADR-0033). Dark only, deliberately: a gym, usually in poor light. Chalk on a rubber floor, and each colour one meaning (ADR-0033): yellow is the one main action on
  * a screen, an area's colour which body area an exercise trains (`art`), chalk's brightness an
  * amount of work, green a personal best, red what cannot be taken back or went wrong. Everything
  * else is neutral. The mark (`brand`, #61) is a yellow plate that is the product's name, drawn only
@@ -77,13 +72,14 @@ export const brand = {
 } as const
 
 /**
- * The design's art (ADR-0033). An area's colour is only ever the fill of its tile, a segment of a
- * mix, or a legend's dot — never text, a button or a border. The body map is lit in chalk, brighter
- * for more work, never in an area's colour.
+ * The design's art (ADR-0033). An area's colour only fills its tile, a mix's segment or a legend's
+ * dot — never text, a button or a border. The body map is lit in chalk, never an area's colour.
  */
 export const art = {
   /** What is drawn on an area's colour, as text is on yellow: the floor's colour. */
   ink: color.accentText,
+  /** An exercise with no area's tile: the raised ground, nothing on it. */
+  noArea: color.surfaceRaised,
   area: {
     legs: '#ff6b3d',
     hips: '#2ec4b6',
@@ -109,7 +105,7 @@ export const art = {
   /** The body map's sides: the hero of a screen, beside a card, a row's thumbnail. */
   map: { size: { hero: 190, card: 96, row: 48 } },
   /** A mix of areas: a bar of segments, each with its corners, a little apart. */
-  mix: { thickness: 8, gap: 3, corner: 4, dot: 8, dotCorner: 2 },
+  mix: { thickness: 8, gap: 3, corner: 4, dot: 8, dotCorner: 2, stackGap: 2 },
 } as const
 
 /**
@@ -163,6 +159,8 @@ export const type = {
   wordmark: { fontSize: 44, lineHeight: 44, fontFamily: font.numeralBold },
   /** A top-level screen's title. */
   title: { fontSize: 34, lineHeight: 38, fontFamily: font.numeralBold },
+  /** The day to train, or the one running: the largest words on Today. */
+  dayTitle: { fontSize: 40, lineHeight: 44, fontFamily: font.numeralBold },
   /** A pushed screen's title, and a sheet's. */
   titleCompact: { fontSize: 26, lineHeight: 30, fontFamily: font.numeralBold },
   /** A section of a screen. */
@@ -184,6 +182,10 @@ export const type = {
   tab: { fontSize: 11, lineHeight: 13, fontFamily: font.semibold },
   /** A tab of the sidebar, beside its glyph. */
   sideTab: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
+  /** A running clock on its own: how long the session in progress has run, on Today's card. */
+  timer: { fontSize: 22, lineHeight: 24, fontFamily: font.numeralBold, fontVariant: tabular },
+  /** A day of the week's strip, `M 7`, over its mark. */
+  dayMark: { fontSize: 12, lineHeight: 14, fontFamily: font.semibold },
   /** A running clock where it is said beside its words: the sidebar's Resume. */
   clock: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold, fontVariant: tabular },
   /** An initial standing for someone: the account at the sidebar's foot. */
@@ -263,6 +265,9 @@ export const ROW_THUMB_WIDTH = { phone: 96, tablet: 160 } as const
 
 /** A `Meter`'s bar: a line, read at a glance beside the number it draws. */
 export const METER_HEIGHT = 4
+
+/** A day of the week's strip: its mark, its corner, the ring round today and what it holds. */
+export const WEEK_DAY = { height: 40, radius: 10, gap: 6, inset: 2 } as const
 
 /** One set's mark on the workout; a warm-up's is a step smaller. */
 export const MARK_SIZE = 40

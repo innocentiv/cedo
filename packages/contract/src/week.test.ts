@@ -5,8 +5,7 @@ import {
   formatDay,
   formatLongDay,
   personalBestsLabel,
-  personalBestsShort,
-  sessionLine,
+  sessionMeta,
   openedSessionName,
   sessionName,
   startOfWeek,
@@ -83,6 +82,19 @@ describe('a week (#25)', () => {
     expect(weekStrip(at(12, 0), [], at(23)).some((d) => d.today)).toBe(false)
   })
 
+  test('draws the days after today as still to come, and none in a week already past', () => {
+    expect(weekStrip(at(19, 0), [], at(23)).map((d) => d.ahead)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ])
+    expect(weekStrip(at(12, 0), [], at(23)).some((d) => d.ahead)).toBe(false)
+  })
+
   test('counts a thing as said aloud', () => {
     expect([counted(1, 'set'), counted(3, 'set'), counted(0, 'session')]).toEqual([
       '1 set',
@@ -146,23 +158,26 @@ describe('the day, said in full (#61)', () => {
   })
 })
 
-describe('a session in one line (#25)', () => {
-  test('says its day, how long it took and its working sets', () => {
+describe('a session in its meta pieces (#25)', () => {
+  test('says its day, how long it took and its working sets, each a piece', () => {
     expect(formatDay(at(23))).toBe('Fri 23 Oct')
-    expect(sessionLine({ startedAt: iso(23, 10), endedAt: iso(23, 10), setCount: 1 })).toBe(
-      'Fri 23 Oct · 0 min · 1 set',
-    )
+    expect(sessionMeta({ startedAt: iso(23, 10), endedAt: iso(23, 10), setCount: 1 })).toEqual([
+      'Fri 23 Oct',
+      '0 min',
+      '1 set',
+    ])
     const started = at(23, 10)
     const ended = new Date(started.getTime() + 52 * 60_000)
     expect(
-      sessionLine({ startedAt: started.toISOString(), endedAt: ended.toISOString(), setCount: 18 }),
-    ).toBe('Fri 23 Oct · 52 min · 18 sets')
+      sessionMeta({ startedAt: started.toISOString(), endedAt: ended.toISOString(), setCount: 18 }),
+    ).toEqual(['Fri 23 Oct', '52 min', '18 sets'])
   })
 
   test('says no time for a session still in progress', () => {
-    expect(sessionLine({ startedAt: iso(23), endedAt: null, setCount: 4 })).toBe(
-      'Fri 23 Oct · 4 sets',
-    )
+    expect(sessionMeta({ startedAt: iso(23), endedAt: null, setCount: 4 })).toEqual([
+      'Fri 23 Oct',
+      '4 sets',
+    ])
   })
 
   test('counts its personal bests in words, and says nothing of none', () => {
@@ -171,6 +186,5 @@ describe('a session in one line (#25)', () => {
       'A personal best',
       '3 personal bests',
     ])
-    expect([0, 1, 3].map((n) => personalBestsShort(n))).toEqual([null, 'PB', '3 PBs'])
   })
 })

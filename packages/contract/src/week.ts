@@ -58,6 +58,8 @@ export interface WeekDay {
   readonly date: number
   readonly trained: boolean
   readonly today: boolean
+  /** After today: a day still to come, drawn open — a plan is a sequence, never a calendar. */
+  readonly ahead: boolean
   /**
    * What its sessions worked, by area, largest first (`areaMix`): the colours of its mark. Empty on
    * a day not trained — and on one whose every exercise is now out of reach, which still trained.
@@ -91,6 +93,7 @@ export function weekStrip(weekStart: Date, sessions: readonly WeekSession[], now
       ).getDate(),
       trained: onDay.length > 0,
       today: index === today,
+      ahead: today !== null && index > today,
       mix: areaMix(onDay.flatMap((s) => s.muscleSets)),
     }
   })
@@ -172,25 +175,22 @@ export function openedSessionName(session: {
 }
 
 /**
- * `Thu 23 Oct · 52 min · 18 sets`: a session in history, in one line. No duration while it is in
- * progress: it has not taken any time yet that is its own to say.
+ * `Thu 23 Oct`, `52 min`, `18 sets`: a session in history, as the pieces of its meta line, laid out
+ * apart and never strung together (docs/design/README.md, "Type and copy"). No duration while it is
+ * in progress: it has not taken any time yet that is its own to say.
  */
-export function sessionLine(session: {
+export function sessionMeta(session: {
   readonly startedAt: string
   readonly endedAt: string | null
   readonly setCount: number
-}): string {
-  const parts = [formatDay(new Date(session.startedAt))]
+}): string[] {
+  const pieces = [formatDay(new Date(session.startedAt))]
   if (session.endedAt !== null) {
-    parts.push(formatMinutes(elapsedS(session.startedAt, Date.parse(session.endedAt))))
+    pieces.push(formatMinutes(elapsedS(session.startedAt, Date.parse(session.endedAt))))
   }
-  parts.push(counted(session.setCount, 'set'))
-  return parts.join(' · ')
+  pieces.push(counted(session.setCount, 'set'))
+  return pieces
 }
-
-/** `PB`, `3 PBs` — a history row's short word for them, said in the gym's own; nothing, for none. */
-export const personalBestsShort = (count: number): string | null =>
-  count === 0 ? null : count === 1 ? 'PB' : `${String(count)} PBs`
 
 /** `A personal best`, `3 personal bests` — and nothing, for none. */
 export const personalBestsLabel = (count: number): string | null =>

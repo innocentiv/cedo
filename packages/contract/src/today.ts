@@ -1,10 +1,12 @@
 import { z } from 'zod'
 import { Area } from './area.ts'
+import { formatEffort } from './effort.ts'
 import { TrackingMode } from './exercise.ts'
 import { WorkoutSessionSummary } from './log.ts'
 import { SetTarget } from './progression.ts'
 import { MuscleSets } from './muscle.ts'
 import { Id, Timestamp } from './primitives.ts'
+import type { WeightUnit } from './units.ts'
 import { WeekSession } from './week.ts'
 
 /**
@@ -41,6 +43,15 @@ export const NextDay = z.object({
   muscleSets: z.array(MuscleSets),
 })
 export type NextDay = z.output<typeof NextDay>
+
+/**
+ * `5 × 5 × 107.5 kg`, `3 × 1:20`: an entry of the next day, as Today lists it — its working sets,
+ * then what each asks.
+ */
+export const plannedLine = (
+  entry: Pick<NextDay['entries'][number], 'sets' | 'target' | 'tracking'>,
+  unit: WeightUnit,
+): string => `${String(entry.sets)} × ${formatEffort(entry.target, entry.tracking, unit)}`
 
 export const Today = z.object({
   /** The session in progress — at most one. */
