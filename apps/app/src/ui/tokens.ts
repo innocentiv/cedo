@@ -166,7 +166,9 @@ export const type = {
   /** A section of a screen. */
   heading: { fontSize: 20, lineHeight: 26, fontFamily: font.semibold },
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular },
-  /** A row's title, a button's words: the line read first. */
+  /** A button's words. */
+  button: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
+  /** A row's title, a compact button's words: the line read first. */
   label: { fontSize: 15, lineHeight: 20, fontFamily: font.semibold },
   /** A row's meta pieces, a line under a heading: read after the title, muted. */
   meta: { fontSize: 14, lineHeight: 20, fontFamily: font.regular },
@@ -196,8 +198,20 @@ export const SEGMENT_FIT = { lineWidth: 320, charWidth: 8, padding: 20 } as cons
 /** A row of a list: a thumb's height, and room for a name over a line of detail. */
 export const ROW_HEIGHT = 56
 
-/** A glyph (`icon.tsx`): drawn on a 24-point grid, shown at that size. */
-export const ICON_SIZE = 24
+/**
+ * A glyph (`icon.tsx`), drawn on a 24-point grid: 24 in headers, buttons and the dock, 20 inline
+ * with body text and in menus, 16 in meta lines and chips.
+ */
+export const ICON_SIZES = { regular: 24, inline: 20, small: 16 } as const
+
+/** An icon-only button: a square a thumb hits, its glyph centred in it. */
+export const ICON_BUTTON = 44
+
+/** A sheet's grab handle, at its top on a phone. */
+export const SHEET_GRAB = { width: 36, height: 4 } as const
+
+/** A compact button and a chip: beside other content in a row, a step shorter than a control. */
+export const COMPACT_HEIGHT = 36
 
 /**
  * An exercise's picture in a row of a list (#27), at the 16:9 a video is: big enough to tell one

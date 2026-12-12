@@ -90,7 +90,7 @@ export function EquipmentPrompt(): React.JSX.Element {
         <NavButton
           title="Your equipment"
           href="/settings/equipment"
-          variant="secondary"
+          kind="secondary"
           testID="describe-equipment"
         />
       </Stack>

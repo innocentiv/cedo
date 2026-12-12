@@ -48,8 +48,8 @@ export function LastSet({
           {onAnother === undefined ? null : (
             <Button
               title="+ set"
-              variant="secondary"
-              size="small"
+              kind="secondary"
+              size="compact"
               onPress={onAnother}
               testID={`${testID}-another`}
             />

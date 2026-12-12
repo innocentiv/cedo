@@ -68,13 +68,7 @@ export function ExercisePicker({
       testID="exercise-picker"
       footer={
         <Stack direction="row" gap="label">
-          <Button
-            title="Cancel"
-            variant="secondary"
-            grow
-            onPress={onCancel}
-            testID="picker-cancel"
-          />
+          <Button title="Cancel" kind="secondary" grow onPress={onCancel} testID="picker-cancel" />
           <Button
             title={chosen.length === 0 ? 'Add' : `Add ${String(chosen.length)}`}
             grow

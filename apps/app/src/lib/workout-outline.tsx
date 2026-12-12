@@ -74,8 +74,8 @@ export function Outline({
               start === null || day.id === undefined ? null : (
                 <Button
                   title="Start"
-                  variant="secondary"
-                  size="small"
+                  kind="secondary"
+                  size="compact"
                   busy={start.busy}
                   onPress={() => {
                     if (day.id !== undefined) start.onStart(day.id)

@@ -95,7 +95,6 @@ export function OwnershipLine({
           busy={pin.busy}
           onToggle={pin.onToggle}
           // The last glyph lines up with the content's edge.
-          edge={movable ? undefined : 'end'}
           testID={pin.testID}
         />
         {movable ? (
@@ -104,7 +103,6 @@ export function OwnershipLine({
             label="Transfer to group"
             size="small"
             tone={choosing ? 'default' : 'muted'}
-            edge="end"
             onPress={() => {
               setChoosing(!choosing)
             }}
@@ -141,7 +139,7 @@ export function OwnershipLine({
           <Button
             // Not "Cancel": an armed transfer beside it has its own.
             title="Keep it where it is"
-            variant="ghost"
+            kind="ghost"
             disabled={busy}
             onPress={() => {
               setChoosing(false)

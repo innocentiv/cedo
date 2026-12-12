@@ -54,8 +54,8 @@ export function ReserveRows({
         />
         <Button
           title="Vary by set"
-          variant="secondary"
-          size="small"
+          kind="secondary"
+          size="compact"
           onPress={() => {
             setBySet(true)
           }}
@@ -89,7 +89,7 @@ export function ReserveRows({
           <Stack direction="row" gap="label">
             <Button
               title="Use set 1’s"
-              size="small"
+              size="compact"
               onPress={() => {
                 onChange(sameReserveForAll(entry))
                 setAsking(false)
@@ -99,8 +99,8 @@ export function ReserveRows({
             />
             <Button
               title="Keep them"
-              variant="secondary"
-              size="small"
+              kind="secondary"
+              size="compact"
               onPress={() => {
                 setAsking(false)
               }}
@@ -111,8 +111,8 @@ export function ReserveRows({
       ) : (
         <Button
           title="Same for all sets"
-          variant="secondary"
-          size="small"
+          kind="secondary"
+          size="compact"
           onPress={() => {
             if (varies) setAsking(true)
             else setBySet(false)

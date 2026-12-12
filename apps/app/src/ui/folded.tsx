@@ -55,8 +55,8 @@ export function Folded({
           {folds ? (
             <Button
               title={open ? 'Show less' : 'Show all'}
-              variant="secondary"
-              size="small"
+              kind="secondary"
+              size="compact"
               onPress={() => {
                 setOpen(!open)
               }}

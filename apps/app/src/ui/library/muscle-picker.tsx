@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 import { Chip } from '../controls/chips.tsx'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
-import { NumberInput } from '../controls/input.tsx'
+import { NumberInput } from '../controls/number-input.tsx'
 
 export interface MusclePickerProps {
   readonly value: readonly MuscleLoad[]

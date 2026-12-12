@@ -94,7 +94,7 @@ export default function ExerciseList(): React.JSX.Element {
         <NavButton
           title="New exercise"
           href="/exercises/new"
-          variant="primary"
+          kind="primary"
           testID="new-exercise"
         />
       }

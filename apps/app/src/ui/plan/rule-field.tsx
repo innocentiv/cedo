@@ -17,7 +17,7 @@ import { Button } from '../controls/button.tsx'
 import { Choice } from '../controls/choice.tsx'
 import { DimensionInput } from '../controls/dimension-input.tsx'
 import { Help } from './entry-section.tsx'
-import { CompactField, NumberInput } from '../controls/input.tsx'
+import { CompactField, NumberInput } from '../controls/number-input.tsx'
 import { Stack } from '../layout/stack.tsx'
 
 /**
@@ -64,7 +64,7 @@ export function RuleField({
           <Stack direction="row" gap="label">
             <Button
               title="Use set 1’s"
-              size="small"
+              size="compact"
               onPress={() => {
                 onChange(asking)
                 setAsking(null)
@@ -73,8 +73,8 @@ export function RuleField({
             />
             <Button
               title="Keep as it is"
-              variant="secondary"
-              size="small"
+              kind="secondary"
+              size="compact"
               onPress={() => {
                 setAsking(null)
               }}

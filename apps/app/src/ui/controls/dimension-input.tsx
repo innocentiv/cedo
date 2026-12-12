@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { type Dimension, type TrackingMode, assistable, assistance, fieldFor } from '@cedo/contract'
 import { useWeightUnit } from '../../lib/weight-unit.ts'
 import { type ChoiceOption, Choice } from './choice.tsx'
-import { CompactField, TypedNumber } from './input.tsx'
+import { CompactField, TypedNumber } from './number-input.tsx'
 
 export interface DimensionInputProps {
   readonly dimension: Dimension

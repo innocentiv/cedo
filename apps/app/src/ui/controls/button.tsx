@@ -1,28 +1,45 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native'
-import { CONTROL_HEIGHT, LOG_CONTROL_HEIGHT, color, radius, space } from '../tokens.ts'
+import { Icon, type IconName } from '../art/icon.tsx'
+import {
+  COMPACT_HEIGHT,
+  CONTROL_HEIGHT,
+  LOG_CONTROL_HEIGHT,
+  color,
+  radius,
+  space,
+  stroke,
+} from '../tokens.ts'
 import { Text } from '../text.tsx'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+/**
+ * What a button is to the screen (docs/design/README.md, "Controls"): `primary`, the one main
+ * action, yellow with an ink label; `secondary`, a line round a chalk label; `destructive`, the
+ * same with a red label; `ghost`, the label alone.
+ */
+export type ButtonKind = 'primary' | 'secondary' | 'destructive' | 'ghost'
 
 export interface ButtonProps {
   readonly title: string
   readonly onPress: () => void
-  readonly variant?: ButtonVariant
+  readonly kind?: ButtonKind
+  /** A glyph before the label, at the inline size: what the action is, said twice. */
+  readonly icon?: IconName | undefined
   readonly disabled?: boolean
   readonly busy?: boolean
   readonly grow?: boolean
   /**
-   * `large` where a set is logged: a thumb, between sets, without looking. `small` beside other
-   * content in a row — +30 s on the rest — a pill a step shorter, still a full control to hit.
+   * `compact` beside other content in a row — +30 s on the rest — a step shorter, still a full
+   * control to hit. `large` where a set is logged: a thumb, between sets, without looking.
    */
-  readonly size?: 'small' | 'regular' | 'large'
+  readonly size?: 'compact' | 'regular' | 'large'
   readonly testID?: string | undefined
 }
 
 export function Button({
   title,
   onPress,
-  variant = 'primary',
+  kind = 'primary',
+  icon,
   disabled = false,
   busy = false,
   grow = false,
@@ -32,58 +49,75 @@ export function Button({
   // Busy implies disabled: a second tap while a mutation is in flight is the easiest way for a
   // user to log the same set twice.
   const inert = disabled || busy
-
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: inert, busy }}
       disabled={inert}
-      hitSlop={size === 'small' ? SMALL_SLOP : undefined}
+      hitSlop={size === 'compact' ? COMPACT_SLOP : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        VARIANT[variant],
+        KIND[kind],
         grow ? styles.grow : null,
         size === 'regular' ? null : styles[size],
-        pressed ? styles.pressed : null,
+        pressed ? (kind === 'primary' ? styles.pressedPrimary : styles.pressed) : null,
         inert ? styles.inert : null,
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={variant === 'primary' ? color.accentText : color.text} />
+        <ActivityIndicator color={kind === 'primary' ? color.accentText : color.text} />
       ) : (
-        <Text variant="label" tone={variant === 'primary' ? 'onAccent' : TONE[variant]}>
-          {title}
-        </Text>
+        <>
+          {icon === undefined ? null : <Icon name={icon} tone={TONE[kind]} size="inline" />}
+          <Text
+            variant={size === 'compact' ? 'label' : 'button'}
+            tone={TONE[kind]}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+        </>
       )}
     </Pressable>
   )
 }
 
-const SMALL_HEIGHT = CONTROL_HEIGHT - space.md
-const SMALL_SLOP = { top: space.md / 2, bottom: space.md / 2 }
+const COMPACT_SLOP = {
+  top: (CONTROL_HEIGHT - COMPACT_HEIGHT) / 2,
+  bottom: (CONTROL_HEIGHT - COMPACT_HEIGHT) / 2,
+}
 
-const TONE = { secondary: 'default', ghost: 'muted', danger: 'danger' } as const
+const TONE = {
+  primary: 'onAccent',
+  secondary: 'default',
+  destructive: 'danger',
+  ghost: 'default',
+} as const
 
-const VARIANT = StyleSheet.create({
-  primary: { backgroundColor: color.accent },
-  secondary: { backgroundColor: color.surfaceRaised, borderWidth: 1, borderColor: color.border },
-  ghost: { backgroundColor: 'transparent' },
-  danger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: color.danger },
+const KIND = StyleSheet.create({
+  primary: { backgroundColor: color.accent, borderColor: color.accent },
+  secondary: { borderColor: color.border },
+  destructive: { borderColor: color.border },
+  ghost: { borderColor: 'transparent' },
 })
 
 const styles = StyleSheet.create({
   base: {
     minHeight: CONTROL_HEIGHT,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.control,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.control,
+    borderWidth: stroke.hairline,
   },
   grow: { flex: 1 },
+  compact: { minHeight: COMPACT_HEIGHT, paddingHorizontal: space.md },
   large: { minHeight: LOG_CONTROL_HEIGHT },
-  small: { minHeight: SMALL_HEIGHT, paddingHorizontal: space.md, borderRadius: radius.pill },
-  pressed: { opacity: 0.75 },
+  pressed: { backgroundColor: color.surfaceRaised },
+  pressedPrimary: { opacity: 0.8 },
   inert: { opacity: 0.45 },
 })

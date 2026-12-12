@@ -24,7 +24,6 @@ export function RemoveButton({
       <IconButton
         name="remove"
         label={label}
-        edge="end"
         onPress={() => {
           setAsking(true)
         }}
@@ -36,8 +35,8 @@ export function RemoveButton({
     <Stack direction="row" align="center" gap="tight">
       <Button
         title="Cancel"
-        variant="ghost"
-        size="small"
+        kind="ghost"
+        size="compact"
         onPress={() => {
           setAsking(false)
         }}
@@ -45,8 +44,8 @@ export function RemoveButton({
       />
       <Button
         title="Remove"
-        variant="danger"
-        size="small"
+        kind="destructive"
+        size="compact"
         onPress={() => {
           setAsking(false)
           onRemove()

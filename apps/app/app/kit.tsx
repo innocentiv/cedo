@@ -4,9 +4,21 @@ import {
   AreaMix,
   AreaTile,
   BodyMap,
+  Button,
+  Card,
+  Chip,
+  Choice,
+  ConfirmButton,
+  Field,
   ICON_NAMES,
   Icon,
+  IconButton,
+  Input,
+  List,
+  Meta,
+  Row,
   Screen,
+  Section as KitSection,
   Stack,
   Text,
 } from '../src/ui/index.ts'
@@ -75,6 +87,12 @@ export default function Kit(): React.JSX.Element {
             <BodyMap loads={{}} size="card" label="Nothing worked" />
           </Stack>
         </Section>
+        <Section title="Buttons">
+          <Controls />
+        </Section>
+        <KitSection title="Rows" line="One row, every list: a lead, a title, its meta, a trail">
+          <Rows />
+        </KitSection>
         <Section title="Icons">
           <Stack direction="row" gap="group" wrap>
             {ICON_NAMES.map((name) => (
@@ -89,6 +107,91 @@ export default function Kit(): React.JSX.Element {
         </Section>
       </Stack>
     </Screen>
+  )
+}
+
+/** Does nothing: the kit draws its parts, it does not act. */
+const NOTHING = (): void => undefined
+
+const RESERVE = ['0', '1', '2', '3', '4', '5'].map((value) => ({ value, label: value }))
+
+/** The one row in each of its uses, in a card that holds a list, and a line of meta alone. */
+function Rows(): React.JSX.Element {
+  return (
+    <Stack gap="group">
+      <Card list>
+        <List testID="kit-list">
+          <Row
+            lead={<AreaTile area="legs" />}
+            title="Barbell Back Squat"
+            meta={['5 sets', '5 × 100 kg']}
+            trail={<BodyMap loads={LOADS} size="row" />}
+            opens
+            onPress={NOTHING}
+            testID="kit-row"
+          />
+          <Row
+            title="Lower A"
+            meta={[
+              'Sat 12 Dec',
+              '1 h 10 min',
+              '18 sets',
+              { text: '3 personal bests', icon: 'personal-best', tone: 'best' },
+            ]}
+            opens
+            onPress={NOTHING}
+          />
+          <Row title="Chosen" chosen onPress={NOTHING} />
+          <Row title="Open beside its list" current onPress={NOTHING} />
+        </List>
+      </Card>
+      <Meta
+        pieces={[
+          { text: 'Your personal group', icon: 'groups' },
+          { text: 'Pinned', icon: 'pin' },
+        ]}
+      />
+    </Stack>
+  )
+}
+
+/** Every control of the kit, in each look it has: what a screen is made of. */
+function Controls(): React.JSX.Element {
+  return (
+    <Stack gap="section">
+      <Stack gap="group">
+        <Button title="Log set" onPress={NOTHING} testID="kit-primary" />
+        <Button title="Add exercise" kind="secondary" icon="add" onPress={NOTHING} />
+        <Button title="Delete workout" kind="destructive" onPress={NOTHING} />
+        <Button title="Skip" kind="ghost" onPress={NOTHING} />
+        <Stack direction="row" gap="label" wrap>
+          <Button title="+30 s" kind="secondary" size="compact" onPress={NOTHING} />
+          <Button title="Remove" kind="destructive" size="compact" onPress={NOTHING} />
+          <Button title="Saving" busy onPress={NOTHING} />
+          <Button title="Disabled" kind="secondary" disabled onPress={NOTHING} />
+        </Stack>
+      </Stack>
+      <Stack direction="row" gap="label" align="center">
+        <IconButton name="back" label="Back" onPress={NOTHING} />
+        <IconButton name="more" label="More" onPress={NOTHING} />
+        <IconButton name="remove" label="One step less" onPress={NOTHING} />
+        <IconButton name="add" label="One step more" onPress={NOTHING} />
+        <IconButton name="remove" label="Remove member" tone="danger" onPress={NOTHING} />
+        <IconButton name="pin" label="Pin" size="small" tone="muted" onPress={NOTHING} />
+      </Stack>
+      <Choice options={RESERVE} value="2" onChange={NOTHING} numeric testID="kit-segmented" />
+      <Stack direction="row" gap="label" wrap>
+        <Chip label="Quads" selected onPress={NOTHING} testID="kit-chip-on" />
+        <Chip label="Hamstrings" selected={false} onPress={NOTHING} testID="kit-chip-off" />
+      </Stack>
+      <Field label="Name" hint="As it reads in your plan">
+        <Input value="Lower A" onChangeText={NOTHING} testID="kit-input" />
+      </Field>
+      <Field label="Notes" error="Too long: 2000 characters at most">
+        <Input value="" placeholder="Anything to remember" invalid onChangeText={NOTHING} />
+      </Field>
+      <ConfirmButton title="Delete" onConfirm={async () => {}} testID="kit-confirm" />
+    </Stack>
   )
 }
 

@@ -38,7 +38,6 @@ export function SessionHeader({
         <IconButton
           name="back"
           label="Back"
-          edge="start"
           tone="default"
           onPress={onBack}
           testID={`${testID}-back`}
@@ -55,7 +54,6 @@ export function SessionHeader({
           <IconButton
             name="more"
             label="Session menu"
-            edge="end"
             tone="default"
             onPress={onMenu}
             testID={`${testID}-menu`}

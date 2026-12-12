@@ -111,7 +111,7 @@ function Today({
         </Stack>
         <Button
           title="Save"
-          variant="secondary"
+          kind="secondary"
           disabled={weightG === null}
           busy={busy}
           onPress={() => {
@@ -158,8 +158,8 @@ function Past({
       {shown.length < weighIns.length ? (
         <Button
           title={`Show all ${String(weighIns.length)}`}
-          variant="ghost"
-          size="small"
+          kind="ghost"
+          size="compact"
           onPress={() => {
             setAll(true)
           }}
@@ -194,7 +194,7 @@ function PastWeighIn({
       {weighIn.canDelete ? (
         <ConfirmButton
           title="Remove"
-          size="small"
+          size="compact"
           busy={busy}
           error={error}
           onConfirm={async () => {

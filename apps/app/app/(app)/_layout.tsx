@@ -47,7 +47,7 @@ function Unreachable({
       {/* The way out when the server is gone for good, or moved: ends the session here only. */}
       <Button
         title="Sign out"
-        variant="ghost"
+        kind="ghost"
         onPress={() => {
           void signOut()
         }}

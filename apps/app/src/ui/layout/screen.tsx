@@ -97,7 +97,6 @@ export function Screen({
         <IconButton
           name="back"
           label="Back"
-          edge="start"
           tone="default"
           onPress={onBack}
           // The screen's own: a stack keeps the screens behind mounted, each with its Back.

@@ -3,7 +3,7 @@ import type { EntryDraft } from '../../lib/plan-draft.ts'
 import { Choice } from '../controls/choice.tsx'
 import { DimensionInput } from '../controls/dimension-input.tsx'
 import { Help, Label, Section } from './entry-section.tsx'
-import { CompactField, Input } from '../controls/input.tsx'
+import { Input } from '../controls/input.tsx'
 import { RuleField } from './rule-field.tsx'
 import { type EntryTargetView, SetsField } from './sets-field.tsx'
 import { Stack } from '../layout/stack.tsx'
@@ -94,7 +94,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
         </Stack>
       </Section>
       <Section title="Cue">
-        <CompactField label={null}>
+        <Stack grow>
           <Input
             value={entry.cue ?? ''}
             onChangeText={(cue) => {
@@ -104,7 +104,7 @@ export function EntryEditor(props: EntryEditorProps): React.JSX.Element {
             wraps
             testID={`${testID}-cue`}
           />
-        </CompactField>
+        </Stack>
         <Help>One line for the athlete. Say effort in reps in reserve.</Help>
       </Section>
     </Stack>

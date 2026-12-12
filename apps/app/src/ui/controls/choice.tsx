@@ -76,13 +76,13 @@ export function Segmented<T extends string>({
             style={({ pressed }) => [
               styles.segment,
               i > 0 ? segmented.divided : null,
-              chosen ? styles.chosen : null,
-              pressed && !disabled ? styles.pressed : null,
+              chosen ? styles.chosenSegment : null,
+              pressed && !disabled && !chosen ? styles.pressed : null,
             ]}
           >
             <Text
-              variant={numeric ? 'mono' : 'caption'}
-              tone={chosen ? 'default' : 'muted'}
+              variant={numeric ? 'mono' : 'fieldLabel'}
+              tone={chosen ? 'ink' : 'muted'}
               numberOfLines={1}
             >
               {option.label}
@@ -151,7 +151,7 @@ function Select<T extends string>({
                 <Stack grow>
                   <Text numberOfLines={1}>{option.label}</Text>
                 </Stack>
-                {on ? <Icon name="check" /> : null}
+                {on ? <Icon name="check" size="inline" /> : null}
               </Pressable>
             )
           })}
@@ -164,8 +164,10 @@ function Select<T extends string>({
 const styles = StyleSheet.create({
   bar: { height: CONTROL_HEIGHT },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  /** One look for what is chosen among alternatives: chalk, with ink on it. */
+  chosenSegment: { backgroundColor: color.text },
   chosen: { backgroundColor: color.surfaceRaised },
-  pressed: { backgroundColor: color.border },
+  pressed: { backgroundColor: color.surfaceRaised },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -175,7 +177,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     borderWidth: 1,
     borderColor: color.border,
-    backgroundColor: color.surface,
+    backgroundColor: color.bg,
   },
   list: {
     borderRadius: radius.control,

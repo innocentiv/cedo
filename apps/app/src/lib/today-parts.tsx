@@ -55,7 +55,7 @@ export function Now({
           )}
           <Button
             title="Log without a plan"
-            variant="ghost"
+            kind="ghost"
             onPress={() => {
               onStart(adHoc)
             }}
@@ -152,7 +152,7 @@ function NothingNext(): React.JSX.Element {
           <Text variant="heading">Nothing to follow yet</Text>
           <Text tone="muted">Start a day of a workout, and the next one waits here.</Text>
         </Stack>
-        <NavButton title="Choose a workout" href="/workouts" variant="primary" />
+        <NavButton title="Choose a workout" href="/workouts" kind="primary" />
       </Stack>
     </Card>
   )
@@ -228,7 +228,7 @@ function History({
       {older === null ? null : (
         <Button
           title="Show older sessions"
-          variant="ghost"
+          kind="ghost"
           busy={older.busy}
           onPress={older.load}
           testID="today-older"

@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from 'react-native'
 import Svg from 'react-native-svg'
 import { ArtShape } from './art.tsx'
 import { ICONS } from './icons.generated.ts'
-import { CONTROL_HEIGHT, ICON_SIZE, LOG_CONTROL_HEIGHT, color, radius } from '../tokens.ts'
+import { CONTROL_HEIGHT, ICON_BUTTON, ICON_SIZES, color, radius, stroke } from '../tokens.ts'
 
 /**
  * An icon of the set (`assets/design/icons/`), by the one meaning `manifest.json` gives its name:
@@ -20,11 +20,17 @@ const TINT = {
   default: color.text,
   muted: color.textMuted,
   onAccent: color.accentText,
+  ink: color.accentText,
   accent: color.accent,
+  danger: color.danger,
+  best: color.best,
 } as const
 
-/** A glyph's size: a control's, or `small` beside a line of caption text — a list filter's (#52). */
-const SIZE = { regular: ICON_SIZE, small: 16 } as const
+/**
+ * A glyph's size: `regular` in headers, buttons and the dock; `inline` with body text and in
+ * menus; `small` in meta lines and chips (docs/design/README.md, "Icons").
+ */
+type IconSize = keyof typeof ICON_SIZES
 
 export function Icon({
   name,
@@ -33,41 +39,36 @@ export function Icon({
 }: {
   readonly name: IconName
   readonly tone?: keyof typeof TINT
-  readonly size?: keyof typeof SIZE
+  readonly size?: IconSize
 }): React.JSX.Element {
   return (
-    <Svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 24 24" color={TINT[tone]}>
+    <Svg width={ICON_SIZES[size]} height={ICON_SIZES[size]} viewBox="0 0 24 24" color={TINT[tone]}>
       <ArtShape node={ICONS[name]} />
     </Svg>
   )
 }
 
 /**
- * A secondary action as a glyph alone — close, undo, remove, back, how to — so it stays out of the way of
- * what the screen is for. Said aloud by its `label`. Its touch area is a full control; `edge` pulls
- * that area out past the content's edge, so the glyph itself lines up with the text beside it.
- * `raised` sits on a disc, for a control used every set: the logger's − and +. `small` beside a
- * line of caption text — pinning, a transfer — a smaller glyph in a smaller box, its touch area
- * made whole again around it. `busy` while what it did is still in flight, inert, so a second tap
- * does not undo the first.
+ * A secondary action as a glyph alone — close, undo, back, more, the steppers' minus and plus — so
+ * it stays out of the way of what the screen is for. Said aloud by its `label`. A 44 square with a
+ * line round it, flat, its glyph in chalk, or red for one that removes (docs/design/README.md,
+ * "Controls"). `small` beside a line of meta — pinning, a transfer — is the glyph alone, at the
+ * meta's size, its touch area made a full control around it. `busy` while what it did is still in
+ * flight, inert, so a second tap does not undo the first.
  */
 export function IconButton({
   name,
   label,
   onPress,
-  edge,
-  raised = false,
   size = 'regular',
-  tone = 'muted',
+  tone = 'default',
   busy = false,
   testID,
 }: {
   readonly name: IconName
   readonly label: string
   readonly onPress: () => void
-  readonly edge?: 'start' | 'end' | undefined
-  readonly raised?: boolean
-  readonly size?: keyof typeof SIZE
+  readonly size?: 'regular' | 'small'
   readonly tone?: keyof typeof TINT
   readonly busy?: boolean
   readonly testID?: string | undefined
@@ -82,47 +83,32 @@ export function IconButton({
       hitSlop={size === 'small' ? SMALL_SLOP : undefined}
       testID={testID}
       style={({ pressed }) => [
-        raised ? styles.raised : styles.plain,
-        size === 'small' ? styles.small : null,
-        edge === 'start' ? (size === 'small' ? styles.smallStart : styles.start) : null,
-        edge === 'end' ? (size === 'small' ? styles.smallEnd : styles.end) : null,
+        size === 'small' ? styles.small : styles.boxed,
         pressed ? styles.pressed : null,
+        busy ? styles.busy : null,
       ]}
     >
-      <Icon name={name} tone={raised ? 'default' : tone} size={size} />
+      <Icon name={name} tone={tone} size={size} />
     </Pressable>
   )
 }
 
-/** How far a plain glyph sits inside its touch area: what `edge` takes back. */
-const INSET = (CONTROL_HEIGHT - ICON_SIZE) / 2
-
 /** A small glyph's box: its glyph and as much again; the slop makes it a full control to hit. */
-const SMALL_BOX = SIZE.small * 2
-const SMALL_INSET = (SMALL_BOX - SIZE.small) / 2
+const SMALL_BOX = ICON_SIZES.small * 2
 const SMALL_REACH = (CONTROL_HEIGHT - SMALL_BOX) / 2
 const SMALL_SLOP = { top: SMALL_REACH, bottom: SMALL_REACH, left: SMALL_REACH, right: SMALL_REACH }
 
 const styles = StyleSheet.create({
-  plain: {
-    width: CONTROL_HEIGHT,
-    height: CONTROL_HEIGHT,
+  boxed: {
+    width: ICON_BUTTON,
+    height: ICON_BUTTON,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.control,
+    borderWidth: stroke.hairline,
+    borderColor: color.border,
   },
-  raised: {
-    width: LOG_CONTROL_HEIGHT,
-    height: LOG_CONTROL_HEIGHT,
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  small: { width: SMALL_BOX, height: SMALL_BOX },
-  start: { marginLeft: -INSET },
-  end: { marginRight: -INSET },
-  smallStart: { marginLeft: -SMALL_INSET },
-  smallEnd: { marginRight: -SMALL_INSET },
-  pressed: { opacity: 0.6 },
+  small: { width: SMALL_BOX, height: SMALL_BOX, alignItems: 'center', justifyContent: 'center' },
+  pressed: { backgroundColor: color.surfaceRaised },
+  busy: { opacity: 0.45 },
 })

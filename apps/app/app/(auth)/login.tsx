@@ -64,12 +64,7 @@ export default function Login(): React.JSX.Element {
             <Text variant="caption" tone="faint" testID="login-server">
               {hostOf(server.base)}
             </Text>
-            <NavButton
-              title="Change server"
-              href="/server"
-              variant="ghost"
-              testID="change-server"
-            />
+            <NavButton title="Change server" href="/server" kind="ghost" testID="change-server" />
           </Stack>
         )}
       </Stack>

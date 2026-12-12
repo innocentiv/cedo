@@ -1,18 +1,22 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { ROW_HEIGHT, color, radius, space } from '../tokens.ts'
-import { Stack } from './stack.tsx'
+import { Row } from '../rows/row.tsx'
 import { Text } from '../text.tsx'
+import { color, radius, space } from '../tokens.ts'
 
 export interface CardProps {
   readonly children: React.ReactNode
+  /** It holds a `List`: its sides padded, its rows running edge to edge between them. */
+  readonly list?: boolean
   readonly onPress?: (() => void) | undefined
   readonly testID?: string | undefined
 }
 
-export function Card({ children, onPress, testID }: CardProps): React.JSX.Element {
+/** A surface on the floor: radius 20, padded 16 (docs/design/README.md, "Layout"). */
+export function Card({ children, list = false, onPress, testID }: CardProps): React.JSX.Element {
+  const look = [styles.card, list ? styles.list : null]
   if (onPress === undefined) {
     return (
-      <View testID={testID} style={styles.card}>
+      <View testID={testID} style={look}>
         {children}
       </View>
     )
@@ -22,7 +26,7 @@ export function Card({ children, onPress, testID }: CardProps): React.JSX.Elemen
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [look, pressed ? styles.pressed : null]}
     >
       {children}
     </Pressable>
@@ -42,8 +46,8 @@ export interface ListRowProps {
 }
 
 /**
- * The single row shape every list in the app uses: a line on the floor, not a box — a list of boxes
- * is a wall of borders the eye has to read past to the names in them.
+ * A row of a list not yet laid out as its screen's mock draws it: `Row`, its subtitle the meta,
+ * ruled under. Each screen's phase of the redesign moves its rows to `Row` in a `List`.
  */
 export function ListRow({
   title,
@@ -54,47 +58,25 @@ export function ListRow({
   selected = false,
   testID,
 }: ListRowProps): React.JSX.Element {
-  const content = (
-    <Stack direction="row" gap="group" align="center">
-      <Stack gap="tight" grow>
-        <Text variant="label" numberOfLines={1}>
-          {title}
-        </Text>
-        {subtitle === undefined ? null : (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {subtitle}
-          </Text>
-        )}
-      </Stack>
-      {trailing === undefined ? null : (
-        <Text variant="mono" tone="muted">
-          {trailing}
-        </Text>
-      )}
-      {accessory}
-    </Stack>
-  )
-  if (onPress === undefined) {
-    return (
-      <View testID={testID} style={styles.row}>
-        {content}
-      </View>
-    )
-  }
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
+    <Row
+      title={title}
+      meta={subtitle === undefined ? undefined : [subtitle]}
+      trail={
+        <>
+          {trailing === undefined ? null : (
+            <Text variant="mono" tone="muted">
+              {trailing}
+            </Text>
+          )}
+          {accessory}
+        </>
+      }
+      current={selected}
+      ruled
       onPress={onPress}
-      aria-selected={selected}
-      style={({ pressed }) => [
-        styles.row,
-        selected ? styles.rowSelected : null,
-        pressed ? styles.rowPressed : null,
-      ]}
-    >
-      {content}
-    </Pressable>
+      testID={testID}
+    />
   )
 }
 
@@ -104,19 +86,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: space.lg,
   },
+  list: { paddingVertical: space.xs },
   pressed: { backgroundColor: color.surfaceRaised },
-  row: {
-    minHeight: ROW_HEIGHT,
-    paddingVertical: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: color.border,
-  },
-  rowPressed: { backgroundColor: color.surface },
-  /** Bled into the gutter, as `UpNext`'s current row: the text keeps the one left edge. */
-  rowSelected: {
-    backgroundColor: color.surface,
-    marginHorizontal: -space.md,
-    paddingHorizontal: space.md,
-    borderRadius: radius.control,
-  },
 })

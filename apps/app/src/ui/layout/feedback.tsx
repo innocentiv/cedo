@@ -32,7 +32,7 @@ export function Empty({ title, detail, action, testID }: EmptyProps): React.JSX.
         </Text>
       )}
       {action === undefined ? null : (
-        <Button title={action.title} onPress={action.onPress} variant="secondary" />
+        <Button title={action.title} onPress={action.onPress} kind="secondary" />
       )}
     </Stack>
   )
@@ -75,7 +75,7 @@ export function ErrorNotice({
         {message}
       </Text>
       {onRetry === undefined ? null : (
-        <Button title="Try again" onPress={onRetry} variant="secondary" />
+        <Button title="Try again" onPress={onRetry} kind="secondary" />
       )}
     </Stack>
   )

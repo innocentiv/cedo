@@ -95,7 +95,7 @@ export default function Settings(): React.JSX.Element {
           <NavButton
             title="Your equipment"
             href="/settings/equipment"
-            variant="secondary"
+            kind="secondary"
             testID="manage-equipment"
           />
         </Stack>
@@ -111,7 +111,7 @@ export default function Settings(): React.JSX.Element {
           <NavButton
             title="Manage groups"
             href="/settings/groups"
-            variant="secondary"
+            kind="secondary"
             testID="manage-groups"
           />
         </Stack>
@@ -125,13 +125,13 @@ export default function Settings(): React.JSX.Element {
           <NavButton
             title="Connect your AI"
             href="/settings/connect"
-            variant="secondary"
+            kind="secondary"
             testID="connect-ai"
           />
           <NavButton
             title="Manage tokens"
             href="/settings/tokens"
-            variant="secondary"
+            kind="secondary"
             testID="manage-tokens"
           />
         </Stack>
@@ -142,7 +142,7 @@ export default function Settings(): React.JSX.Element {
 
         <Button
           title="Sign out"
-          variant="danger"
+          kind="destructive"
           onPress={() => {
             void signOut()
           }}
@@ -227,7 +227,7 @@ function BirthYear(): React.JSX.Element {
         </Stack>
         <Button
           title="Save"
-          variant="secondary"
+          kind="secondary"
           disabled={year === saved}
           busy={busy}
           onPress={() => {

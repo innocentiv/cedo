@@ -53,7 +53,6 @@ export function AfterSet({
           <IconButton
             name="undo"
             label="Undo the set just logged"
-            raised
             onPress={onUndo}
             testID="rest-control-undo"
           />
@@ -81,7 +80,6 @@ export function AfterSet({
           <IconButton
             name="skip-rest"
             label="Skip the rest"
-            raised
             onPress={rest.onSkip}
             testID="rest-control-skip"
           />
@@ -90,7 +88,7 @@ export function AfterSet({
       {rest?.onTell == null ? null : (
         <Button
           title="Tell me when rest is over"
-          variant="ghost"
+          kind="ghost"
           onPress={rest.onTell}
           testID="rest-control-tell"
         />

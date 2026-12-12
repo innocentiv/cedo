@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </Text>
           <Button
             title="Try again"
-            variant="secondary"
+            kind="secondary"
             onPress={() => {
               this.setState({ error: null })
             }}

@@ -31,7 +31,6 @@ export function FocusHeading({
           <IconButton
             name="how-to"
             label="How to do it"
-            edge="end"
             onPress={onHowTo}
             testID={`${testID}-how-to`}
           />

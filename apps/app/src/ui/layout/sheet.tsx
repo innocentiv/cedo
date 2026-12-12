@@ -1,6 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { CONTENT_MAX_WIDTH, color, radius, space } from '../tokens.ts'
+import { CONTENT_MAX_WIDTH, SHEET_GRAB, color, radius, space } from '../tokens.ts'
 import { IconButton } from '../art/icon.tsx'
 import { Stack } from './stack.tsx'
 import { Text } from '../text.tsx'
@@ -17,8 +17,8 @@ export interface SheetProps {
 /**
  * Something looked at without leaving where you are — how to do an exercise mid-set, a session's
  * menu. On a phone it rises from the bottom, under the thumb; on a desktop it opens in the middle,
- * where the eye already is. A tap on the dimmed screen around it, or the × at the content's edge,
- * puts it away. Never for a step of a flow: what is done in a sheet is done when it closes.
+ * where the eye already is, with no grab handle. A tap on the dimmed screen around it, or Close at
+ * its title's end, puts it away. Never for a step of a flow: what is done in a sheet is done when it closes.
  */
 export function Sheet({ open, onClose, title, children, testID }: SheetProps): React.JSX.Element {
   const insets = useSafeAreaInsets()
@@ -36,17 +36,12 @@ export function Sheet({ open, onClose, title, children, testID }: SheetProps): R
           testID={testID}
           style={[styles.sheet, desk ? styles.dialog : { paddingBottom: insets.bottom + space.lg }]}
         >
+          {desk ? null : <View style={styles.grab} />}
           <Stack direction="row" align="center" gap="group" style={styles.gutter}>
             <Stack grow>
-              <Text variant="heading">{title}</Text>
+              <Text variant="titleCompact">{title}</Text>
             </Stack>
-            <IconButton
-              name="close"
-              label="Close"
-              edge="end"
-              onPress={onClose}
-              testID={`${testID}-close`}
-            />
+            <IconButton name="close" label="Close" onPress={onClose} testID={`${testID}-close`} />
           </Stack>
           {/* A focused field above the keyboard, as a browser keeps it: see `Screen`. */}
           <ScrollView
@@ -80,6 +75,14 @@ const styles = StyleSheet.create({
    * the sheet's edge and its bar sits in the gutter, not over the content (#61).
    */
   gutter: { paddingHorizontal: space.lg },
-  dialog: { borderRadius: radius.card, paddingBottom: space.lg },
+  dialog: { borderRadius: radius.card, paddingTop: space.lg, paddingBottom: space.lg },
+  /** The grab handle, centred at the sheet's top: it can be put away. */
+  grab: {
+    alignSelf: 'center',
+    width: SHEET_GRAB.width,
+    height: SHEET_GRAB.height,
+    borderRadius: radius.pill,
+    backgroundColor: color.border,
+  },
   body: { gap: space.lg, paddingBottom: space.md },
 })

@@ -46,7 +46,6 @@ export function WorkoutTitle({
         <IconButton
           name="back"
           label="Back"
-          edge="start"
           tone="default"
           onPress={onBack}
           testID="workout-back"

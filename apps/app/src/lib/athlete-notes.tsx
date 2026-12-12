@@ -80,7 +80,7 @@ function NewNote({
       <FormError message={error} testID={`${testID}-error`} />
       <Button
         title="Add note"
-        variant="secondary"
+        kind="secondary"
         disabled={text.trim() === ''}
         busy={busy}
         onPress={() => {
@@ -131,8 +131,8 @@ function Note({
             {note.canEdit ? (
               <Button
                 title="Edit"
-                variant="ghost"
-                size="small"
+                kind="ghost"
+                size="compact"
                 onPress={() => {
                   setEditing(true)
                 }}
@@ -142,7 +142,7 @@ function Note({
             {note.canDelete ? (
               <ConfirmButton
                 title="Remove"
-                size="small"
+                size="compact"
                 busy={busy}
                 error={error}
                 onConfirm={async () => {
@@ -180,13 +180,7 @@ function Reword({
       <Input value={text} onChangeText={setText} multiline autoFocus testID={`${testID}-text`} />
       <FormError message={error} testID={`${testID}-error`} />
       <Stack direction="row" gap="label">
-        <Button
-          title="Cancel"
-          variant="secondary"
-          grow
-          onPress={onDone}
-          testID={`${testID}-cancel`}
-        />
+        <Button title="Cancel" kind="secondary" grow onPress={onDone} testID={`${testID}-cancel`} />
         <Button
           title="Save"
           grow

@@ -4,7 +4,6 @@ export interface PinButtonProps {
   readonly pinned: boolean
   readonly onToggle: () => void
   readonly busy?: boolean
-  readonly edge?: 'start' | 'end' | undefined
   readonly testID: string
 }
 
@@ -19,7 +18,6 @@ export function PinButton({
   pinned,
   onToggle,
   busy = false,
-  edge,
   testID,
 }: PinButtonProps): React.JSX.Element {
   return (
@@ -29,7 +27,6 @@ export function PinButton({
       tone={pinned ? 'default' : 'muted'}
       size="small"
       busy={busy}
-      edge={edge}
       onPress={onToggle}
       testID={testID}
     />

@@ -38,7 +38,6 @@ export function Stepper({
         <IconButton
           name="remove"
           label="One step less"
-          raised
           onPress={step(-1)}
           testID={`${testID}-less`}
         />
@@ -54,13 +53,7 @@ export function Stepper({
         />
       </Stack>
       <Stack justify="center" style={styles.level}>
-        <IconButton
-          name="add"
-          label="One step more"
-          raised
-          onPress={step(1)}
-          testID={`${testID}-more`}
-        />
+        <IconButton name="add" label="One step more" onPress={step(1)} testID={`${testID}-more`} />
       </Stack>
     </Stack>
   )

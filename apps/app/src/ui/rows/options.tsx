@@ -43,7 +43,7 @@ export function OptionRow({
           </Text>
         )}
       </Stack>
-      {selected ? <Icon name="check" /> : null}
+      {selected ? <Icon name="check" size="inline" /> : null}
     </Pressable>
   )
 }
@@ -83,16 +83,20 @@ export function OptionGrid<T extends string>({
               testID={`${testID}-${option.value}`}
               style={({ pressed }) => [
                 styles.cell,
-                option.value === value ? styles.chosen : null,
+                option.value === value ? styles.chosenCell : null,
                 pressed ? styles.pressed : null,
               ]}
             >
               <View style={styles.cellLabel}>
-                <Text variant="caption" numberOfLines={1}>
+                <Text
+                  variant="fieldLabel"
+                  tone={option.value === value ? 'ink' : 'default'}
+                  numberOfLines={1}
+                >
                   {option.label}
                 </Text>
               </View>
-              {option.value === value ? <Icon name="check" size="small" /> : null}
+              {option.value === value ? <Icon name="check" size="small" tone="ink" /> : null}
             </Pressable>
           ))}
           {/* The last line's empty cells, so its cells keep the width of the rest. */}
@@ -115,7 +119,7 @@ export function OptionSection({
 }): React.JSX.Element {
   return (
     <Stack gap="label">
-      <Text variant="label" tone="muted">
+      <Text variant="fieldLabel" tone="muted">
         {title}
       </Text>
       {children}
@@ -135,6 +139,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
   },
   chosen: { backgroundColor: color.surfaceRaised },
+  /** A cell chosen, as a chip is: chalk, with ink on it. */
+  chosenCell: { backgroundColor: color.text, borderColor: color.text },
   grid: { gap: space.sm },
   gridLine: { flexDirection: 'row', gap: space.sm },
   cell: {

@@ -12,6 +12,8 @@ export type Tone =
   | 'warmup'
   /** Written on the accent's yellow: the floor's colour. */
   | 'onAccent'
+  /** Written on chalk — a chosen chip or segment — or on an area's colour: the same ink. */
+  | 'ink'
 
 const TONE: Record<Tone, string> = {
   default: color.text,
@@ -23,6 +25,7 @@ const TONE: Record<Tone, string> = {
   rest: color.rest,
   warmup: color.warmup,
   onAccent: color.accentText,
+  ink: color.accentText,
 }
 
 export interface TextProps extends Omit<RNTextProps, 'style'> {

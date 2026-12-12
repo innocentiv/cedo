@@ -57,7 +57,6 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
             <IconButton
               name="remove"
               label="Remove it"
-              edge="end"
               onPress={() => {
                 onChange(value.filter((m) => m.id !== media.id))
               }}
@@ -79,7 +78,7 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
         </Stack>
         <Button
           title="Attach"
-          variant="secondary"
+          kind="secondary"
           onPress={add}
           disabled={trimmed === ''}
           busy={busy}
@@ -97,7 +96,7 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
       {/* An image of the movement, from the device (#13). The limits are the API's, said first. */}
       <Button
         title="Upload image"
-        variant="secondary"
+        kind="secondary"
         onPress={() => {
           setTooLarge(null)
           void uploading.submit(async () => {

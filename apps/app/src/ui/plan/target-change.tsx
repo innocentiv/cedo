@@ -59,8 +59,8 @@ export function NextSession({
       {change === null ? null : draft === null ? (
         <Button
           title="Change"
-          variant="secondary"
-          size="small"
+          kind="secondary"
+          size="compact"
           onPress={() => {
             setDraft({})
           }}
@@ -140,7 +140,7 @@ function ChangeForm({
       <Stack direction="row" gap="label">
         <Button
           title="Set"
-          size="small"
+          size="compact"
           busy={change.busy}
           onPress={() => {
             change.set(draft, onClose)
@@ -149,8 +149,8 @@ function ChangeForm({
         />
         <Button
           title="Cancel"
-          variant="secondary"
-          size="small"
+          kind="secondary"
+          size="compact"
           onPress={onClose}
           testID={`${testID}-cancel`}
         />

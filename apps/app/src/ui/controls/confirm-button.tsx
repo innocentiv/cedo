@@ -10,8 +10,8 @@ export interface ConfirmButtonProps {
   readonly busy?: boolean
   /** Why the server refused it, shown where it was asked — not at the top of a long screen. */
   readonly error?: string | null
-  /** Small beside other small actions, as on a note (#41); asking again is always full size. */
-  readonly size?: 'small' | 'regular'
+  /** Compact beside other compact actions, as on a note (#41); asking again is always full size. */
+  readonly size?: 'compact' | 'regular'
   readonly testID: string
 }
 
@@ -38,7 +38,7 @@ export function ConfirmButton({
         <Stack direction="row" gap="label">
           <Button
             title="Cancel"
-            variant="secondary"
+            kind="secondary"
             grow
             disabled={busy}
             onPress={() => {
@@ -48,7 +48,7 @@ export function ConfirmButton({
           />
           <Button
             title={`${title} — tap again to confirm`}
-            variant="danger"
+            kind="destructive"
             grow
             busy={busy}
             onPress={() => {
@@ -62,7 +62,7 @@ export function ConfirmButton({
       ) : (
         <Button
           title={title}
-          variant="danger"
+          kind="destructive"
           size={size}
           onPress={() => {
             setAsking(true)

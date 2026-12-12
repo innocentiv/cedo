@@ -104,7 +104,7 @@ export default function Tokens(): React.JSX.Element {
       <NavButton
         title="Connect your AI"
         href="/settings/connect"
-        variant="secondary"
+        kind="secondary"
         testID="tokens-connect-ai"
       />
 

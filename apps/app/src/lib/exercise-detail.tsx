@@ -86,7 +86,7 @@ export function ExerciseDetailView({
     <NavButton
       title="Edit"
       href={`/exercises/${data.id}/edit`}
-      variant="primary"
+      kind="primary"
       testID="edit-exercise"
     />
   ) : (

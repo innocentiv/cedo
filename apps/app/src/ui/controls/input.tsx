@@ -1,16 +1,7 @@
-import { useEffect, useId, useState } from 'react'
-import { StyleSheet, TextInput, View } from 'react-native'
-import {
-  COUNT,
-  type FieldEvent,
-  type Typing,
-  editField,
-  fieldShowing,
-  fieldText,
-} from '@cedo/contract'
+import { StyleSheet, TextInput } from 'react-native'
 import { CONTROL_HEIGHT, color, radius, space, type } from '../tokens.ts'
-import { DoneBar, onDoneBar } from './done-bar.tsx'
 import { GrowingInput } from './growing-input.tsx'
+import { useFocus } from './use-focus.ts'
 import { Stack } from '../layout/stack.tsx'
 import { Text } from '../text.tsx'
 
@@ -24,8 +15,8 @@ export interface FieldProps {
 /** Label, control, and the one place an error message is allowed to appear under a control. */
 export function Field({ label, error, hint, children }: FieldProps): React.JSX.Element {
   return (
-    <Stack gap="tight">
-      <Text variant="label" tone="muted">
+    <Stack gap="label">
+      <Text variant="fieldLabel" tone="muted">
         {label}
       </Text>
       {children}
@@ -39,30 +30,6 @@ export function Field({ label, error, hint, children }: FieldProps): React.JSX.E
           {hint}
         </Text>
       ) : null}
-    </Stack>
-  )
-}
-
-/**
- * A small caption over a numeric control, for rows of numbers side by side: a set's targets, the
- * logger's inputs, a progression's increments. Labels are lowercase, like the units beside them.
- * None over a number shown large: its unit is on its own line (`TypedNumber`'s `unit`).
- */
-export function CompactField({
-  label,
-  children,
-}: {
-  readonly label: string | null
-  readonly children: React.ReactNode
-}): React.JSX.Element {
-  return (
-    <Stack gap="tight" grow>
-      {label === null ? null : (
-        <Text variant="caption" tone="faint">
-          {label}
-        </Text>
-      )}
-      {children}
     </Stack>
   )
 }
@@ -121,6 +88,7 @@ export function Input({
   look = 'field',
   testID,
 }: InputProps): React.JSX.Element {
+  const focus = useFocus(onBlur)
   if (multiline || wraps) {
     return (
       <GrowingInput
@@ -151,148 +119,38 @@ export function Input({
       autoComplete={autoComplete}
       autoCorrect={false}
       onSubmitEditing={onSubmitEditing}
-      onBlur={onBlur}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
       submitBehavior="blurAndSubmit"
       style={[
-        styles.input,
+        fieldBox.input,
+        focus.focused ? fieldBox.focused : null,
         look === 'field' ? null : [styles.inline, type[look]],
-        invalid ? styles.invalid : null,
+        invalid ? fieldBox.invalid : null,
       ]}
     />
   )
 }
 
-export interface TypedNumberProps {
-  /** Null means empty. An empty numeric field is not zero — zero reps is a meaningful log. */
-  readonly value: number | null
-  readonly onChange: (value: number | null) => void
-  /** The text for a value, and what typed text means: `COUNT`, or a dimension's `fieldFor`. */
-  readonly typing: Typing
-  readonly placeholder?: string | undefined
-  /** `large`: the next set's numbers on the workout screen — display size, typed where they stand. */
-  readonly size?: 'regular' | 'large' | undefined
-  /**
-   * Large only: the unit, on the number's line just after it — smaller, quieter — the pair centred
-   * as one: "102.5 kg".
-   */
-  readonly unit?: string | undefined
-  readonly testID?: string | undefined
-}
-
-/** Wires a numeric input to the contract's `editField`, which holds every typing rule. */
-export function TypedNumber({
-  value,
-  onChange,
-  typing,
-  placeholder,
-  size = 'regular',
-  unit,
-  testID,
-}: TypedNumberProps): React.JSX.Element {
-  const [edit, setEdit] = useState(() => fieldShowing(value))
-  // From the latest state, not this render's: on native two events can land before a re-render.
-  const send = (event: FieldEvent): void => {
-    setEdit((current) => editField(current, event, typing).edit)
-  }
-  if (value !== edit.value) send({ kind: 'value', value })
-  // A keystroke's window closes once the render it caused has committed.
-  useEffect(() => {
-    if (edit.own) send({ kind: 'settled' })
-  })
-  const doneBarId = useId()
-  const shown = fieldText(edit, typing)
-  const input = (
-    <>
-      <TextInput
-        testID={testID}
-        value={shown}
-        {...onDoneBar(doneBarId)}
-        onBlur={() => {
-          send({ kind: 'blur' })
-        }}
-        /**
-         * Focusing a prefilled numeric field selects it, so typing REPLACES the prescribed value.
-         * Without it, tapping a field showing "8" and typing 8 logs 88 — into permanent history,
-         * mid-workout, where nobody is checking.
-         */
-        selectTextOnFocus
-        onChangeText={(text) => {
-          const event = { kind: 'type', text } as const
-          send(event)
-          // What a keystroke emits depends on its text alone, so this render's state answers it.
-          const { emit } = editField(edit, event, typing)
-          if (emit !== undefined) onChange(emit)
-        }}
-        placeholder={placeholder}
-        placeholderTextColor={color.textFaint}
-        inputMode={typing.decimals ? 'decimal' : 'numeric'}
-        style={[styles.input, styles.numeric, size === 'large' ? styles.large : null]}
-      />
-      <DoneBar id={doneBarId} />
-    </>
-  )
-  if (size === 'regular') return input
-  /**
-   * A text input is as wide as it is told, not as its text, so the unit could not sit just after
-   * the number: the number's own text, unseen, sizes the box the input fills.
-   */
-  return (
-    <Stack direction="row" align="baseline" justify="center" gap="tight">
-      <View>
-        <View style={styles.unseen} aria-hidden>
-          <Text variant="display">{shown === '' ? (placeholder ?? ' ') : shown}</Text>
-        </View>
-        <View style={StyleSheet.absoluteFill}>{input}</View>
-      </View>
-      {unit === undefined ? null : (
-        <Text variant="number" tone="faint">
-          {unit}
-        </Text>
-      )}
-    </Stack>
-  )
-}
-
-export type NumberInputProps = Pick<
-  TypedNumberProps,
-  'value' | 'onChange' | 'placeholder' | 'testID'
->
-
-/** A plain whole number — a count. A measured quantity is a `DimensionInput`. */
-export function NumberInput(props: NumberInputProps): React.JSX.Element {
-  return <TypedNumber {...props} typing={COUNT} />
-}
-
-const styles = StyleSheet.create({
+/** A field's box: a line round it, chalk while it has the keyboard, red when what it holds is refused. */
+export const fieldBox = StyleSheet.create({
   input: {
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: space.md,
     borderRadius: radius.control,
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: color.bg,
     borderWidth: 1,
     borderColor: color.border,
     color: color.text,
     fontSize: type.body.fontSize,
     fontFamily: type.body.fontFamily,
   },
-  numeric: {
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-    fontFamily: type.mono.fontFamily,
-    fontSize: type.mono.fontSize,
-  },
+  focused: { borderColor: color.text },
   invalid: { borderColor: color.danger },
+})
+
+const styles = StyleSheet.create({
   inline: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
-    paddingHorizontal: 0,
-  },
-  unseen: { opacity: 0, paddingHorizontal: space.xs },
-  large: {
-    height: type.display.lineHeight,
-    paddingVertical: 0,
-    fontSize: type.display.fontSize,
-    fontFamily: type.display.fontFamily,
     backgroundColor: 'transparent',
     borderColor: 'transparent',
     paddingHorizontal: 0,

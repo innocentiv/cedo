@@ -62,7 +62,6 @@ export function WrittenNotes({
       name="edit"
       label={label}
       size="small"
-      edge="end"
       onPress={() => {
         setEditing(true)
       }}
