@@ -7,7 +7,6 @@ import {
   effortPieces,
   exerciseName,
   exerciseOfSet,
-  formatEffort,
   loggedTitle,
 } from '@cedo/contract'
 import type { SessionSets } from '../api/pending.ts'
@@ -74,13 +73,23 @@ export function UnsentSets({
   )
 }
 
-/** A set's effort in chalk, the piece read first, then its reserve, muted. */
+/** A set's effort, the piece read first, apart from what follows it: its reserve. */
+function effortAndRest(
+  set: Parameters<typeof effortPieces>[0],
+  tracking: Parameters<typeof effortPieces>[1],
+  unit: WeightUnit,
+): { readonly effort: string; readonly rest: string[] } {
+  const [effort = '', ...rest] = effortPieces(set, tracking, unit)
+  return { effort, rest }
+}
+
+/** A set's effort in chalk, then its reserve, muted. */
 function setPieces(
   set: Parameters<typeof effortPieces>[0],
   tracking: Parameters<typeof effortPieces>[1],
   unit: WeightUnit,
 ) {
-  const [effort = '', ...rest] = effortPieces(set, tracking, unit)
+  const { effort, rest } = effortAndRest(set, tracking, unit)
   return [{ text: effort, tone: 'default' } as const, ...rest]
 }
 
@@ -190,10 +199,10 @@ export function SetsByExercise({
       {byExercise(logs).map((sets) => (
         <Stack key={sets[0]?.exerciseId} gap="label">
           {historyHref === undefined || sets[0]?.exercise == null ? (
-            <Stack direction="row" align="center" gap="label">
-              <AreaTile area={areaOfExercise(sets[0]?.exercise ?? null)} size="chip" />
-              <Text variant="rowTitle">{exerciseName(sets[0]?.exercise ?? null)}</Text>
-            </Stack>
+            <Row
+              lead={<AreaTile area={areaOfExercise(sets[0]?.exercise ?? null)} size="chip" />}
+              title={exerciseName(sets[0]?.exercise ?? null)}
+            />
           ) : (
             <Row
               lead={<AreaTile area={areaOfExercise(sets[0].exercise)} size="chip" />}
@@ -215,8 +224,7 @@ export function SetsByExercise({
               <SetRow
                 label={loggedTitle(log, logs)}
                 warmup={log.isWarmup}
-                effort={formatEffort(log, log.exercise?.tracking ?? null, unit)}
-                rest={effortPieces(log, log.exercise?.tracking ?? null, unit).slice(1)}
+                {...effortAndRest(log, log.exercise?.tracking ?? null, unit)}
                 best={log.personalBest}
                 open={fixing.isOpen(log)}
                 onPress={

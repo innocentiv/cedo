@@ -9,6 +9,7 @@ import {
   formatEffort,
   muscleBars,
   personalBestsLabel,
+  personalBestsName,
   sessionSummary,
 } from '@cedo/contract'
 import {
@@ -64,7 +65,7 @@ export function FinishedSummary({
               : [
                   {
                     value: String(bests),
-                    label: bests === 1 ? 'Personal best' : 'Personal bests',
+                    label: personalBestsName(bests),
                     icon: 'personal-best' as const,
                     tone: 'best' as const,
                   },

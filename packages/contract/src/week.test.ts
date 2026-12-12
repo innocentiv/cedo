@@ -5,6 +5,7 @@ import {
   formatDay,
   formatLongDay,
   personalBestsLabel,
+  personalBestsName,
   sessionMeta,
   openedSessionName,
   sessionName,
@@ -181,6 +182,7 @@ describe('a session in its meta pieces (#25)', () => {
   })
 
   test('counts its personal bests in words, and says nothing of none', () => {
+    expect([1, 3].map((n) => personalBestsName(n))).toEqual(['Personal best', 'Personal bests'])
     expect([0, 1, 3].map((n) => personalBestsLabel(n))).toEqual([
       null,
       'A personal best',

@@ -21,6 +21,7 @@ import {
   Card,
   Meta,
   NavButton,
+  Row,
   Stack,
   Text,
   WeekStrip,
@@ -141,17 +142,14 @@ function UpNextDay({
               <AreaMix mix={mix} />
               <AreaLegend mix={mix} />
             </Stack>
-            <Stack gap="group" testID="today-next-entries">
+            <Stack gap="tight" testID="today-next-entries">
               {next.entries.map((entry) => (
-                <Stack key={entry.entryId} direction="row" gap="group" align="center">
-                  <AreaTile area={entry.area} />
-                  <Stack grow>
-                    <Text variant="rowTitle">{entry.name}</Text>
-                    <Text variant="mono" tone="muted">
-                      {plannedLine(entry, unit)}
-                    </Text>
-                  </Stack>
-                </Stack>
+                <Row
+                  key={entry.entryId}
+                  lead={<AreaTile area={entry.area} />}
+                  title={entry.name}
+                  meta={[plannedLine(entry, unit)]}
+                />
               ))}
             </Stack>
           </>

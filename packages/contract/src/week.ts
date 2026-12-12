@@ -192,6 +192,10 @@ export function sessionMeta(session: {
   return pieces
 }
 
+/** What a count of personal bests is called under it: `Personal best`, `Personal bests`. */
+export const personalBestsName = (count: number): string =>
+  count === 1 ? 'Personal best' : 'Personal bests'
+
 /** `A personal best`, `3 personal bests` — and nothing, for none. */
 export const personalBestsLabel = (count: number): string | null =>
   count === 0 ? null : count === 1 ? 'A personal best' : counted(count, 'personal best')

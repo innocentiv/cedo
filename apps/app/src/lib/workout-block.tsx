@@ -28,7 +28,7 @@ export function SessionBlock({
   return (
     <AreaBlock area={area} testID="session-block">
       <PushedHeader
-        title={w.day?.name ?? 'Session'}
+        title={titleOf(w)}
         onBack={onBack}
         backTestID="session-header-back"
         ink={ink}
@@ -67,6 +67,9 @@ export function SessionBlock({
   )
 }
 
+/** What a session is called in its header: its day's name, or "Session" without a plan. */
+const titleOf = (w: Workout): string => w.day?.name ?? 'Session'
+
 /** A finished session's header: a pushed screen's, its day's name — how long it took is under it (#25). */
 export function FinishedHeader({
   w,
@@ -77,7 +80,7 @@ export function FinishedHeader({
 }): React.JSX.Element {
   return (
     <PushedHeader
-      title={w.day?.name ?? 'Session'}
+      title={titleOf(w)}
       onBack={onBack}
       backTestID="session-header-back"
       testID="session-header"
