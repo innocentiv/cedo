@@ -69,6 +69,8 @@ interface World {
   readonly squatId: string
   readonly customId: string
   readonly clubId: string
+  /** A group of Sam's own, with Dana in it: one they manage, members removable. */
+  readonly homeId: string
   /** The coach's plan in their club, which Sam reads. */
   readonly coachPlanId: string
   /** Sam, as their coach reads them (#30). */
@@ -356,8 +358,9 @@ async function seed(): Promise<World> {
     }),
   )
   await coach.api.workouts.transfer(coachPlan.id, { toGroupId: club.id })
-  // A group of Sam's own, where their plans could go: the plan's menu offers it.
-  await api.groups.create({ name: 'Home gym' })
+  // A group of Sam's own, where their plans could go: the plan's menu offers it. Dana reads it.
+  const home = await api.groups.create({ name: 'Home gym' })
+  await api.groups.addMember(home.id, { username: coachName, role: 'reader' })
   await api.groups.setSharing(club.id, { sharesTraining: true })
   await api.tokens.create({ name: 'Claude', expiresInDays: null })
   // A gym of their own (#34): dumbbells that go 2 kg at a time, a rack, a bar, a cable column.
@@ -400,6 +403,7 @@ async function seed(): Promise<World> {
     squatId: at('Barbell Back Squat'),
     customId: custom.id,
     clubId: club.id,
+    homeId: home.id,
     coachPlanId: coachPlan.id,
     athleteId: sam.id,
     coach: { username: coachName, password: `${coachName}-password` },
@@ -706,6 +710,8 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('14-groups')
   await show(page, `/settings/groups/${world.clubId}`, 'group-detail-screen')
   await snap('15-group-detail')
+  await show(page, `/settings/groups/${world.homeId}`, 'add-member')
+  await snap('15b-group-yours')
   await show(page, '/settings/tokens', 'tokens-screen')
   await snap('16-tokens')
   await show(page, '/settings/connect', 'connect-screen')

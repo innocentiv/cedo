@@ -15,6 +15,12 @@ export const GROUP_ROLES = ['editor', 'reader'] as const
 export const GroupRole = z.enum(GROUP_ROLES)
 export type GroupRole = z.output<typeof GroupRole>
 
+/** A role as a person reads it: at a group's row and a member's, and in the choice of one. */
+export const GROUP_ROLE_LABELS: Readonly<Record<GroupRole, string>> = {
+  editor: 'Editor',
+  reader: 'Reader',
+}
+
 /**
  * The seeded group that carries the starter exercise library. Every user joins it as a reader, but
  * a fresh instance's first account, which joins as its editor: the curator (ADR-0029).

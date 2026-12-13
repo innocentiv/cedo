@@ -2590,12 +2590,12 @@ test(
 
       await app.groups.addMember(friend, 'reader')
       expect((await app.groups.members()).toSorted()).toEqual(
-        [`${friend}: reader`, `${owner}: editor`].toSorted(),
+        [`${friend}: Reader`, `${owner}: Editor`].toSorted(),
       )
       expect(await app.groups.addMemberRefused(`${friend}zz`)).toContain('No such user')
 
       await app.groups.remove(friend)
-      expect(await app.groups.members()).toEqual([`${owner}: editor`])
+      expect(await app.groups.members()).toEqual([`${owner}: Editor`])
 
       // A second editor, and the first may leave.
       await app.groups.addMember(coEditor, 'editor')
