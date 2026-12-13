@@ -23,7 +23,7 @@ export interface Pinning {
 
 /**
  * Pinning an exercise or a plan, by the favourite mutation of its kind — one submission of its own,
- * so a refused pin shows on the line, and only the star is busy.
+ * so a refused pin shows where it was asked, and only Pin is busy.
  */
 export function usePinning(
   favourite: { readonly mutateAsync: (on: { id: string; on: boolean }) => Promise<unknown> },

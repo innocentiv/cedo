@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  MISSING_EQUIPMENT,
   type EntryTarget,
   type Exercise,
   areaOfExercise,
@@ -11,6 +10,7 @@ import {
   setTargetOf,
 } from '@cedo/contract'
 import { AreaTile, IconButton, Input, RemoveButton, Row, Stack, Text } from '../ui/index.ts'
+import { missingEquipmentFlag } from './exercise-media.tsx'
 import type { EntryAt, EntryDraft } from './plan-draft.ts'
 import { useWeightUnit } from './weight-unit.ts'
 
@@ -161,11 +161,7 @@ export function EntryLine({
           : [{ text: `Superset ${entry.supersetGroup}`, tone: 'default' as const }]),
         said.sets,
       ]}
-      flag={
-        exercise.doable
-          ? undefined
-          : { text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }
-      }
+      flag={missingEquipmentFlag(exercise.doable)}
       note={[
         said.rule,
         ...(said.next === null ? [] : [{ text: `next ${said.next}`, tone: 'default' as const }]),

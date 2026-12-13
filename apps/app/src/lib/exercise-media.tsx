@@ -14,6 +14,10 @@ import { pinnedPiece } from './placement.tsx'
 /** A path the API answered — an upload's, relative to it — or a URL, made one the app can load. */
 const loadable = (path: string | null): string | null => (path === null ? null : apiUrl(path))
 
+/** An exercise this gym cannot do, flagged under its row: a list's, a plan's entry. */
+export const missingEquipmentFlag = (doable: boolean): MetaPiece | undefined =>
+  doable ? undefined : { text: MISSING_EQUIPMENT, icon: 'missing-equipment' }
+
 /**
  * An exercise as a list shows it (#27) — the library, the picker: its area, its name, its main
  * muscles and where they are, then pinned, a tag of the list's, and the group that owns it (#47).
@@ -53,11 +57,7 @@ export function ExerciseListRow({
       loads={exerciseLoads(exercise.muscles)}
       muscles={mainMuscles(exercise.muscles)}
       notes={notes}
-      flag={
-        exercise.doable
-          ? undefined
-          : { text: MISSING_EQUIPMENT, icon: 'missing-equipment' as const }
-      }
+      flag={missingEquipmentFlag(exercise.doable)}
       picked={picked}
       current={current ?? false}
       onPress={onPress}
