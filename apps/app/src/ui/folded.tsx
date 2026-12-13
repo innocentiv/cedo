@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { IconButton } from './icon.tsx'
-import { Stack } from './stack.tsx'
+import { Button } from './controls/button.tsx'
+import { Stack } from './layout/stack.tsx'
 import { color, type } from './tokens.ts'
 
 /** How many of the lines shown fade out, from the last up. */
@@ -38,7 +38,7 @@ export function Folded({
   // Half a line over is not worth a control: it is shown.
   const folds = height > folded + type.body.lineHeight / 2
   return (
-    <Stack gap="xs">
+    <Stack gap="tight">
       <View style={folds && !open ? [styles.clip, { maxHeight: folded }] : null}>
         <View
           onLayout={(event) => {
@@ -53,10 +53,10 @@ export function Folded({
         <Stack direction="row" align="center">
           <View style={styles.side} />
           {folds ? (
-            <IconButton
-              name={open ? 'up' : 'down'}
-              label={open ? 'Show less' : 'Show all'}
-              size="small"
+            <Button
+              title={open ? 'Show less' : 'Show all'}
+              kind="secondary"
+              size="compact"
               onPress={() => {
                 setOpen(!open)
               }}

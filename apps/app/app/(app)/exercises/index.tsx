@@ -4,6 +4,7 @@ import {
   Card,
   Empty,
   Input,
+  List,
   Loaded,
   NavButton,
   Screen,
@@ -44,8 +45,8 @@ export default function ExerciseList(): React.JSX.Element {
   })
 
   const list = (
-    <Stack gap="lg">
-      <Stack gap="sm">
+    <Stack gap="group">
+      <Stack gap="label">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -65,19 +66,21 @@ export default function ExerciseList(): React.JSX.Element {
               testID="exercises-empty"
             />
           ) : (
-            <Stack gap="xs" testID="exercise-list">
-              {data.map((exercise) => (
-                <ExerciseListRow
-                  key={exercise.id}
-                  exercise={exercise}
-                  tag={exercise.isFavourite ? 'Pinned' : undefined}
-                  current={desk && open === exercise.id}
-                  onPress={() => {
-                    setOpen(exercise.id)
-                  }}
-                  testID={`exercise-row-${exercise.id}`}
-                />
-              ))}
+            <Stack gap="tight" testID="exercise-list">
+              <List>
+                {data.map((exercise) => (
+                  <ExerciseListRow
+                    key={exercise.id}
+                    exercise={exercise}
+                    pinned={exercise.isFavourite}
+                    current={desk && open === exercise.id}
+                    onPress={() => {
+                      setOpen(exercise.id)
+                    }}
+                    testID={`exercise-row-${exercise.id}`}
+                  />
+                ))}
+              </List>
               <ShowMore query={exercises} title="Show more exercises" testID="exercises-more" />
             </Stack>
           )
@@ -90,22 +93,27 @@ export default function ExerciseList(): React.JSX.Element {
     <Screen
       title="Exercises"
       testID="exercises-screen"
-      footer={
+      action={
         <NavButton
           title="New exercise"
           href="/exercises/new"
-          variant="primary"
+          kind="secondary"
+          icon="add"
+          size="compact"
           testID="new-exercise"
         />
       }
       // Beside the list, each its own scroll: the exercise chosen low in it opens in view (#50).
       columns={{
         main: list,
-        pane: (
-          <Card testID="exercise-pane">
-            {open === null ? (
+        // Its cards stand on the floor beside the list, as on a phone's page.
+        pane:
+          open === null ? (
+            <Card testID="exercise-pane">
               <Text tone="muted">Choose an exercise to see it here.</Text>
-            ) : (
+            </Card>
+          ) : (
+            <Stack testID="exercise-pane">
               <ExerciseDetailView
                 key={open}
                 id={open}
@@ -114,9 +122,8 @@ export default function ExerciseList(): React.JSX.Element {
                   setOpen(null)
                 }}
               />
-            )}
-          </Card>
-        ),
+            </Stack>
+          ),
         chosen: open,
       }}
     >

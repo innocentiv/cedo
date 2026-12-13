@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
-import { PlanSave } from './workout.ts'
+import { PlanSave } from './plan-input.ts'
 
 /**
  * Every field of a plan teaches the model what it means (docs/07-mcp.md, "A plan teaches its own

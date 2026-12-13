@@ -1,22 +1,27 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
+import { GROUP_ROLE_LABELS, type GroupMembership } from '@cedo/contract'
 import {
+  Avatar,
   Button,
+  Card,
   Empty,
   Field,
   FormError,
   Input,
-  ListRow,
+  List,
   Loaded,
+  Row,
   Screen,
   Stack,
   Text,
 } from '../../../../src/ui/index.ts'
 import { useCreateGroup, useGroups } from '../../../../src/api/queries.ts'
 import { useSubmit } from '../../../../src/lib/use-submit.ts'
+import { useGoBack } from '../../../../src/lib/use-go-back.ts'
 
 export default function Groups(): React.JSX.Element {
-  const router = useRouter()
+  const goBack = useGoBack('/settings')
   const groups = useGroups()
   const create = useCreateGroup()
   const { submit, busy, error } = useSubmit()
@@ -30,7 +35,7 @@ export default function Groups(): React.JSX.Element {
   }
 
   return (
-    <Screen title="Groups" testID="groups-screen">
+    <Screen onBack={goBack} title="Groups" testID="groups-screen">
       <Text tone="muted">
         Everything you own belongs to a group. Your personal one is private; shared groups let other
         people read or edit what is in them.
@@ -41,38 +46,50 @@ export default function Groups(): React.JSX.Element {
           data.length === 0 ? (
             <Empty title="No groups" testID="groups-empty" />
           ) : (
-            <Stack gap="sm" testID="group-list">
-              {data.map((group) => (
-                <ListRow
-                  key={group.id}
-                  title={group.name}
-                  subtitle={
-                    group.kind === 'personal'
-                      ? 'Personal'
-                      : `Shared · ${group.memberCount} ${group.memberCount === 1 ? 'member' : 'members'}`
-                  }
-                  trailing={group.role}
-                  onPress={() => {
-                    router.push(`/settings/groups/${group.id}`)
-                  }}
-                  testID={`group-row-${group.id}`}
-                />
-              ))}
-            </Stack>
+            <Card list>
+              <List testID="group-list">
+                {data.map((group) => (
+                  <GroupRow key={group.id} group={group} />
+                ))}
+              </List>
+            </Card>
           )
         }
       </Loaded>
 
       <Field label="New group">
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input value={name} onChangeText={setName} placeholder="Squad" testID="group-name" />
           </Stack>
-          <Button title="Create" onPress={add} busy={busy} testID="create-group" />
+          <Button title="Create" icon="add" onPress={add} busy={busy} testID="create-group" />
         </Stack>
       </Field>
 
       <FormError message={error} testID="groups-error" />
     </Screen>
+  )
+}
+
+/** A group of yours: its initial, its name, whether it is shared and with how many, your role. */
+function GroupRow({ group }: { readonly group: GroupMembership }): React.JSX.Element {
+  const router = useRouter()
+  return (
+    <Row
+      lead={<Avatar name={group.name} />}
+      title={group.name}
+      nameTestID={`group-name-${group.id}`}
+      meta={
+        group.kind === 'personal'
+          ? ['Personal']
+          : ['Shared', `${group.memberCount} ${group.memberCount === 1 ? 'member' : 'members'}`]
+      }
+      trail={<Text tone="muted">{GROUP_ROLE_LABELS[group.role]}</Text>}
+      opens
+      onPress={() => {
+        router.push(`/settings/groups/${group.id}`)
+      }}
+      testID={`group-row-${group.id}`}
+    />
   )
 }

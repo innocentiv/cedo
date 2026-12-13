@@ -96,10 +96,48 @@ describe('what to do next', () => {
       workoutName: 'ABC',
       dayId: plan.days[1]?.id ?? '',
       dayName: 'B',
-      exercises: ['B lift'],
+      entries: [
+        {
+          entryId: plan.days[1]?.entries[0]?.id ?? '',
+          name: 'B lift',
+          tracking: 'weight_reps',
+          area: 'chest',
+          sets: 1,
+          target: { reps: 5, weightG: kgToG(60), reserve: null, durationS: null, distanceMm: null },
+        },
+      ],
+      muscleSets: [{ muscle: 'pectoralis_major', sets: 1 }],
     })
     await trainDay(alice, plan, 2)
     expect((await today(alice)).next?.dayName).toBe('A')
+  })
+
+  test("asks what the reader's target asks, not only what the plan says", async () => {
+    const made = await aThreeDayWorkout(alice)
+    await trainDay(alice, made, 0)
+    // Under a rule that moves weight, which a target set by hand needs.
+    const linear = await alice.wire(`/workouts/${made.id}/plan`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        days: made.days.map((day) => ({
+          id: day.id,
+          name: day.name,
+          entries: day.entries.map((entry) => ({
+            exerciseId: entry.exerciseId,
+            progression: { kind: 'linear', incrementG: kgToG(2.5) },
+            sets: [{ targetReps: 5, targetWeightG: kgToG(60) }],
+          })),
+        })),
+      }),
+    })
+    const plan = expectContract(Workout, linear.body)
+    const entryId = plan.days[1]?.entries[0]?.id ?? ''
+    const set = await alice.wire(`/workouts/${plan.id}/entries/${entryId}/target`, {
+      method: 'PUT',
+      body: JSON.stringify({ weightG: kgToG(65) }),
+    })
+    expect(set.status).toBe(200)
+    expect((await today(alice)).next?.entries[0]?.target.weightG).toBe(kgToG(65))
   })
 
   test('counts a session in progress as the day trained last, and says it is in progress', async () => {
@@ -159,7 +197,25 @@ describe('the week', () => {
     await finish(alice, (await start(alice)).id)
     expect((await today(alice)).week).toHaveLength(2)
     expect((await today(alice, weekFrom(60 * 60 * 1000))).week).toEqual([])
-    expect((await today(alice)).week[0]).toBe(first.startedAt)
+    expect((await today(alice)).week[0]?.startedAt).toBe(first.startedAt)
+  })
+
+  test('says what each session worked, for its day to be coloured by', async () => {
+    const lifted = await start(alice)
+    await alice.wire(`/sessions/${lifted.id}/logs`, {
+      method: 'POST',
+      body: JSON.stringify({
+        exerciseId: await anExercise(alice, 'Bench'),
+        weightG: kgToG(60),
+        reps: 5,
+      }),
+    })
+    await finish(alice, lifted.id)
+    await finish(alice, (await start(alice)).id)
+    expect((await today(alice)).week.map((s) => s.muscleSets)).toEqual([
+      [{ muscle: 'pectoralis_major', sets: 1 }],
+      [],
+    ])
   })
 
   test('is asked from a start of week, never assumed', async () => {

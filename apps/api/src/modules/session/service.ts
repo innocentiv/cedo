@@ -9,7 +9,7 @@ import {
 } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { setLogs, workoutSessions } from '../../db/schema.ts'
-import { visibleExercises } from '../../db/visible.ts'
+import { loggedExercises } from '../exercise/areas.ts'
 import { isForeignKeyRefusal, notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { type Training, own, sessionsOf } from '../coaching/training.ts'
@@ -117,34 +117,29 @@ export async function read(training: Training, id: string): Promise<WorkoutSessi
    * Every log is the caller's and is listed, each with its plan entry as the reader reaches it
    * (`setsIn`): a set whose entry is gone or out of reach reads `entryId: null`, as one logged
    * without a plan, which is how the server numbers it and rests after it — they read the same
-   * relation, so the screen's "N done", the next number and the rest cannot disagree. A LEFT JOIN
-   * for the exercise: its name and tracking mode come only while the reader can still see it —
-   * null after losing its group.
+   * relation, so the screen's "N done", the next number and the rest cannot disagree. Its
+   * exercise — name, tracking mode, area — comes only while the reader can still see it
+   * (`loggedExercises`): null after losing its group.
    */
-  const exercises = visibleExercises(training.reader)
   const sets = setsIn(training.reader, row)
-  const logs = await db
-    .select({ log: sets._.selectedFields, name: exercises.name, tracking: exercises.tracking })
-    .from(sets)
-    .leftJoin(exercises, eq(exercises.id, sets.exerciseId))
-    .orderBy(asc(sets.loggedAt), asc(sets.setIndex))
+  const logs = await db.select().from(sets).orderBy(asc(sets.loggedAt), asc(sets.setIndex))
+  const named = await loggedExercises(
+    training.reader,
+    logs.map((l) => l.exerciseId),
+  )
 
   // Judged only of what the reader can see: an exercise out of reach has no mode to judge it by.
-  const tracking = new Map(
-    logs.flatMap((l) => (l.tracking === null ? [] : [[l.log.exerciseId, l.tracking] as const])),
-  )
   const bests = personalBestsIn(
-    logs.map((l) => l.log),
-    await earlierBests(training, row.startedAt, [...tracking.keys()]),
-    (exerciseId) => tracking.get(exerciseId) ?? null,
+    logs,
+    await earlierBests(training, row.startedAt, [...named.keys()]),
+    (exerciseId) => named.get(exerciseId)?.tracking ?? null,
   )
   return toSession(
     row,
-    logs.map((l) => ({
-      log: l.log,
-      exercise:
-        l.name === null || l.tracking === null ? null : { name: l.name, tracking: l.tracking },
-      personalBest: bests.has(l.log.id),
+    logs.map((log) => ({
+      log,
+      exercise: named.get(log.exerciseId) ?? null,
+      personalBest: bests.has(log.id),
     })),
   )
 }

@@ -18,8 +18,11 @@ import { unique } from './screens/auth.ts'
 const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')].filter((e) => e.offsetParent != null)[0]`
 
 /**
- * `bun run gallery [--only <state>] [--layout mobile|desktop]` — every screen, in the states a
- * person actually meets, at a phone's width and a laptop's, to `.artifacts/gallery/`.
+ * `bun run gallery [--only <state>] [--layout mobile|desktop|narrow] [--out <dir>] [--before <dir>]` — every
+ * screen, in the states a person actually meets, at a phone's width and a laptop's, to
+ * `.artifacts/gallery/`, or to `.artifacts/<dir>` with `--out`. `--before` names an earlier gallery
+ * in `.artifacts/`, and `index.html` puts each of its frames beside the new one: a restyle is read
+ * state by state against what it replaced (docs/ux/2026-12-design-refresh-plan.md).
  *
  * `shot` renders one route for an account with nothing in it, cut at the fold. Judging how the app
  * LOOKS needs what it looks like in use: a plan of four days, weeks of history behind it, a session
@@ -33,15 +36,26 @@ const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')
  * trend look like weeks of training rather than one afternoon.
  */
 
-const OUT = join(import.meta.dir, '..', '..', '..', '.artifacts', 'gallery')
-const LAYOUTS: Readonly<Record<string, Layout>> = { mobile: 'phone', desktop: 'desktop' }
+const ARTIFACTS = join(import.meta.dir, '..', '..', '..', '.artifacts')
+const LAYOUTS: Readonly<Record<string, Layout>> = {
+  mobile: 'phone',
+  desktop: 'desktop',
+  narrow: 'narrow',
+}
 const MAX_FRAMES = 6
 
 const args = Bun.argv.slice(2)
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined
-const layoutArg = args.includes('--layout') ? args[args.indexOf('--layout') + 1] : undefined
-const layouts = Object.entries(LAYOUTS).filter(
-  ([name]) => layoutArg === undefined || name === layoutArg,
+/** The value after a flag, or nothing when it is not given. */
+const flag = (name: string): string | undefined =>
+  args.includes(name) ? args[args.indexOf(name) + 1] : undefined
+const only = flag('--only')
+const layoutArg = flag('--layout')
+const outName = flag('--out') ?? 'gallery'
+const before = flag('--before')
+const OUT = join(ARTIFACTS, outName)
+// The sidebar's narrowest width only when asked: every other run is phone beside laptop.
+const layouts = Object.entries(LAYOUTS).filter(([name]) =>
+  layoutArg === undefined ? name !== 'narrow' : name === layoutArg,
 )
 
 // ---------------------------------------------------------------------------------------------
@@ -55,9 +69,15 @@ interface World {
   readonly squatId: string
   readonly customId: string
   readonly clubId: string
+  /** A group of Sam's own, with Dana in it: one they manage, members removable. */
+  readonly homeId: string
+  /** The coach's plan in their club, which Sam reads. */
+  readonly coachPlanId: string
   /** Sam, as their coach reads them (#30). */
   readonly athleteId: string
   readonly coach: Credentials
+  /** Someone just signed up: no plan yet. */
+  readonly newcomer: Credentials
 }
 
 interface Credentials {
@@ -328,6 +348,8 @@ async function seed(): Promise<World> {
   // A coach's club Sam belongs to and shares training with, with a plan of the coach's in it.
   const coachName = unique('dana')
   const coach = await signUp(coachName, 'Dana Okafor')
+  const newcomerName = unique('robin')
+  await signUp(newcomerName, 'Robin Vale')
   const club = await coach.api.groups.create({ name: 'Northside Barbell Club' })
   await coach.api.groups.addMember(club.id, { username, role: 'reader' })
   const coachPlan = await coach.api.workouts.create({ name: 'Squat Cycle — Peaking', notes: null })
@@ -340,6 +362,9 @@ async function seed(): Promise<World> {
     }),
   )
   await coach.api.workouts.transfer(coachPlan.id, { toGroupId: club.id })
+  // A group of Sam's own, where their plans could go: the plan's menu offers it. Dana reads it.
+  const home = await api.groups.create({ name: 'Home gym' })
+  await api.groups.addMember(home.id, { username: coachName, role: 'reader' })
   await api.groups.setSharing(club.id, { sharesTraining: true })
   await api.tokens.create({ name: 'Claude', expiresInDays: null })
   // A gym of their own (#34): dumbbells that go 2 kg at a time, a rack, a bar, a cable column.
@@ -382,8 +407,11 @@ async function seed(): Promise<World> {
     squatId: at('Barbell Back Squat'),
     customId: custom.id,
     clubId: club.id,
+    homeId: home.id,
+    coachPlanId: coachPlan.id,
     athleteId: sam.id,
     coach: { username: coachName, password: `${coachName}-password` },
+    newcomer: { username: newcomerName, password: `${newcomerName}-password` },
   }
 }
 
@@ -415,6 +443,31 @@ async function startToday(page: Page, world: World): Promise<string> {
             count(*) over () as last from set_logs where session_id = ${session.id}) o
     where l.id = o.id`
   await db.close()
+  return session.id
+}
+
+/** A day of the plan begun, nothing logged yet. */
+async function startDay(page: Page, world: World, at: number): Promise<string> {
+  const api = await page.client()
+  const day = (await api.workouts.get(world.planId)).days[at]
+  if (day === undefined) throw new Error(`The plan has no day ${String(at + 1)}`)
+  return (await api.sessions.start({ workoutId: world.planId, dayId: day.id })).id
+}
+
+/** A session without a plan, a set of squats in. */
+async function startAdHoc(page: Page, world: World): Promise<string> {
+  const api = await page.client()
+  const session = await api.sessions.start({ workoutId: null, dayId: null })
+  await api.sessions.logSet(session.id, {
+    exerciseId: world.squatId,
+    entryId: null,
+    weightG: kgToG(60),
+    reps: 8,
+    reserve: 3,
+    durationS: null,
+    distanceMm: null,
+    isWarmup: false,
+  })
   return session.id
 }
 
@@ -483,7 +536,7 @@ async function photograph(page: Page, layout: string, state: string): Promise<vo
     await page.evaluate(`${marked}.forEach((s) => { s.scrollTop = ${i} * (s.clientHeight - 120) })`)
     await Bun.sleep(150)
     const name = `${layout}/${state}${count > 1 ? `-${i + 1}` : ''}`
-    await page.screenshot(`gallery/${name}`)
+    await page.screenshot(`${outName}/${name}`)
     frames.push(`${name}.png`)
   }
   await page.evaluate(
@@ -535,6 +588,14 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
 
   await show(page, '/workouts', 'workouts-screen')
   await snap('04-workouts')
+  await page.click('[data-testid="workout-scope"]')
+  await page.waitFor('workout-scope-sheet')
+  await snap('04b-workouts-scope')
+  await page.click('[data-testid="workout-scope-all"]')
+  await page.until(
+    async () => await page.shown('workout-scope-sheet'),
+    (open) => !open,
+  )
   await show(page, `/workouts/${world.planId}`, 'workout-detail-screen')
   await snap('05-workout-outline')
   // An entry's settings: a sheet on a phone, the panel beside the outline on a desktop (#26).
@@ -542,8 +603,17 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.waitFor('plan-entry-0-0')
   await snap('06-workout-entry')
   // A double ramping its reps in reserve by set, then Change open on it (ADR-0026).
+  // Gone before the next tap: closing hands focus back to the row that opened it, which scrolls.
+  const closeEntry = async () => {
+    if (!(await page.shown('entry-sheet'))) return
+    await page.click('[data-testid="entry-sheet-close"]')
+    await page.until(
+      async () => await page.shown('entry-sheet'),
+      (open) => !open,
+    )
+  }
   const entry = async (line: string, state: string) => {
-    if (await page.shown('entry-sheet')) await page.click('[data-testid="entry-sheet-close"]')
+    await closeEntry()
     await page.click(`[data-testid="plan-line-${line}"]`)
     await page.waitFor(`plan-entry-${line}`)
     await snap(state)
@@ -555,10 +625,40 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await page.click('[data-testid="plan-entry-0-1-change-cancel"]')
   // Manual: a top set and its back-offs, a line each.
   await entry('1-0', '06d-workout-entry-manual')
-  if (await page.shown('entry-sheet')) await page.click('[data-testid="entry-sheet-close"]')
+  await closeEntry()
   await page.click('[data-testid="add-entry-0"]')
   await page.waitFor('exercise-picker')
   await snap('07-workout-edit-picker')
+  // Searched, and one picked: its row counts its place, Add how many.
+  await page.fill('picker-search', 'curl')
+  // The library's rows are there before the search answers: wait for a curl among them.
+  const curl = await page.until(
+    async () =>
+      String(
+        await page.evaluate(
+          `[...document.querySelectorAll('[data-testid^="picker-row-"][data-testid$="-name"]')].find((e) => e.innerText.includes('Curl'))?.dataset.testid.slice(0, -'-name'.length) ?? ''`,
+        ),
+      ),
+    (row) => row !== '',
+  )
+  await page.click(`[data-testid="${curl}"]`)
+  await snap('07b-add-to-day-search')
+  await page.click('[data-testid="exercise-picker-back"]')
+  await page.waitFor('plan-line-0-0')
+  await page.click('[data-testid="workout-menu-open"]')
+  await page.waitFor('workout-menu')
+  await snap('07c-workout-menu')
+  await page.click('[data-testid="workout-menu-close"]')
+  // The coach's plan, which Sam reads: their own next session is still theirs to change.
+  await show(page, `/workouts/${world.coachPlanId}`, 'workout-detail-screen')
+  await page.waitFor('plan-line-0-0')
+  await snap('07d-workout-shared')
+  await entry('0-0', '07e-workout-entry-read')
+  await closeEntry()
+  // A plan just made: its name, and no day yet.
+  const fresh = await (await page.client()).workouts.create({ name: 'Summer block', notes: null })
+  await show(page, `/workouts/${fresh.id}`, 'workout-detail-screen')
+  await snap('07f-workout-new')
 
   await show(page, '/exercises', 'exercises-screen')
   await snap('08-exercises')
@@ -615,6 +715,8 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('14-groups')
   await show(page, `/settings/groups/${world.clubId}`, 'group-detail-screen')
   await snap('15-group-detail')
+  await show(page, `/settings/groups/${world.homeId}`, 'add-member')
+  await snap('15b-group-yours')
   await show(page, '/settings/tokens', 'tokens-screen')
   await snap('16-tokens')
   await show(page, '/settings/connect', 'connect-screen')
@@ -639,6 +741,20 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('18b-session-fix-set')
   await page.evaluate(`${FIRST_SET}.click()`)
 
+  // Upper A: a superset in the day, and the pull-up's logger, assistance asked (#42).
+  const upper = await startDay(page, world, 1)
+  await show(page, `/today/session/${upper}`, 'session-screen')
+  await page.click('[data-testid="up-next-3"]')
+  await page.waitFor('log-entry-3')
+  await snap('18c-session-superset-and-bodyweight')
+  await (await page.client()).sessions.remove(upper)
+  // A session without a plan: what was picked, logged as it goes.
+  const adHoc = await startAdHoc(page, world)
+  await show(page, `/today/session/${adHoc}`, 'session-screen')
+  await page.waitFor(`adhoc-${world.squatId}`)
+  await snap('18d-session-without-a-plan')
+  await (await page.client()).sessions.remove(adHoc)
+
   // Sam back at it, and their coach reading along (#30).
   await startToday(page, world)
   await (await page.client()).auth.logout()
@@ -650,6 +766,10 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await show(page, `/athletes/${world.athleteId}`, athlete)
   await page.waitFor('athlete-training-now', 15_000)
   await snap('20-athlete')
+  // The session they are in, as their coach reads it while they train: the sets so far.
+  await page.click('[data-testid="athlete-training-now"]')
+  await page.waitFor('athlete-session-screen', 15_000)
+  await snap('20b-athlete-training-now')
   await show(page, `/athletes/${world.athleteId}/sessions/${sessionId}`, 'athlete-session-screen')
   await snap('21-athlete-session')
   await show(
@@ -659,23 +779,46 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   )
   await page.waitFor('exercise-trend', 15_000)
   await snap('22-athlete-exercise')
+
+  // Someone just signed up: no plan yet, and the way to make one.
+  await (await page.client()).auth.logout()
+  await signIn(page, world.newcomer)
+  await show(page, '/workouts', 'workouts-screen')
+  await snap('04c-workouts-empty')
 }
 
-function index(): string {
+/** The frames of `--before` that exist, by their name: the same state drawn before. */
+async function framesBefore(): Promise<ReadonlySet<string>> {
+  if (before === undefined) return new Set()
+  const names = shots.flatMap((s) => s.frames)
+  const found = await Promise.all(
+    names.map(async (f) => ((await Bun.file(join(ARTIFACTS, before, f)).exists()) ? f : null)),
+  )
+  return new Set(found.filter((f) => f !== null))
+}
+
+function index(old: ReadonlySet<string>): string {
   const states = [...new Set(shots.map((s) => s.state))].toSorted()
-  const column = (state: string, layout: string) =>
-    (shots.find((s) => s.state === state && s.layout === layout)?.frames ?? [])
-      .map((f) => `<img src="${f}" loading="lazy">`)
-      .join('')
+  const images = (frames: readonly string[], from = '') =>
+    frames.map((f) => `<img src="${from}${f}" loading="lazy">`).join('')
+  const column = (state: string, layout: string) => {
+    const frames = shots.find((s) => s.state === state && s.layout === layout)?.frames ?? []
+    const was = frames.filter((f) => old.has(f))
+    const now = `<div class="col ${layout}">${images(frames)}</div>`
+    return before === undefined
+      ? now
+      : `<div class="col ${layout} before">${images(was, `../${before}/`)}</div>${now}`
+  }
   return `<!doctype html><meta charset="utf-8"><title>cedo gallery</title>
 <style>body{background:#111;color:#ddd;font:14px system-ui;margin:24px}h2{margin:40px 0 8px}
 .row{display:flex;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:8px}
-.mobile img{width:280px}.desktop img{width:820px}img{border:1px solid #333}</style>
-<h1>cedo — every screen, mobile and desktop</h1>
+.mobile img{width:280px}.desktop img{width:820px}img{border:1px solid #333}
+.before{opacity:.85}.before img{border-color:#664}.row{flex-wrap:wrap}</style>
+<h1>cedo — every screen, mobile and desktop${before === undefined ? '' : `, beside ${before}`}</h1>
 ${states
   .map(
     (state) =>
-      `<h2>${state}</h2><div class="row"><div class="col mobile">${column(state, 'mobile')}</div><div class="col desktop">${column(state, 'desktop')}</div></div>`,
+      `<h2>${state}</h2><div class="row">${column(state, 'mobile')}${column(state, 'desktop')}</div>`,
   )
   .join('\n')}`
 }
@@ -690,16 +833,25 @@ for (const [name, layout] of layouts) {
   console.log(`${name} (${layout})`)
   try {
     await withApp(
-      `gallery/${name}/00-login`,
+      // Not named for a frame: the harness saves the page it ends on under this name, which was
+      // /kit's, over the login screen's own photograph.
+      `${outName}/${name}/front-door`,
       async (page) => {
         await page.goto('/login')
         await page.waitFor('login-screen')
         await photograph(page, name, '00-login')
+        await page.goto('/register')
+        await page.waitFor('register-screen')
+        await photograph(page, name, '00b-register')
+        // The kit's parts, read against docs/design/mocks/design-kit.html.
+        await page.goto('/kit')
+        await page.waitFor('kit-screen')
+        await photograph(page, name, '00-kit')
       },
       { layout },
     )
     const world = await seed()
-    await withApp(`gallery/${name}/last`, async (page) => await walk(page, name, world), {
+    await withApp(`${outName}/${name}/last`, async (page) => await walk(page, name, world), {
       layout,
     })
   } catch (error) {
@@ -707,7 +859,7 @@ for (const [name, layout] of layouts) {
     console.error(error instanceof Error ? error.message : String(error))
   }
 }
-await Bun.write(join(OUT, 'index.html'), index())
-console.log(`\n${shots.length} states → ${join('.artifacts', 'gallery', 'index.html')}`)
+await Bun.write(join(OUT, 'index.html'), index(await framesBefore()))
+console.log(`\n${shots.length} states → ${join('.artifacts', outName, 'index.html')}`)
 await stopSharedApi()
 process.exit(failed ? 1 : 0)

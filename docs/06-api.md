@@ -195,10 +195,13 @@ cache entry is invalidated after them, not overwritten. The day, with the workou
 whatever the plan's size (`n1.test.ts`, and the perf hot path).
 
 `GET /today` (#25) answers the first screen the same way: the session in progress, the next day of
-the current workout with its exercises' names, and when each session of the week started. The app
-says where its week starts (`weekStart`, in the reader's own time); the server cannot know. History
-rows (`GET /sessions`) count the personal bests each session set, judged as the session's own read
-judges them — walked over the page in a fixed number of reads, whatever its size (`page-bests.ts`).
+the current workout — each entry with its area, its working sets and the reader's target, as the
+plan editor reads targets, and what the day works per muscle — and each session of the week, when it
+started and what it worked. The app says where its week starts (`weekStart`, in the reader's own
+time); the server cannot know. History rows (`GET /sessions`) count the personal bests each session
+set, judged as the session's own read judges them, and what it worked per muscle (`muscleSets`,
+ADR-0033) — each walked over the page in a fixed number of reads, whatever its size
+(`page-bests.ts`, `totals.ts`).
 
 ## The route list lives in the spec, not here
 

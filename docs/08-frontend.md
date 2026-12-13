@@ -49,7 +49,8 @@ app/_layout.tsx              ErrorBoundary > SafeAreaProvider > QueryClient > Au
 app/index.tsx                the only cold-start redirect
 app/(auth)/_layout.tsx       bounces a signed-in visitor out
 app/(auth)/login.tsx  register.tsx  server.tsx (native: which server, first)
-app/(app)/_layout.tsx        the signed-in shell: bottom bar on phone, sidebar on tablet
+app/(app)/_layout.tsx        the signed-in shell: the dock on a phone, the sidebar on a tablet
+app/kit.tsx                  the design kit, drawn by the app's own parts; linked from nowhere
 
 app/(app)/today/            index · session/[id]        the live logging screen
 app/(app)/workouts/         index · [id]/index · [id]/edit
@@ -57,7 +58,26 @@ app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
 app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
 
-src/ui/                      the entire visual vocabulary
+src/ui/                      the entire visual vocabulary: tokens.ts, type-scale.ts, text.tsx, meta.tsx, prose.tsx,
+                             folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
+                             grouped by what it is, so a new part has one obvious home:
+src/ui/art/                  the design's art, compiled from assets/design/ (*.generated.ts), and
+                             what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
+                             body-map.tsx, muscle-bars.tsx, muscle-shares.tsx, mark.tsx,
+                             week-day.tsx, brand.tsx, thumbnail.tsx, meter.tsx (how much against the
+                             most), progress-trend.tsx (an exercise's bars), avatar.tsx
+src/ui/layout/               screen, header, stack, columns, card, well, area-block, section, sheet, the shell (shell, dock,
+                             sidebar), and the states
+                             that are not content: loaded, feedback, error-boundary
+src/ui/controls/             button, nav-button, confirm- and remove-button, chips, choice,
+                             input, number-input, use-focus, growing- and
+                             dimension-input, done-bar, stepper, timer-button, filters,
+                             video-player
+src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options,
+                             muscle-load-row; set-row (a finished session's set), stats; setting
+                             (a setting in a card of them)
+src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
+  library/                   of their own: the logger, the entry editor, the pickers
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
                              session-queries.ts (a session's writes and its offline queue),
                              athlete-queries.ts (a coach's reads of an athlete's training),
@@ -70,10 +90,14 @@ src/auth/                    session.ts and server.ts (+ their unit tests), auth
                              end is told)
 src/pwa/                     shell-cache.ts (+ its unit test), service-worker.ts, register.ts
 src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ its unit test), forms,
-                             pickers, ownership-line.tsx, duplicate-into-my-group.tsx, and each
-                             screen's parts: the workout's, Today's, Progress's, a workout's
+                             pickers, placement.tsx, duplicate-into-my-group.tsx, and each
+                             screen's parts: the workout's (its menu, workout-menu.tsx; where an
+                             entry opens, entry-place.tsx), Today's, Progress's, a workout's
                              outline, an exercise's (exercise-detail.tsx, exercise-about.tsx,
-                             exercise-media.tsx), the desktop sidebar's (sidebar.tsx), an
+                             exercise-media.tsx), the shell's (shell-start.tsx: what the start
+                             button does; shell-place.ts: where the dock and the sidebar show;
+                             sidebar.tsx: its head and foot), Settings' sections: the account's
+                             (account-settings.tsx) and the device's (device-settings.tsx), an
                              athlete's, read by their coach (athlete.tsx); chime.ts and
                              chime-tone.ts (+ its unit test: the rest's end's sound),
                              rest-alert-kind.ts and rest-alert.ts (+ their
@@ -83,6 +107,8 @@ src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ it
                              hermes-builtins.ts (+ its unit test)
 modules/rest-alert/          the app's own native module: a rest's countdown, and its alarm
 targets/rest-countdown/      the widget extension drawing a rest's countdown on the Lock Screen
+scripts/design-assets.ts     compiles assets/design/ to src/ui/art/*.generated.ts (+ its test:
+                             fresh, and complete against the contract) — ADR-0035
 scripts/chime-wav.ts         renders assets/chime.wav, the native chime, and rest-alarm.wav, the
                              alarm's, from chime-tone.ts
 e2e/                         harness.ts, server.ts, shot.ts, routes.e2e.ts, journeys.e2e.ts,
@@ -91,14 +117,20 @@ e2e/                         harness.ts, server.ts, shot.ts, routes.e2e.ts, jour
 ```
 
 Each tab directory has its own `_layout.tsx` holding a `Stack`, so pushing a detail screen keeps the
-tab bar and the back gesture. A route that is **not** a `TabTrigger` in `app/(app)/_layout.tsx` is
+tab's history and the back gesture. A route that is **not** a `TabTrigger` in `app/(app)/_layout.tsx` is
 unreachable under the headless tabs navigator — which is why live logging sits under `today/` rather
 than at a top-level `log/`.
 
 ### One navigator, two arrangements
 
-The shell uses the headless `Tabs` from `expo-router/ui`, so the chrome is ours: the same four
-triggers render as a bottom bar under 768px and a left sidebar above it. Swapping between two
+The shell uses the headless `Tabs` from `expo-router/ui`, so the chrome is ours: the same triggers
+render as the dock under 768px and a left sidebar above it (`ShellFrame`, `Dock`, `Sidebar`).
+The dock is on a tab's top screen only (`docked`, `src/lib/shell-place.ts`): a pushed screen has
+its Back instead, as the design has it. The sidebar is everywhere but the session running (`ownsTheApp`). Settings is a
+trigger never drawn (`Unshown`), reached from Today's header on a phone and from the sidebar's
+foot above it. The start button beside the tabs — the dock's yellow square, the sidebar's
+wide band — says what it would do from Today's read (`useShellStart`): resume the session in
+progress, its clock running, or start the next day, or choose a workout. Swapping between two
 different navigators on a width change would remount every screen and throw away scroll position and
 half-typed input mid-resize.
 
@@ -119,47 +151,61 @@ on:
 | Primitive | For |
 | --- | --- |
 | `Screen` | the outermost element of every route: safe area, background, padding, optional footer. Under a status bar its title sits just below it; nothing scrolls under the clock, where iOS 26+ blurs the page (#61) |
-| `Stack` | every layout. There is no other container |
-| `Text` | all text. Variants `title` / `heading` / `body` / `label` / `caption` / `mono`, and `wordmark` — the product's name, under its mark |
-| `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL |
-| `NavItem` | one tab of the shell's tab bar or sidebar — used only by `app/(app)/_layout.tsx` |
-| `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
-| `PinButton` | pinning what you can see, for its list's "Pinned" filter: a star, filled in the accent while pinned, small on the line saying which group it is in |
-| `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge |
-| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
+| `Stack` | every layout. There is no other container. Its `gap` is one of four — `tight`, `label`, `group`, `section` — and a part inside it has no margin of its own (ADR-0034) |
+| `Text` | all text. Variants `title` / `titleCompact` / `heading` / `rowTitle` / `body` / `label` / `fieldLabel` / `meta` / `caption` / `mono` / `button`; `code`, something to copy exactly — a token, an address, a client's configuration — in Menlo, where the numeral face ran `--` into a dash; `tab` and `sideTab`, a tab's word in the dock and the sidebar; `clock`, a running session's on the start button; `initial`, in the account's circle; and `wordmark` — the product's name, under its mark |
+| `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact` or `regular` — Log is 48 like every control (ADR-0033); `value` puts numerals at its far end |
+| `TopHeader`, `PushedHeader` | a screen's head, drawn by `Screen` from its `title`, `action` and `onBack`: a tab's top screen has its title large and its buttons at the right, no back; a screen pushed onto it has Back and its title smaller |
+| `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
+| `ConfirmButton` | every action that cannot be taken back — delete, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap; one at a row's end — revoking a token, removing a member — is a `RemoveButton` |
+| `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge, the latest bar in chalk; drawn on the history's card |
+| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51). A `DimensionInput`'s `label` is `null` where a column's heading says it: an item's weights under From, Step and To; its `placeholder` says what empty means, "No cap", and `said` names it aloud, "Dumbbells, from kg" |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
-| `Card`, `ListRow` | the one row shape every list uses |
+| `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list; `box` boxes one on its own — a step of the session's day, ringed in chalk while in focus, or a set logged, lined. `List` draws the rules between rows — `spaced` when each is a group of its own, what needs attention by kind; `Meta` is a line of separate pieces, never joined with " · " |
+| `Setting` | a setting in a card of them, on Settings: its glyph — its place kept without one, so every name in the card keeps one edge — its name and what it does, a value read at its end (the server's version), and what sets it under its name: a choice, a field |
+| `Card` | a surface on the floor — `title` heads it (with an `aside` at its end, a `hint` under it); `list` when it holds a `List`, its rows edge to edge |
+| `PlanCard` | a plan in the list: a card that opens it, its name, its meta, and its areas' mix — ringed in red when the server would refuse it |
+| `Section` | a part of a screen: its heading, a muted line under it, an action at the heading's end |
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
-| `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar of equal segments (`segmented`, the look reps in reserve set) |
+| `Segmented` | one choice whose options all fit one line — a few short ones, or many tiny ones: the progression rule, a superset's letter or none, a day of five, reps in reserve. One bar, its segments inset in it, the chosen one a chalk pill with ink on it (`SEGMENTED`) |
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
-| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit, a ▾ — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest (`segmented`, the look reps in reserve shares), filled while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
+| `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest, inset in the bar as a `Choice`'s segments are, chalk with ink while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
-| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips |
-| `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content" |
+| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips. Without `onPress`, a tag read, not chosen: what an exercise needs; an `icon` before the label of one that adds, a shortcut's plus |
+| `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content"; `Empty` `card`, a heading and its detail on a card: no plan yet |
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
-| `ExerciseRow`, `MuscleFilter` | an exercise in a list — picture, name, main muscles — and narrowing a list to one muscle, chosen from a grid by region |
-| `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before |
-| `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in |
-| `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — Today's date on a phone; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
+| `ExerciseRow`, `MuscleFilter` | an exercise in a list — its area's tile, name, main muscles, the small body map — and narrowing a list to one muscle, chosen from a grid by region |
+| `VideoPlayer` | an exercise's video, played in place once tapped, never fetched before: its picture with a play mark, or — `look="button"`, how to do it mid-set — Watch the video in a well, no picture fetched |
+| `SidebarName`, `SidebarAccount` | a desktop sidebar's head — the mark and the product's name — and foot — who is signed in, their initial in a circle |
+| `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
-| `RemoveButton` | removing a day or an entry from a plan edited in place: the bin, asked twice |
-| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop |
-| `Icon`, `IconButton` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin (★), transfer (⇄) — named aloud by its label; `small` beside a line of caption text, its touch area still a full control; `busy`, inert, while what it did is in flight |
-| `Screen` `onBack` | a way back beside the title, on a screen reached from another with no other way out |
+| `RemoveButton` | removing a day or an entry from a plan edited in place, a weigh-in, a group's member: the minus, asked twice — or, given a `title`, a small button of its own at a row's end, asked twice there: a token's Revoke |
+| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop; `floor` when it holds cards as a page does — an exercise over the library (not drawn on `/kit`: a sheet is over a screen, not in one) |
+| `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); boxed — 44 square, a line round it, the glyph in chalk, or red for `tone="danger"`; `busy`, inert, while what it did is in flight |
+| `Screen` `onBack`, `action` | `onBack` makes a screen pushed onto its tab: `PushedHeader`, Back beside a smaller title — it has no dock on a phone, and an installed app no browser Back. Without it, a tab's top screen: `TopHeader`. `action` is the header's own buttons at its right — Today's Settings on a phone. A screen with no dock under it keeps the home indicator's inset clear (`useBottomInset`) |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
-| `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side. A screen whose body is the two columns uses `Screen` `columns` instead |
+| `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side; `stacked`, one column whatever the width — an athlete's review, in the pane already beside the athletes. A screen whose body is the two columns uses `Screen` `columns` instead |
 | `Thumbnail` | a picture of a movement: a video's thumbnail, an uploaded image |
-| `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `LOG_CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
+| `Avatar` | someone, or a group, before their name: its initial in a disc — who is signed in, an athlete in a list, a group and its members |
+| `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
+| `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
+| `AreaBlock` | the session's block: its header and the exercise in focus on the area's colour, in ink — the card's neutral ground when nothing is in focus. On a phone it bleeds to the edges and scrolls with the page |
+| `Mark`, `WeekDay` | a set's mark — to do, next, done, a best, waiting — and a day of the week's strip |
+| `TimerButton` | the rest after a set: outlined, its glyph, the clock, +30 s at the far end, a chalk bar of what is still to run |
+| `Well` | something read inside a card or a sheet, sunk in the floor's colour: a workout's notes in the session's menu, a cue |
+| `Stats`, `MuscleBars`, `MuscleShares` | what something came to, side by side and ruled; the muscles most worked, a bar each; what an exercise works, the body beside each muscle's share — or, `bars`, over each muscle and its bar, on the exercise's page |
+| `SetRow` | a set of a finished session: which it was, the effort large, its reserve, a best's trophy; ringed while open to be fixed |
+| `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
+| `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |
 | `useAppFonts()` | the bundled faces `font` names, loaded beside the app at its root — never waited for |
-| `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches |
+| `useLayout()`, `TABLET_MIN_WIDTH` | the only layout branch: `'phone' | 'tablet'`, and where it switches. Inside the kit, `useSideBySide()` (`SIDE_BY_SIDE_MIN_WIDTH`, 1024) says whether two columns have room beside the sidebar: from 768 to 1024 a screen's side stands under its main, as the 768 mocks draw it, while a pane stays beside its list |
 
 `src/ui/index.ts` exports only what some screen imports, and `bun run deadcode` fails on a name in it
 no screen does. A primitive above that no screen uses is not in the barrel:
-- `OptionGrid`, `CompactField`, `Icon` and every token but `color`, `space` and
-  `HOME_INDICATOR_OVERLAP` are imported inside `src/ui/` from their own files.
+- `OptionGrid`, `CompactField`, `BrandHeading` and every token are imported inside `src/ui/` from
+  their own files.
 - `Segmented` and `Select` are drawn only by the `Choice` in their own file, so a screen asks for a
   `Choice`.
 - `FilterTrigger` is drawn only by `FilterSheet`, and `BrandMark` only beside `BrandHeading` and
@@ -168,16 +214,19 @@ no screen does. A primitive above that no screen uses is not in the barrel:
 Each one joins the barrel, exported from its file again, when a screen first needs it.
 
 Composites are here rather than in a screen, because each is used from more than one place or
-would otherwise be copied: `MusclePicker`, `EquipmentPicker` (what an exercise needs, by group,
+would otherwise be copied: `MusclePicker` (on a card: the body lit as muscles are chosen, the area it
+will be shown as, the total, a `MuscleLoadRow` a chosen muscle — its name, its load in percent, the
+minus taking it off — then every muscle by name), `EquipmentPicker` (what an exercise needs, by group,
 or nothing — none chosen is undescribed, #33), `EntryEditor` (one plan entry's fields, opened from its
 line in a workout's outline, #26), and the
-workout's (#24) — `FocusLogger` (the exercise in focus: its `SetMarks`, the next set's `Stepper`s,
-one Log button, and the reserve asked before it), `AfterSet` (in Log's place once a set is logged,
-#63: Undo, the rest's countdown and Skip, "Tell me when rest is over" while nothing tells the
+workout's (#24) — `FocusHeading` and `SetMarks` (the exercise in focus, atop the session's `AreaBlock`
+in its area's colour), `FocusLogger` (the next set's `Stepper`s side by side, the reserve asked
+before it, and one Log button saying what it logs), `AfterSet` (in Log's place once a set is logged,
+#63: Undo, the rest's countdown — an outlined `TimerButton`, its chalk bar what is still to run —
+and Skip, "Tell me when rest is over" while nothing tells the
 phone a rest's end, #39, and `LastSet` under them — the set just logged, a best, its reserve as
-said), `UpNext`
-and `AddRow`,
-`SessionHeader` and `ReturnBar`; and Today's (#25) — `WeekStrip`, a week's days as the contract's
+said), `UpNext` (the day, a box per entry);
+and Today's (#25) — `WeekStrip`, a week's days as the contract's
 `weekStrip` gives them. They are still presentational — the rules they render (loads
 summing to 100, which inputs a tracking mode implies, what a progression rule contains, which set
 is next, where the focus goes, whose rest runs, what a set is called) all live in `@cedo/contract`:
@@ -239,9 +288,13 @@ of the device cannot send the focus back to a set already done. The server dates
 arrives, so its rest starts again then (#67).
 
 A composite that reads through a query hook is not presentational, so it lives in `src/lib/`
-instead: the exercise picker, and `OwnershipLine` — one quiet line under an exercise's or a
-plan's name, on both detail screens: which group it is in, then its pin and Transfer to group as
-glyphs (★, ⇄), both rarely used, the transfer's choice opening under the line. Where it may go is the server's `canTransferInto`, not a rule
+instead: the exercise picker, and `ExerciseHead` — an exercise's head: its area's tile beside its
+area, how it is measured, which group it is in and whether it is pinned, then Edit, Pin and
+Transfer as buttons, the transfer's choice opening under them; its first part, what the exercise
+is (`ExerciseIdentity`), heads an athlete's history of it too, with whose it is in place of the
+group. A plan says where it is under its name and
+keeps the pin and the transfer in its menu (`PlanMenu`); both take the same choice of groups
+(`TransferChoice`). Where it may go is the server's `canTransferInto`, not a rule
 of its own; a plan the target group could not read is refused by the server, which says why. And
 `DuplicateIntoMyGroup`, which a reader is offered on both detail screens in place of Edit. It makes
 a copy in their own group and opens the copy's editor. A refusal is the server's, shown beside the
@@ -323,7 +376,8 @@ dumbbells, from 21 typed to 22 or 20 — stopping at their lightest and heaviest
 pre-filled with is the server's (`GET /sessions/:id/targets`): under a rule, the athlete's target —
 their latest step if it was taken against the prescription and rule as they stand, else the
 prescription (ADR-0026); on a manual entry, the plan's numbers for that
-set, with last time's set beside it; a warm-up, its own line's weight scaled by the working target,
+set, with last time's working sets beside it, a run at one weight said once (`Last time 6 × 90 kg,
+8, 7 × 80 kg`, the contract's `formatSets`); a warm-up, its own line's weight scaled by the working target,
 worked out as it is asked. Each is asked as it can be loaded (`setsOf`), and the target says when it
 sits at "your heaviest" — under a heavier plan, or trained up to it — or was raised to "your
 lightest". Beside it the logger says what moved it or held it,
@@ -412,8 +466,8 @@ there (#63).
   entry's progression alone.
 - **ⓘ** opens how to do it — cue, instructions, muscles, the video — without leaving the session.
 - **A session in progress takes over the app**: its own header — back, the day, the time since it
-  started, the menu, on one line — in place of the tab bar. Back leaves it in progress, and a bar on
-  every screen returns to it; only Finish ends it. Notes and Finish are in the menu, Finish asked
+  started, the menu, on one line — in place of the dock or the sidebar. Back leaves it in progress,
+  and the start button, from any tab, says Resume and returns to it; only Finish ends it. Notes and Finish are in the menu, Finish asked
   twice, and notes kept as the menu closes — no Save; above them, the workout's own notes, read
   only, so a bad day's rule is found on the bad day (#51); once every prescribed set is logged, Finish takes the Log
   button's place, and finishing shows the session's summary. A personal best is marked on the set as
@@ -428,24 +482,30 @@ session in progress is the whole first screen. History is grouped by week, each 
 duration, sets and personal bests; tapping one opens its summary, its sets by exercise, and its
 notes, which stay editable. The screen reads `GET /today` — the session in progress, the current
 workout and its next day, the week — rather than joining reads to decide them. It is headed by the
-day itself — "Tuesday 3 November" — not "Today", which the tab already says; on a phone the mark
-stands beside it, the one place inside the app it does (#61).
+day itself — "Tuesday 3 November" — not "Today", which the tab already says; on a phone Settings
+is the button at its right.
 
-As built (#25), on a phone top to bottom, on a desktop in two columns (`Screen` `columns`):
+As built (#25, redrawn in the design refresh's train phase), on a phone top to bottom, from 1024
+in two columns (`Screen` `columns`; one column under it, as the 768 mocks draw it):
 
-- **What to do now** — one card. The next day: its workout, its name large, its exercises, and
+- **The week** — "3 sessions this week" over a strip of seven days, Monday first (`WeekStrip`,
+  a `WeekDay` each): a day trained holds what it worked, by area; one gone by without a session is
+  the raised ground; today is ringed in chalk; a day to come is open.
+- **What to do now** — one card. The next day: its workout, its name large, the body it works and
+  its areas' mix, its exercises each a row with its tile and what it asks (`plannedLine`), and
   Start {day}, yellow; Another day opens the workout. With a session in progress, the card is that
-  session and Resume instead, and the return bar is not shown on Today: the card says it, larger.
-  With no current workout, Choose a workout. Log without a plan sits under the card, quiet.
-- **The week** — "3 sessions this week" over a strip of seven days, Monday first (`WeekStrip`):
-  a day trained filled, today ringed in chalk. No plate colour: a day trained is a fact, not a
-  state to act on.
-- **History** — by week ("This week", "Last week", "Week of 6 Oct"), each row its day, `Thu 23 Oct ·
-  52 min · 18 sets`, and its personal bests in green as the gym says them, `PB` or `3 PBs`. Twenty
-  at a time; Show older sessions asks for the next page.
-- **A finished session** — its date, time, working sets and bests; its notes read first, with
-  Edit (#51), and kept as the field is left; its sets by exercise, a best marked `PB`. The menu is gone once finished:
-  what it held is on the page, or done.
+  session, its clock running, and Resume instead, as the start button says too.
+  With no current workout, Choose a workout. Log without a plan is a secondary button under the
+  card, with its glyph.
+- **History** — by week ("This week", "Last week", "Week of 6 Oct"), each row its day, its
+  duration and sets as separate pieces, the body it worked, and its personal bests in green under
+  the trophy — "A personal best", "3 personal bests". Twenty at a time; Show older sessions asks
+  for the next page.
+- **A finished session** — under a plain pushed header, its date, then its time, working sets and
+  bests side by side (`Stats`); a card of what it worked — the body, the muscles most worked a bar
+  each (`MuscleBars`), its areas; its bests by exercise; its notes read first, with Edit (#51),
+  and kept as the field is left; its sets under each exercise's tile, a line each (`SetRow`), a
+  best by its trophy. The menu is gone once finished: what it held is on the page, or done.
 - **A set fixed** (#31) — a set of the session's list tapped, in progress or finished alike, opens
   right below its own row (#63, `fix-set.tsx`) — never over the set being logged or its rest, which
   run on: fixing one set is apart from what is done next. One open at a time; tapping it again
@@ -462,8 +522,8 @@ reader's time zone. Weeks and lines are the contract's `week.ts`.
 
 ### Editing a workout
 
-The workout's page is its outline: days, and each entry one line — "Barbell Back Squat · 5 sets ·
-5 × 100 kg · Linear, +2.5 kg". Tapping a line opens the entry's settings in a sheet, or a pane beside
+The workout's page is its outline: a card per day, and each entry a row — its area's tile,
+"Barbell Back Squat", "5 sets, 5 × 100 kg", then "Linear, +2.5 kg". Tapping a row opens the entry's settings in a sheet, or a pane beside
 the outline on a wide screen. Each change is saved as it is made, and there is no edit mode: see
 `docs/adr/0022-plans-edited-in-place.md`. Days and entries reorder, entries move between days, and a
 workout is renamed where its name is shown, and its notes are read first and edited on request
@@ -479,16 +539,27 @@ As built (#26):
 
 - **The head** — back, the name set as the title it is and edited there (`WorkoutTitle`, the
   screen's `ownHeading`), the notes under it on a card of their own — read first, as a reader sees
-  them, folded to nine lines whose last two fade into the card, a small chevron centred under them to show the rest and a small pencil
-  at the right edge to write them (`WrittenNotes`, #51) — each kept as its field is left; then, only
-  when something is wrong, why the plan is not saved. Saved, or on its way, nothing is said on
+  them, headed Notes with the pencil at its end, folded to nine lines whose last two fade into the
+  card, Show all centred under them (`WrittenNotes`, #51) — each kept as its field is left; then,
+  only when something is wrong, why the plan is not saved, on a card ringed in red. Saved, or on its way, nothing is said on
   screen; a change on its way marks the status `aria-busy`.
-- **Icons come in two sizes** (#51): a control's — back, a day's fold, the bin, ↑ ↓ — and `small`
-  for what is seldom used and stays out of the way — pin, transfer, the notes' fold and pencil.
-- **The outline** — each day its name (edited where it reads, kept as the field is left and put
-  back if left empty — no day is nameless), Start, ↑ ↓ and the bin; each entry one line, `3 sets · 10 × 20 kg · Double 8–12, +5 kg`, and the viewer's target after it — `· next 12 × 40 kg` — only when it differs from the plan; a manual entry whose sets differ says each run of equal sets, `1 set 6 × 90 kg · 2 sets 8 × 80 kg · Manual`; a superset's letter before its name; Add exercise
-  at the foot of a day, Add day at the foot of the plan. An unavailable exercise's line says so,
-  with the bin.
+- **The plan's menu** — the ⋯ beside its name (`PlanMenu`): pin or unpin it, and, for who edits
+  it, transfer it to a group, the groups it can go to shown at once, each asked twice. Seldom used,
+  so not on the page; the page says only where the plan is and that it is pinned, as meta pieces
+  under the name (`WorkoutPlace`).
+- **The outline** — each day a card: its name (edited where it reads, kept as the field is left
+  and put back if left empty — no day is nameless), ↑ ↓ and the bin; what it works as written, its
+  areas' mix and legend beside the body (`plannedSets`, from the draft, so it follows an edit
+  before it is saved); each entry a row — its area's tile, the sets, `3 sets, 10 × 20 kg`, then
+  the rule, `Double 8–12, +5 kg`, and the viewer's target after it, `next 12 × 40 kg`, only when
+  it differs from the plan (`entryPieces`); a manual entry whose sets differ says each run of
+  equal sets, `1 set 6 × 90 kg, 2 sets 8 × 80 kg`; a superset's letter before its name. Add
+  exercise and Start {day} side by side at the foot of a day, Add day at the foot of the plan. An
+  unavailable exercise's row says so, with the bin.
+- **Adding exercises** — the picker (`ExercisePicker`), titled for what it adds to, "Add to
+  Lower A", with Back to put it away; each exercise a row of its area's tile, its muscles and the
+  small body map, ending on a + or the place it was picked in; Add N at its foot. The session's
+  Add exercise opens the same picker.
 - **An entry's settings** — its fields (`EntryEditor`, below), then where it is in the plan: the
   day it moves to (`Segmented` while the days fit a line, `Select` once they do not), ↑ ↓ within its
   day, the bin. In a sheet on a phone; on a desktop, a pane
@@ -511,11 +582,10 @@ As built (#26):
   elsewhere, and a failed read is a refusal, so the page is never left Saving. A plan read
   meanwhile is taken only when it is newer and nothing is unsaved; a name and notes read again
   with other values start their fields from those.
-- Under the name, one quiet line (`OwnershipLine`): which group it is in, a star pinning it, ⇄
-  transferring it — rarely used, so glyphs, not buttons of their own. Delete sits under the
-  outline. A reader sees the same outline with nothing to change but Start and the star, and Copy
-  into my group under it — and opens an entry read only, where **Your next session** and **Change**
-  are still theirs: a target is its person's, not the plan's.
+- Delete sits under the outline. A reader sees the same outline with nothing to change but Start
+  and the pin, and Duplicate into my group at its foot — and opens an entry read only, its sets in
+  two columns, where **Your next session** and **Change** are still theirs: a target is its
+  person's, not the plan's.
 - `/workouts/:id/edit` redirects to the workout's page, for old links.
 
 **An entry's settings** (`EntryEditor`, ADR-0026). The first version laid every field out at one
@@ -558,7 +628,7 @@ look. In order, because what the rule is decides what every field below it means
      is **Same for all sets**, which asks first to use set 1's for every set. A difference is never hidden
      behind a summary — the first editor showed set 1's reserve for all three, and a tap wrote it
      over the other two.
-3. **Rest & superset** — the rest, and the superset's letter or none, one `Segmented`.
+3. **Rest and superset** — the rest, and the superset's letter or none, one `Segmented`.
 4. **Cue** — the one line for the athlete.
 
 The rules behind each — which rules fit, what a target may differ in, how warm-ups scale — are the
@@ -576,10 +646,10 @@ duplicate (ADR-0026).
 
 As built (#27):
 
-- **A row** (`ExerciseRow`) is its picture — its video's thumbnail (`videoThumbnailOf`, never an
-  uploaded image), or a quiet slot with its initial holding the place, so every name starts on one
-  edge — its name, and its three most loaded muscles (`mainMuscles`). A tag says anything else
-  short: Pinned, In this day.
+- **A row** (`ExerciseRow`) leads with its area's tile, so every name starts on one edge — its
+  name, its three most loaded muscles (`mainMuscles`), and the small body map lit where it works.
+  A line of notes says anything else short — Pinned, In this day, the group that owns it — and
+  missing equipment has a line of its own. The video's thumbnail is on the exercise's page.
 - **The filters** (#52) are the same three in the library and the picker (`ExerciseFilters`): whose
   — All, Mine, Library, Pinned, then each shared group of yours by name (`ScopePicker`, the
   contract's scope with its group) — what it works (`MuscleFilter`: Muscles until one is chosen
@@ -605,11 +675,14 @@ As built (#27):
   thumbnail, as Vimeo's, a plain panel to tap. The player is not loaded until then; the thumbnail
   is, from the provider's image host (YouTube's), wherever a row or a page shows it. Off the web, or
   for a link no player shows, Watch the video opens it.
+- **An exercise's history** is a card, a session to a row: its sets on one line, warm-ups
+  included, a run of sets at one weight said once — `5 × 40 kg, 5 × 60 kg, 5, 5, 4 × 105 kg`
+  (`formatSets`) — and its day under them. An athlete's history of an exercise reads the same.
 
 ### Progress, and the tabs
 
-**Today · Workouts · Exercises · Progress · Settings** — and Athletes before Settings, for a coach
-(below). Progress is the training review — sessions a
+**Today · Workouts · Exercises · Progress** — and Athletes, for a coach (below). Settings is in
+Today's header on a phone, at the sidebar's foot on a wider screen. Progress is the training review — sessions a
 week and the streak, days skipped, work per muscle against the period before, and what has stalled,
 is falling or is drifting — the same read the AI gets, over HTTP.
 
@@ -642,8 +715,8 @@ Two panes where reading side by side helps: a workout's outline beside the entry
 exercise list beside the exercise, Today's next session and week beside the history — and the
 session: the set just logged and the exercise in focus, beside the day and its sets (`Screen`
 `columns`). One column 700 points wide made the Log button the loudest thing on a desk, which it is
-not there. A session left open is the same yellow band as on a phone, at the foot of the sidebar —
-a line with a yellow dot was tried and read as too little; a sheet opens in the middle of the
+not there. A session left open is resumed from the start button at the top of the sidebar, its
+clock running; a sheet opens in the middle of the
 screen, not from its bottom edge. The sidebar carries the product's name and the account.
 
 **Each column its own scroll (#50).** The page does not scroll on a desktop screen of two columns:
@@ -661,8 +734,7 @@ window dragged across the tablet width loses its scroll position, as it changes 
 
 As built (#29): the exercise chosen from the library opens in a pane beside the list
 (`ExerciseDetailView`, a pane on a desktop — its title and Edit at its head), the list kept; the
-sidebar names the product at its head, and at its foot who is signed in — a tap to Settings —
-above the band of a session left open. On a phone it opens over the list in a sheet
+sidebar names the product at its head, and at its foot Settings and who is signed in. On a phone it opens over the list in a sheet
 (`ExerciseSheet`), put away with its × or a tap around it, as an entry's settings are over a plan:
 it was a screen of its own, which an installed app gave no way back from. Its editor, pushed from
 inside the sheet, is not covered by it (`useFocused`); the sheet is there again on coming back. Its
@@ -670,13 +742,15 @@ address, `/exercises/:id`, opens the library with it open, either way.
 
 ### Your equipment
 
-**Settings → Equipment** (#34, `EquipmentForm`): what you have to train with, a checklist by group,
+**Settings → Equipment** (#34, `EquipmentForm`): what you have to train with, a card of chips by group,
 with shortcuts that tick several at once (a cable column, an adjustable bench, a full gym). An item
-that holds the load, ticked, opens its weights — from, step, to, in your unit — starting where the
+that holds the load, ticked, opens its weights under a rule in its card — a row of three under From,
+Step and To, in your unit — starting where the
 contract says (`defaultWeights`: a bar from the bar), and a second pulley from the first's. The
 checklist edits a draft whose weights may be half-typed; Save refuses weights half typed
 (`unfinishedWeights`), saves weights left wholly empty as not known (`equipmentInputFrom`), and
-replaces the whole list. The Settings row says whether it is described yet (`equipmentCount`).
+replaces the whole list. The Settings row says at its end whether it is described yet
+(`equipmentCount`).
 
 **Doable** (#35): until you have said what you have, the library and the picker offer everything
 and the library asks you to say (`EquipmentPrompt`); after, they offer what you can do, with a
@@ -691,8 +765,9 @@ never writes it. As built (#30):
 - **An Athletes tab, offered only to a coach** — someone with at least one athlete sharing with
   them (`GET /athletes`). Its trigger stays in the navigator unshown otherwise: the headless tabs
   know a route only by its trigger. Reached by its address with nobody sharing, it says so.
-- **An athlete's page** (`AthleteView`): the session they are in now, if they are — a row that opens
-  its sets so far — then their Progress, the same `Review` and periods as your own tab
+- **An athlete's page** (`AthleteView`): under their name their handle, the groups they share
+  through and their age, as pieces; the session they are in now, if they are — a card that opens its
+  sets so far, what it has worked lit on the body — then their Progress, the same `Review` and periods as your own tab
   (`GET /athletes/:id/review`) and their bodyweight over the same weeks (#42, `BodyweightCard`) —
   their age, from the review, beside their name —
   then what they have to train with (#34, `AthleteEquipmentCard`), then their notes (#41), then
@@ -702,69 +777,51 @@ never writes it. As built (#30):
   your own routes. Each note offers Edit to its author, and each note and weigh-in Remove to its
   author or the athlete — the server says which (`canEdit`, `canDelete`); the card only shows it.
   A weigh-in names who took it only when that is neither the reader nor the athlete
-  (`weighInRow`): a coach's, on the athlete's own Progress.
+  (`weighInParts`): a coach's, on the athlete's own Progress.
 - **Read again on coming back, never polled.** They train on their own device, so nothing the coach
   does marks it stale: on regaining focus the page asks who shares again, and only then — while
   they still do — their reads (`useReadAthleteAgain`). A share ended is learnt first, so their reads
   are never asked again only to be refused; every read of theirs is asked only while they share, and
   the page says "Not shared with you" instead. A session of theirs is read each time it opens.
 - **A session of theirs** opens read-only, under the name its row gave it (`openedSessionName`):
-  what it came to and their notes, beside the sets by exercise. An exercise opens their history of
-  it — trend and sessions — and only one the coach can see: one they cannot has no name, and no
+  whose it is and its day under that, then what it came to and their notes, beside the sets by
+  exercise. An exercise opens their history of it — what it is and whose (`ExerciseIdentity`), its
+  trend and sessions — and only one the coach can see: one they cannot has no name, and no
   way in. Each screen past the list has a way back (`Screen` `onBack`): an installed app has no
   browser Back.
 - **A plan out of the reader's sight is "Plan unavailable"**, never "Without a plan" (`sessionName`):
   the athlete's own plan, read by their coach; a group's, after leaving it.
 - **On a desktop**, the athletes beside the one open, in the address (`/athletes?open=<id>`), as an
   exercise in the library — the list the narrow column here (`Screen` `columns`, `narrow: 'main'`),
-  since each row opens a whole training beside it.
+  since each row opens a whole training beside it; in the pane their review keeps to one column
+  (`Columns` `stacked`).
 - **Their reads are of `athlete` in `READS`**: they write it, on their own device, so nothing the
   coach does awaits it — their own sets least of all. Renaming an exercise, or a group change,
   still refreshes it behind.
 
 ### The look
 
-The gym's own vernacular, the colour code of calibrated plates — red, blue, yellow, green, white —
-used **only for state, and one meaning each everywhere** — save the mark (below), a yellow plate
-drawn only where the product's name is, never as a control:
+The design is [docs/design/README.md](design/README.md): its colours, type, space and icons, and
+the kit's parts, each drawn on `/kit` before a screen uses it. Why it is so: colour says one thing
+each, and an exercise is shown by its body area
+([ADR-0033](adr/0033-colour-and-the-body-area.md)); space belongs to the parent, and only the kit
+styles ([ADR-0034](adr/0034-space-belongs-to-the-parent.md)); its art is SVG compiled to path data
+([ADR-0035](adr/0035-design-assets-compiled.md)). To change any of it, follow
+[the playbook](playbooks/change-the-design.md).
 
-| Plate | Means, and only means |
-| --- | --- |
-| yellow | act now — the next set, the action to take, the session waiting for you |
-| blue | rest |
-| green | a personal best |
-| white | a warm-up |
-| red | careful — something went wrong, or a change cannot be taken back |
-
-Everything else is chalk on a charcoal ground — a selection too: a chosen segment or chip and the tab you
-are on are chalk, never yellow, so nothing chosen is taken for the next thing to do. Weight and reps are set large in Barlow
-Condensed with tabular figures, everything else in Barlow — bundled with the app, so a self-hosted
-instance asks nothing of a third party and the installed app works offline. Fewer boxes: hierarchy
-from type and space, a card only around something acted on as one. Where a set is logged, nothing
-is smaller than 56px. Dark only, still.
-
-**Space says what belongs together** (#24 review — "it is not clear which element is connected with
-which"). Three distances, no others: the widest (`xxl`) between groups — the set just logged, the
-exercise in focus, the day, the session's sets; a middle one inside a group; the closest between a
-label and what it labels. One left edge: every line of text on a screen starts on it, and a list
-row's ground bleeds into the gutter rather than pushing its text in. A number shown large has its
-unit after it on the same line, smaller and quieter — "102.5 kg" — and the line is level with the
-− and + either side. (Centred under it was tried: the number read low, and apart from its unit.)
-
-**A secondary action is a glyph** — back, the menu, close, undo, remove, how to, the arrow back to a
-session, the star pinning something and ⇄ moving it to another group — drawn in `icon.tsx`, a hand-drawn set on one grid, and always named aloud (`IconButton`'s
-`label`). Undo is an arrow turning back, never a circle, which reads as reload; removing something
-from what is being edited is a bin. What cannot be taken back — deleting a workout, revoking a
-token, removing a member — keeps its words and is asked twice (`ConfirmButton`). Its touch area is a
-full control, pulled past the content's edge so the glyph lines up with the text beside it. What
-the screen is for keeps its words: Log set 2, Finish session, Add exercise. Every value is in `src/ui/tokens.ts`; the primitives are the
-only thing that reads them.
+In short: chalk on a charcoal ground; yellow only to act now, green only for a personal best, red
+only for care, and an area's colour only on its tile, a mix and the session's block. A choice made
+is chalk, never yellow, so nothing chosen is taken for the next thing to do. Barlow for what is
+read, Barlow Condensed for titles and numbers, Menlo for what is copied. Four gaps, set by the
+parent; one left edge for every line of text on a screen. A secondary action is a glyph of the set,
+named aloud; what cannot be taken back keeps its words and is asked twice. Nothing tapped is under
+44, and nothing where a set is logged under 48. Dark only, still.
 
 **The mark** (#61) is a yellow plate face on, its steel insert at the hub, with a wedge of shadow
 across its right side that opens it into the c of cedo — chosen over a barbell, the five plates edge
 on, and a bare letter for reading at 16px as well as at 128. Its yellow is the product's name, not a
-state: `brand` in the tokens, apart from `color.accent`. It stands large where you come in, on a
-desktop's sidebar beside the name, and on a phone beside Today's date — nowhere else.
+state: `brand` in the tokens, apart from `color.accent`. It stands large where you come in and
+beside the name on a desktop's sidebar — nowhere else: a top-level header has no logo.
 
 ## The API client
 
@@ -987,7 +1044,7 @@ blurs a native app under its header; a title at rest sat half in it, and a solid
 clock (a pseudo-element) did not stop it. So on an installed iPhone `#root` starts 12pt lower —
 a title's capitals clear the blur at rest, and what scrolls there takes it as a native list does —
 and in those 12pt a real element, `#top-edge`, is fixed: a fixed, opaque, full-width box over the
-edge is reported to make iOS paint its colour in place of the blur. Inside the page the tab bar
+edge is reported to make iOS paint its colour in place of the blur. Inside the page the dock
 sits over the home indicator, its padding the inset less 12pt (`HOME_INDICATOR_OVERLAP`), as a
 native one does. All of it can be seen only on a device — neither a desktop browser nor the e2e
 WebView is standalone — so a change to it is proved on a phone, installed, opened twice (the first
@@ -1077,7 +1134,7 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 - **The keyboard is the app's to manage**, where a browser does it unasked. Every scroll moves a
   focused field above the keyboard (`automaticallyAdjustKeyboardInsets`); a numeric field's number
   pad, which has no key to lower it, gets a bar with Done, as Safari's has (`TypedNumber`); a tab's
-  label is held to one line, where iOS broke "Workouts" in the middle (`NavItem`). A pinned footer
+  label is held to one line, where iOS broke "Workouts" in the middle (`DockTab`). A pinned footer
   stays under the keyboard, as it does in Safari: Done, Return or a tap elsewhere lowers it.
 - **`bun run shot`, `gallery` and `e2e` are web only.** They prove the screens both platforms share.
   Nothing proves native layout, the keyboard, safe areas or sound but a device.
@@ -1091,10 +1148,12 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 3. In flight mode, log a set: it shows as not sent yet. Leave flight mode: it is sent.
 4. An exercise's image shows. Its video's picture, and Watch the video below it, open the video
    outside the app.
-5. Settings → Connect your AI shows this server's MCP address.
+5. Settings → Connect your AI shows your server's MCP address, and the server's row its version.
 6. Nothing sits under the clock or the home indicator. On sign-in, Password can be reached with the
    keyboard up. A weight or reps field's number pad has Done above it, and Done brings Log back
    into sight.
+7. The dock sits above the home indicator, nothing scrolling under it; its start button resumes the
+   session in progress, and Settings opens from Today's header.
 
 ## Seeing what you built
 
@@ -1102,6 +1161,7 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 bun run shot /exercises            # render, screenshot to .artifacts/, print console errors
 bun run shot /workouts --tablet
 bun run gallery                    # every screen in use, mobile and desktop, to .artifacts/gallery/
+bun run shot /kit --anonymous      # every part of the design kit, drawn by the app's own parts
 bun run e2e                        # static routes at phone width, the tablet shell, the journeys;
                                    # fails on any console error, including any failed read
 ```
@@ -1116,7 +1176,10 @@ session half done with rest running, an exercise with a video, a coach's club �
 every screen and the states inside them (the picker open, a set mid-rest) at a phone's width and a
 laptop's, each down to its end, a frame per viewport — every scroller on screen scrolled together,
 so a desktop's two columns read side by side as they are laid out. `.artifacts/gallery/index.html`
-lays mobile and desktop side by side. `--only <state>` and `--layout mobile|desktop` narrow it. An
+lays mobile and desktop side by side. `--only <state>` and `--layout mobile|desktop` narrow it.
+`--out <dir>` writes to `.artifacts/<dir>` instead, and `--before <dir>` lays an earlier gallery's
+frames beside the new ones, state by state: a restyle is read against what it replaced. Its first
+state is `/kit`, the design kit drawn by the app's own parts (ADR-0017, amended). An
 empty account cut at the fold hid every problem in `docs/ux/2026-10-ui-review.md`; this is what
 found them.
 

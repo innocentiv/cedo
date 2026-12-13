@@ -4,15 +4,19 @@ import {
   bodyweightTrend,
   calendarDayOf,
   trendParts,
-  weighInRow,
+  weighInParts,
 } from '@cedo/contract'
 import {
   Button,
   Card,
-  ConfirmButton,
   DimensionInput,
   FormError,
+  Icon,
+  List,
   Loaded,
+  Meta,
+  RemoveButton,
+  Row,
   Stack,
   Text,
 } from '../ui/index.ts'
@@ -41,46 +45,49 @@ export function BodyweightCard({
 }): React.JSX.Element {
   const unit = useWeightUnit()
   return (
-    <Card testID={testID}>
-      <Stack gap="md">
-        <Text variant="label" tone="muted">
-          Bodyweight
-        </Text>
-        <Loaded query={useBodyweight(athleteId, weeks)} testID={`${testID}-read`}>
-          {(bodyweight) => {
-            const trend = bodyweightTrend(bodyweight)
-            const parts = trend === null ? null : trendParts(trend, unit)
-            return (
-              <Stack gap="md">
-                {parts === null ? (
-                  <Text tone="muted" testID={`${testID}-none`}>
-                    No weigh-ins yet.
-                  </Text>
-                ) : (
-                  <Stack gap="xs">
-                    <Text variant="number" testID={`${testID}-latest`}>
+    <Card title="Bodyweight" testID={testID}>
+      <Loaded query={useBodyweight(athleteId, weeks)} testID={`${testID}-read`}>
+        {(bodyweight) => {
+          const trend = bodyweightTrend(bodyweight)
+          const parts = trend === null ? null : trendParts(trend, unit)
+          return (
+            <Stack gap="group">
+              {parts === null ? (
+                <Text tone="muted" testID={`${testID}-none`}>
+                  No weigh-ins yet.
+                </Text>
+              ) : (
+                <Stack direction="row" align="center" gap="label">
+                  <Icon name="bodyweight" tone="muted" />
+                  <Stack gap="tight">
+                    <Text variant="display" testID={`${testID}-latest`}>
                       {parts.weight}
                     </Text>
-                    <Text variant="caption" tone="muted" testID={`${testID}-change`}>
-                      {parts.change === null ? parts.on : `${parts.on} · ${parts.change}`}
-                    </Text>
+                    <Meta
+                      pieces={[
+                        parts.on,
+                        ...(parts.change === null
+                          ? []
+                          : [{ text: parts.change, testID: `${testID}-change` }]),
+                      ]}
+                    />
                   </Stack>
-                )}
-                <Today athleteId={athleteId} testID={`${testID}-today`} />
-                <Past
-                  weighIns={
-                    bodyweight.before === null
-                      ? bodyweight.weighIns
-                      : [...bodyweight.weighIns, bodyweight.before]
-                  }
-                  athleteId={athleteId}
-                  testID={testID}
-                />
-              </Stack>
-            )
-          }}
-        </Loaded>
-      </Stack>
+                </Stack>
+              )}
+              <Today athleteId={athleteId} testID={`${testID}-today`} />
+              <Past
+                weighIns={
+                  bodyweight.before === null
+                    ? bodyweight.weighIns
+                    : [...bodyweight.weighIns, bodyweight.before]
+                }
+                athleteId={athleteId}
+                testID={testID}
+              />
+            </Stack>
+          )
+        }}
+      </Loaded>
     </Card>
   )
 }
@@ -98,8 +105,8 @@ function Today({
   const take = useWeighIn(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
-      <Stack direction="row" gap="sm" align="flex-end">
+    <Stack gap="label">
+      <Stack direction="row" gap="label" align="flex-end">
         <Stack grow>
           <DimensionInput
             dimension="weight"
@@ -111,7 +118,7 @@ function Today({
         </Stack>
         <Button
           title="Save"
-          variant="secondary"
+          kind="secondary"
           disabled={weightG === null}
           busy={busy}
           onPress={() => {
@@ -146,20 +153,22 @@ function Past({
   if (weighIns.length === 0) return null
   const shown = all ? weighIns : weighIns.slice(0, SHOWN)
   return (
-    <Stack gap="sm" testID={`${testID}-list`}>
-      {shown.map((weighIn, at) => (
-        <PastWeighIn
-          key={weighIn.id}
-          weighIn={weighIn}
-          athleteId={athleteId}
-          testID={`${testID}-weigh-in-${String(at)}`}
-        />
-      ))}
+    <Stack gap="label" testID={`${testID}-list`}>
+      <List>
+        {shown.map((weighIn, at) => (
+          <PastWeighIn
+            key={weighIn.id}
+            weighIn={weighIn}
+            athleteId={athleteId}
+            testID={`${testID}-weigh-in-${String(at)}`}
+          />
+        ))}
+      </List>
       {shown.length < weighIns.length ? (
         <Button
           title={`Show all ${String(weighIns.length)}`}
-          variant="ghost"
-          size="small"
+          kind="secondary"
+          size="compact"
           onPress={() => {
             setAll(true)
           }}
@@ -170,7 +179,10 @@ function Past({
   )
 }
 
-/** One weigh-in: its day and weight, and who took it when that says something — and Remove. */
+/**
+ * One weigh-in: its day, who took it when that says something, its weight — and the minus, asked
+ * twice, for who may remove it.
+ */
 function PastWeighIn({
   weighIn,
   athleteId,
@@ -184,27 +196,35 @@ function PastWeighIn({
   const readerId = useAuth().me?.user.id ?? ''
   const remove = useRemoveWeighIn(athleteId)
   const { submit, busy, error } = useSubmit()
+  const { day, weight, by } = weighInParts(weighIn, unit, {
+    readerId,
+    athleteId: athleteId ?? readerId,
+  })
   return (
-    <Stack direction="row" align="center" gap="sm" testID={testID}>
-      <Stack grow>
-        <Text testID={`${testID}-text`}>
-          {weighInRow(weighIn, unit, { readerId, athleteId: athleteId ?? readerId })}
-        </Text>
-      </Stack>
-      {weighIn.canDelete ? (
-        <ConfirmButton
-          title="Remove"
-          size="small"
-          busy={busy}
-          error={error}
-          onConfirm={async () => {
-            await submit(async () => {
-              await remove.mutateAsync(weighIn.id)
-            })
-          }}
-          testID={`${testID}-remove`}
-        />
-      ) : null}
+    <Stack gap="tight" testID={testID}>
+      <Row
+        title={day}
+        meta={by === null ? undefined : [by]}
+        trail={
+          <Stack direction="row" align="center" gap="label">
+            <Text variant="mark">{weight}</Text>
+            {weighIn.canDelete ? (
+              <RemoveButton
+                label={`Remove ${day}`}
+                onRemove={() => {
+                  // Once: a second Remove while the first is on its way would ask to remove it twice.
+                  if (busy) return
+                  void submit(async () => {
+                    await remove.mutateAsync(weighIn.id)
+                  })
+                }}
+                testID={`${testID}-remove`}
+              />
+            ) : null}
+          </Stack>
+        }
+      />
+      <FormError message={error} testID={`${testID}-remove-error`} />
     </Stack>
   )
 }

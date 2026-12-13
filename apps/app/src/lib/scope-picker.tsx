@@ -34,7 +34,7 @@ export function ScopePicker({
   const { fixed, yours } = optionsOf(useGroups().data ?? [])
   const chosen = [...fixed, ...yours].find((option) => same(option.choice, value))
   const rows = (options: readonly ScopeOption[], choose: (take: () => void) => void) => (
-    <Stack gap="xs">
+    <Stack gap="tight">
       {options.map((option) => (
         <OptionRow
           key={option.id}
@@ -52,7 +52,7 @@ export function ScopePicker({
   )
   return (
     <FilterSheet
-      icon="group"
+      icon="filter-group"
       label="Show"
       // Not among them only while your groups load, or after you leave the one chosen.
       value={chosen?.label ?? 'A group'}

@@ -37,9 +37,16 @@ const planEntry = (page: Page, day: number, index: number) => {
   return {
     /** Taps its line, opening its settings: in a sheet on a phone, the pane on a desktop. */
     open,
-    /** Its line in the outline, as it reads: the exercise, what it prescribes, how it progresses. */
-    text: async (): Promise<string> =>
-      (await page.text(`plan-line-${String(day)}-${String(index)}`)) ?? '',
+    /**
+     * Its row in the outline, as it reads, a line at a time joined by ` | `: the exercise, what it
+     * prescribes, how it progresses and its next target.
+     */
+    text: async (): Promise<string> => {
+      const said = await page.evaluate(
+        `document.querySelector('[data-testid="plan-line-${String(day)}-${String(index)}"]')?.innerText.split('\\n').map((l) => l.trim()).filter((l) => l !== '').join(' | ') ?? ''`,
+      )
+      return typeof said === 'string' ? said : ''
+    },
     has: async (field: EntryField): Promise<boolean> => {
       await open()
       return await page.exists(`${id}-${field}`)
@@ -166,7 +173,7 @@ const planEntry = (page: Page, day: number, index: number) => {
       await open()
       return await page.exists(`${id}-rule`)
     },
-    /** Its rest, read only, where it falls (#48): `Rest 1:30 after the round · superset A`. */
+    /** Its rest, read only, where it falls (#48): `Rest 1:30 after the round, superset A`. */
     restSaid: async (): Promise<string | null> => {
       await open()
       return await page.text(`${id}-rest-said`)
@@ -232,7 +239,10 @@ export const workouts = (page: Page) => {
   }
   return {
     /** Which group the open plan is in, and transferring it to another. */
-    placement: placement(page, 'workout-transfer', 'workout-pin'),
+    placement: placement(page, 'workout-transfer', 'workout-pin', {
+      button: 'workout-menu-open',
+      sheet: 'workout-menu',
+    }),
     /** Opens the first plan in the list on screen. */
     openFirst: async (): Promise<void> => {
       const row = await page.waitForSelector('[data-testid^="workout-row-"]')
@@ -423,12 +433,12 @@ export const planEditor = (page: Page) => {
     /** The workout's notes as they read, folded or not: all of their text is laid out. */
     notesRead: async (): Promise<string | null> => await page.text('workout-notes-read'),
     /**
-     * What the notes' fold offers, as its chevron is named aloud — `Show all`, `Show less` — or
-     * null, when nothing is folded.
+     * What the notes' fold offers, as its button says it — `Show all`, `Show less` — or null, when
+     * nothing is folded.
      */
     notesFold: async (): Promise<string | null> => {
       const said = await page.evaluate(
-        `document.querySelector('[data-testid="workout-notes-fold"]')?.getAttribute('aria-label') ?? null`,
+        `document.querySelector('[data-testid="workout-notes-fold"]')?.innerText.trim() ?? null`,
       )
       return typeof said === 'string' ? said : null
     },

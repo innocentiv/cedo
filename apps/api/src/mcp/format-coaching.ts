@@ -7,9 +7,10 @@ import {
   type WorkoutSessionSummary,
   counted,
   exerciseName,
-  formatEffort,
+  effortPieces,
   formatWeight,
-  inReserve,
+  joinMeta,
+  sharedThroughNames,
 } from '@cedo/contract'
 
 /**
@@ -19,7 +20,7 @@ import {
 
 /** `Sam Lee (@sam) · via Squad, Team · <id>` — the id is what every coaching tool takes. */
 const athleteLine = (athlete: Athlete): string =>
-  `${athlete.user.displayName} (@${athlete.user.username}) · via ${athlete.groups.map((g) => g.name).join(', ')} · ${athlete.user.id}`
+  `${athlete.user.displayName} (@${athlete.user.username}) · via ${sharedThroughNames(athlete)} · ${athlete.user.id}`
 
 export const athleteLines = (athletes: readonly Athlete[]): string =>
   athletes.length === 0
@@ -67,7 +68,7 @@ export const sessionLogged = (session: Pick<SessionDetail, 'id' | 'logs'>): stri
  * (#31).
  */
 const setText = (log: SetLog, unit: WeightUnit, withId: boolean): string =>
-  `${log.isWarmup ? 'w' : ''}${formatEffort(log, log.exercise?.tracking ?? null, unit)}${inReserve(log.reserve)}${withId ? ` [${log.id}]` : ''}`
+  `${log.isWarmup ? 'w' : ''}${joinMeta(effortPieces(log, log.exercise?.tracking ?? null, unit))}${withId ? ` [${log.id}]` : ''}`
 
 /** One set, by its exercise: `Bench Press: 5 × 80 kg [<id>]` — how a corrected set is answered. */
 export const setLine = (log: SetLog, unit: WeightUnit): string =>

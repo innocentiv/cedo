@@ -1,3 +1,7 @@
+import { z } from 'zod'
+import { type AreaShare, areaMix } from './area.ts'
+import { MuscleSets } from './muscle.ts'
+import { Timestamp } from './primitives.ts'
 import { elapsedS } from './session-flow.ts'
 import { formatMinutes } from './units.ts'
 
@@ -50,29 +54,49 @@ export interface WeekDay {
   readonly index: number
   /** `M`, `T`… */
   readonly initial: string
+  /** Its day of the month, `7`: said beside its initial. */
+  readonly date: number
   readonly trained: boolean
   readonly today: boolean
+  /** After today: a day still to come, drawn open — a plan is a sequence, never a calendar. */
+  readonly ahead: boolean
+  /**
+   * What its sessions worked, by area, largest first (`areaMix`): the colours of its mark. Empty on
+   * a day not trained — and on one whose every exercise is now out of reach, which still trained.
+   */
+  readonly mix: AreaShare[]
 }
 
+/** A session as the week's strip counts it (`Today.week`): when it started, and what it worked. */
+export const WeekSession = z.object({ startedAt: Timestamp, muscleSets: z.array(MuscleSets) })
+export type WeekSession = z.output<typeof WeekSession>
+
 /**
- * The week starting `weekStart` as its strip shows it: each day, whether someone trained on it, and
- * which is `now`'s.
+ * The week starting `weekStart` as its strip shows it: each day with its date, whether someone
+ * trained on it and what they worked, and which is `now`'s.
  */
-export function weekStrip(weekStart: Date, startedAt: readonly string[], now: Date): WeekDay[] {
+export function weekStrip(weekStart: Date, sessions: readonly WeekSession[], now: Date): WeekDay[] {
   const end = weeksLater(weekStart, 1)
-  const trained = new Set(
-    startedAt
-      .map((started) => new Date(started))
-      .filter((at) => at >= weekStart && at < end)
-      .map((at) => dayOfWeek(at)),
-  )
+  const inWeek = sessions
+    .map((s) => ({ at: new Date(s.startedAt), muscleSets: s.muscleSets }))
+    .filter((s) => s.at >= weekStart && s.at < end)
   const today = now >= weekStart && now < end ? dayOfWeek(now) : null
-  return WEEKDAY_INITIALS.map((initial, index) => ({
-    index,
-    initial,
-    trained: trained.has(index),
-    today: index === today,
-  }))
+  return WEEKDAY_INITIALS.map((initial, index) => {
+    const onDay = inWeek.filter((s) => dayOfWeek(s.at) === index)
+    return {
+      index,
+      initial,
+      date: new Date(
+        weekStart.getFullYear(),
+        weekStart.getMonth(),
+        weekStart.getDate() + index,
+      ).getDate(),
+      trained: onDay.length > 0,
+      today: index === today,
+      ahead: today !== null && index > today,
+      mix: areaMix(onDay.flatMap((s) => s.muscleSets)),
+    }
+  })
 }
 
 /** `Thu 23 Oct`: a day as a history row says it. */
@@ -151,25 +175,26 @@ export function openedSessionName(session: {
 }
 
 /**
- * `Thu 23 Oct · 52 min · 18 sets`: a session in history, in one line. No duration while it is in
- * progress: it has not taken any time yet that is its own to say.
+ * `Thu 23 Oct`, `52 min`, `18 sets`: a session in history, as the pieces of its meta line, laid out
+ * apart and never strung together (docs/design/README.md, "Type and copy"). No duration while it is
+ * in progress: it has not taken any time yet that is its own to say.
  */
-export function sessionLine(session: {
+export function sessionMeta(session: {
   readonly startedAt: string
   readonly endedAt: string | null
   readonly setCount: number
-}): string {
-  const parts = [formatDay(new Date(session.startedAt))]
+}): string[] {
+  const pieces = [formatDay(new Date(session.startedAt))]
   if (session.endedAt !== null) {
-    parts.push(formatMinutes(elapsedS(session.startedAt, Date.parse(session.endedAt))))
+    pieces.push(formatMinutes(elapsedS(session.startedAt, Date.parse(session.endedAt))))
   }
-  parts.push(counted(session.setCount, 'set'))
-  return parts.join(' · ')
+  pieces.push(counted(session.setCount, 'set'))
+  return pieces
 }
 
-/** `PB`, `3 PBs` — a history row's short word for them, said in the gym's own; nothing, for none. */
-export const personalBestsShort = (count: number): string | null =>
-  count === 0 ? null : count === 1 ? 'PB' : `${String(count)} PBs`
+/** What a count of personal bests is called under it: `Personal best`, `Personal bests`. */
+export const personalBestsName = (count: number): string =>
+  count === 1 ? 'Personal best' : 'Personal bests'
 
 /** `A personal best`, `3 personal bests` — and nothing, for none. */
 export const personalBestsLabel = (count: number): string | null =>

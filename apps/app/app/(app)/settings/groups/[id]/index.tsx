@@ -1,8 +1,15 @@
 import { useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
-import type { GroupMember, GroupMembership, GroupRole } from '@cedo/contract'
 import {
+  GROUP_ROLE_LABELS,
+  type GroupMember,
+  type GroupMembership,
+  type GroupRole,
+} from '@cedo/contract'
+import {
+  Avatar,
   Button,
+  Card,
   type ChoiceOption,
   Choice,
   ConfirmButton,
@@ -11,8 +18,10 @@ import {
   Field,
   FormError,
   Input,
-  ListRow,
+  List,
   Loaded,
+  RemoveButton,
+  Row,
   Screen,
   Spinner,
   Stack,
@@ -30,10 +39,13 @@ import { useAuth } from '../../../../../src/auth/auth-provider.tsx'
 import { useGoBack } from '../../../../../src/lib/use-go-back.ts'
 import { useSubmit } from '../../../../../src/lib/use-submit.ts'
 
-const ROLE_OPTIONS: readonly ChoiceOption<GroupRole>[] = [
-  { value: 'reader', label: 'Reader' },
-  { value: 'editor', label: 'Editor' },
-]
+/** Reader first: the least a new member may do. */
+const ROLE_OPTIONS: readonly ChoiceOption<GroupRole>[] = (['reader', 'editor'] as const).map(
+  (role) => ({
+    value: role,
+    label: GROUP_ROLE_LABELS[role],
+  }),
+)
 
 const SHARING_OPTIONS: readonly ChoiceOption<'private' | 'shared'>[] = [
   { value: 'private', label: 'Private' },
@@ -81,26 +93,28 @@ function Group({ group }: { readonly group: GroupMembership }): React.JSX.Elemen
   const leaving = useSubmit()
 
   return (
-    <Screen title={group.name} testID="group-detail-screen">
+    <Screen title={group.name} onBack={goBack} testID="group-detail-screen">
       <Text tone="muted">
         {group.kind === 'personal'
           ? 'Your personal group: private to you.'
-          : `Shared · you are ${group.role === 'editor' ? 'an editor' : 'a reader'}`}
+          : `Shared, you are ${group.role === 'editor' ? 'an editor' : 'a reader'}`}
       </Text>
 
       <Loaded query={members} testID="group-members">
         {(list) => (
-          <Stack gap="sm" testID="member-list">
-            {list.map((member) => (
-              <MemberRow
-                key={member.user.id}
-                groupId={group.id}
-                member={member}
-                // Yourself you do not remove: you leave, below, if the server says you may.
-                removable={group.canManage && member.user.id !== myId}
-              />
-            ))}
-          </Stack>
+          <Card list>
+            <List testID="member-list">
+              {list.map((member) => (
+                <MemberRow
+                  key={member.user.id}
+                  groupId={group.id}
+                  member={member}
+                  // Yourself you do not remove: you leave, below, if the server says you may.
+                  removable={group.canManage && member.user.id !== myId}
+                />
+              ))}
+            </List>
+          </Card>
         )}
       </Loaded>
 
@@ -137,28 +151,33 @@ function MemberRow({
   readonly removable: boolean
 }): React.JSX.Element {
   const remove = useRemoveMember(groupId)
-  const { submit, busy, error } = useSubmit()
+  const { submit, error } = useSubmit()
+  const { username, displayName } = member.user
   return (
-    <Stack gap="xs">
-      <ListRow
-        title={member.user.displayName}
-        subtitle={`@${member.user.username}${member.readsYourTraining ? ' · reads your training' : ''}`}
-        trailing={member.role}
-        testID={`member-row-${member.user.username}`}
+    <Stack gap="tight">
+      <Row
+        lead={<Avatar name={displayName} />}
+        title={displayName}
+        meta={[`@${username}`, ...(member.readsYourTraining ? ['Reads your training'] : [])]}
+        trail={
+          <Stack direction="row" gap="label" align="center">
+            <Text tone="muted">{GROUP_ROLE_LABELS[member.role]}</Text>
+            {removable ? (
+              <RemoveButton
+                label={`Remove ${displayName}`}
+                onRemove={async () => {
+                  await submit(async () => {
+                    await remove.mutateAsync(member.user.id)
+                  })
+                }}
+                testID={`member-remove-${username}`}
+              />
+            ) : null}
+          </Stack>
+        }
+        testID={`member-row-${username}`}
       />
-      {removable ? (
-        <ConfirmButton
-          title={`Remove ${member.user.displayName}`}
-          busy={busy}
-          error={error}
-          onConfirm={async () => {
-            await submit(async () => {
-              await remove.mutateAsync(member.user.id)
-            })
-          }}
-          testID={`member-remove-${member.user.username}`}
-        />
-      ) : null}
+      <FormError message={error} testID={`member-remove-${username}-error`} />
     </Stack>
   )
 }
@@ -171,27 +190,26 @@ function ShareTraining({ group }: { readonly group: GroupMembership }): React.JS
   const share = useShareTraining(group.id)
   const { submit, error } = useSubmit()
   return (
-    <Stack gap="xs">
-      <Text variant="caption" tone="muted">
-        Your training
-      </Text>
-      <Choice
-        options={SHARING_OPTIONS}
-        value={group.sharesTraining ? 'shared' : 'private'}
-        onChange={(value) => {
-          void submit(async () => {
-            await share.mutateAsync(value === 'shared')
-          })
-        }}
-        testID="share-training"
-      />
-      <Text variant="caption" tone="faint">
-        {group.sharesTraining
-          ? 'Its editors read your sessions, sets and training review. Nothing of theirs changes.'
-          : 'Only you read your sessions. Shared, this group’s editors would read them too.'}
-      </Text>
-      <FormError message={error} testID="share-training-error" />
-    </Stack>
+    <Card title="Your training">
+      <Stack gap="label">
+        <Choice
+          options={SHARING_OPTIONS}
+          value={group.sharesTraining ? 'shared' : 'private'}
+          onChange={(value) => {
+            void submit(async () => {
+              await share.mutateAsync(value === 'shared')
+            })
+          }}
+          testID="share-training"
+        />
+        <Text variant="caption" tone="muted">
+          {group.sharesTraining
+            ? 'Its editors read your sessions, sets and training review. Nothing of theirs changes.'
+            : 'Only you read your sessions. Shared, this group’s editors would read them too.'}
+        </Text>
+        <FormError message={error} testID="share-training-error" />
+      </Stack>
+    </Card>
   )
 }
 
@@ -203,29 +221,38 @@ function AddMember({ groupId }: { readonly groupId: string }): React.JSX.Element
   const [role, setRole] = useState<GroupRole>('reader')
 
   return (
-    <Stack gap="sm">
-      <Field label="Add a member" error={fieldError('username')}>
-        <Input
-          value={username}
-          onChangeText={setUsername}
-          placeholder="username"
-          autoCapitalize="none"
-          testID="member-username"
+    <Card title="Add a member">
+      <Stack gap="group">
+        <Field
+          label="Username"
+          hint="They need an account on your server."
+          error={fieldError('username')}
+        >
+          <Input
+            value={username}
+            onChangeText={setUsername}
+            placeholder="username"
+            autoCapitalize="none"
+            testID="member-username"
+          />
+        </Field>
+        <Field label="Role">
+          <Choice options={ROLE_OPTIONS} value={role} onChange={setRole} testID="member-role" />
+        </Field>
+        <Button
+          title="Add"
+          icon="add"
+          busy={busy}
+          onPress={() => {
+            void submit(async () => {
+              await add.mutateAsync({ username, role })
+              setUsername('')
+            })
+          }}
+          testID="add-member"
         />
-      </Field>
-      <Choice options={ROLE_OPTIONS} value={role} onChange={setRole} testID="member-role" />
-      <Button
-        title="Add"
-        busy={busy}
-        onPress={() => {
-          void submit(async () => {
-            await add.mutateAsync({ username, role })
-            setUsername('')
-          })
-        }}
-        testID="add-member"
-      />
-      <FormError message={error} testID="add-member-error" />
-    </Stack>
+        <FormError message={error} testID="add-member-error" />
+      </Stack>
+    </Card>
   )
 }

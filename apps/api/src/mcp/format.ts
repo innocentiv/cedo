@@ -10,10 +10,10 @@ import {
   counted,
   driftLine,
   estimatedMax,
-  formatEffort,
+  effortPieces,
   formatStall,
   formatWeight,
-  inReserve,
+  joinMeta,
   pointsOf,
 } from '@cedo/contract'
 import { DRIFT_RESERVE, DRIFT_SESSIONS, FALLING_SESSIONS } from '../modules/review/deload.ts'
@@ -119,8 +119,7 @@ export function historyLines(history: ExerciseHistory, unit: WeightUnit): string
   const lines = history.sessions.map((s) => {
     const sets = s.sets
       .map(
-        (set) =>
-          `${set.isWarmup ? 'w' : ''}${formatEffort(set, history.tracking, unit)}${inReserve(set.reserve)}`,
+        (set) => `${set.isWarmup ? 'w' : ''}${joinMeta(effortPieces(set, history.tracking, unit))}`,
       )
       .join(', ')
     const estimate = estimates.get(s.sessionId)

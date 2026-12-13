@@ -170,14 +170,18 @@ describe('logging sets', () => {
     expect(log.reps).toBe(8)
     expect(log.isWarmup).toBe(false)
     // The log names what it was logged against, so a screen never rebuilds that from a plan.
-    expect(log.exercise).toEqual({ name: 'Bench Press', tracking: 'weight_reps' })
+    expect(log.exercise).toEqual({ name: 'Bench Press', tracking: 'weight_reps', area: 'chest' })
 
     const fetched = expectContract(
       WorkoutSession,
       (await alice.wire(`/sessions/${session.id}`)).body,
     )
     expect(fetched.logs).toHaveLength(1)
-    expect(fetched.logs[0]?.exercise).toEqual({ name: 'Bench Press', tracking: 'weight_reps' })
+    expect(fetched.logs[0]?.exercise).toEqual({
+      name: 'Bench Press',
+      tracking: 'weight_reps',
+      area: 'chest',
+    })
   })
 
   test('a duration exercise logs seconds instead of reps', async () => {
@@ -616,6 +620,51 @@ describe('exercise history', () => {
       (await alice.wire(`/exercises/${shared.id}/history`)).body,
     )
     expect(forAlice.sessions).toHaveLength(0)
+  })
+
+  test('marks each personal best as the session itself does, from before the oldest one read', async () => {
+    const exerciseId = await anExercise(alice)
+    const sessions: string[] = []
+    for (const kgs of [[110], [-140, 100, 105, 105], [115], [112.5]]) {
+      const session = expectContract(WorkoutSession, (await startSession(alice)).body)
+      for (const kg of kgs) {
+        // oxlint-disable-next-line no-await-in-loop -- in order: each set is judged against the last.
+        await alice.wire(`/sessions/${session.id}/logs`, {
+          method: 'POST',
+          // A negative here is a warm-up of that weight: heavier than any, and never a best.
+          body: JSON.stringify({
+            exerciseId,
+            weightG: kgToG(Math.abs(kg)),
+            reps: 5,
+            isWarmup: kg < 0,
+          }),
+        })
+      }
+      // oxlint-disable-next-line no-await-in-loop -- one session after another, as they happened.
+      await finishSession(alice, session.id)
+      sessions.push(session.id)
+      // oxlint-disable-next-line no-await-in-loop -- apart in time, as sessions are.
+      await Bun.sleep(5)
+    }
+
+    // The three latest: the first is not read, and still nothing in the second beats its 110 kg.
+    const history = expectContract(
+      ExerciseHistory,
+      (await alice.wire(`/exercises/${exerciseId}/history?limit=3`)).body,
+    )
+    const marked = history.sessions.map((s) => s.sets.map((set) => set.personalBest))
+    expect(marked).toEqual([[false], [true], [false, false, false, false]])
+
+    const asRead = await Promise.all(
+      sessions
+        .slice(1)
+        .toReversed()
+        .map(async (id) => {
+          const read = expectContract(SessionDetail, (await alice.wire(`/sessions/${id}`)).body)
+          return read.logs.map((l) => l.personalBest)
+        }),
+    )
+    expect(marked).toEqual(asRead)
   })
 
   /** The badge on the exercise screen: the same judgement `training_review` makes. */

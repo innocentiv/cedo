@@ -19,7 +19,8 @@ import {
 import { DuplicateIntoMyGroup } from './duplicate-into-my-group.tsx'
 import { About, RecentHistory } from './exercise-about.tsx'
 import { ownSession } from './addresses.ts'
-import { OwnershipLine, usePinning } from './ownership-line.tsx'
+import { ExerciseHead } from './exercise-head.tsx'
+import { usePinning } from './placement.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**
@@ -36,7 +37,7 @@ export function ExerciseSheet({
 }): React.JSX.Element {
   const name = useExercise(id).data?.name ?? ''
   return (
-    <Sheet open onClose={onClose} title={name} testID="exercise-sheet">
+    <Sheet open onClose={onClose} title={name} floor testID="exercise-sheet">
       <ExerciseDetailView id={id} place="sheet" onGone={onClose} />
     </Sheet>
   )
@@ -45,8 +46,8 @@ export function ExerciseSheet({
 /**
  * One exercise: what it is, its history, and what can be done with it (#29). Where the library
  * opens one: on a desktop a pane beside the list, its title and Edit at its head; on a phone in a
- * sheet over it (`ExerciseSheet`), titled by the sheet, Edit under the line saying which group it
- * is in. `onGone`: where to go once it is deleted.
+ * sheet over it (`ExerciseSheet`), titled by the sheet; either way its head (`ExerciseHead`) then
+ * its cards. `onGone`: where to go once it is deleted.
  */
 export function ExerciseDetailView({
   id,
@@ -82,43 +83,46 @@ export function ExerciseDetailView({
   }
   if (isPending) return <Spinner testID="exercise-loading" />
 
-  const action = data.canEdit ? (
-    <NavButton
-      title="Edit"
-      href={`/exercises/${data.id}/edit`}
-      variant="primary"
-      testID="edit-exercise"
-    />
-  ) : (
-    <DuplicateIntoMyGroup
-      duplicate={async () => await duplicate.mutateAsync(data.id)}
-      editorOf={(copyId) => `/exercises/${copyId}/edit`}
-      over
-      testID="duplicate-exercise"
-    />
-  )
-  // Under its name, before anything else: which group it is in, pinning it, moving it.
-  const ownership = (
-    <OwnershipLine
-      ownerGroupId={data.ownerGroupId}
-      canEdit={data.canEdit}
-      transfer={async (toGroupId) => await transfer.mutateAsync({ id: data.id, toGroupId })}
+  // Under its name, before anything else: what it is, where it is, and what can be done with it.
+  const head = (
+    <ExerciseHead
+      exercise={data}
       pin={pinning}
-      testID="exercise-transfer"
+      transfer={async (toGroupId) => await transfer.mutateAsync({ id: data.id, toGroupId })}
+      action={
+        data.canEdit ? (
+          <NavButton
+            title="Edit"
+            href={`/exercises/${data.id}/edit`}
+            kind="primary"
+            icon="edit"
+            testID="edit-exercise"
+          />
+        ) : null
+      }
     />
   )
   const contents = (
-    <Stack gap="md">
+    <Stack gap="group">
+      {data.canEdit ? null : (
+        <DuplicateIntoMyGroup
+          duplicate={async () => await duplicate.mutateAsync(data.id)}
+          editorOf={(copyId) => `/exercises/${copyId}/edit`}
+          over
+          testID="duplicate-exercise"
+        />
+      )}
       {data.description === '' ? null : <Prose text={data.description} tone="muted" />}
 
-      <About exercise={data} />
-
       <RecentHistory query={history} tracking={data.tracking} sessionHref={ownSession} />
+
+      <About exercise={data} />
 
       {data.canEdit ? (
         // Refused while a plan or a logged set still uses it, and says so beside the button.
         <ConfirmButton
           title="Delete exercise"
+          icon="remove"
           busy={deleting.busy}
           error={deleting.error}
           onConfirm={async () => {
@@ -134,22 +138,16 @@ export function ExerciseDetailView({
   )
   if (place === 'sheet') {
     return (
-      <Stack gap="lg" testID="exercise-detail-sheet">
-        {ownership}
-        {action}
+      <Stack gap="group" testID="exercise-detail-sheet">
+        {head}
         {contents}
       </Stack>
     )
   }
   return (
-    <Stack gap="lg" testID="exercise-detail-pane">
-      <Stack direction="row" align="center" gap="md">
-        <Stack grow>
-          <Text variant="title">{data.name}</Text>
-        </Stack>
-        {action}
-      </Stack>
-      {ownership}
+    <Stack gap="group" testID="exercise-detail-pane">
+      <Text variant="title">{data.name}</Text>
+      {head}
       {contents}
     </Stack>
   )

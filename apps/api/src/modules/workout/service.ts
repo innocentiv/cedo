@@ -11,11 +11,12 @@ import {
 } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { assertEditorOf } from '../../db/ownable.ts'
-import { visibleWorkoutDays } from '../../db/visible.ts'
+import { type WorkoutRow, visibleWorkoutDays } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { type Training, own } from '../coaching/training.ts'
-import { toSummary } from './mapper.ts'
+import { type WorkoutHead, toHead, toSummary } from './mapper.ts'
 import { hydratePlan } from './plan.ts'
+import { plannedWork } from './worked.ts'
 import { workoutLifecycle } from './lifecycle.ts'
 import { insertCopy, insertWorkout, savePlan, updateWorkout } from './write.ts'
 
@@ -31,24 +32,38 @@ async function dayCounts(caller: Caller, workoutIds: string[]): Promise<Map<stri
   return new Map(counts.map((c) => [c.workoutId, c.days]))
 }
 
+/** Workouts as they say themselves: each one's days counted, for all of them at once. */
+async function heads(
+  caller: Caller,
+  items: readonly { row: WorkoutRow; isFavourite: boolean }[],
+): Promise<WorkoutHead[]> {
+  const days = await dayCounts(
+    caller,
+    items.map((i) => i.row.id),
+  )
+  return items.map((i) => toHead(i.row, days.get(i.row.id) ?? 0, i.isFavourite, caller))
+}
+
+/** The plans list: each plan's head, and what it works — the areas its card draws. */
 export async function list(caller: Caller, query: WorkoutQuery): Promise<Page<WorkoutSummary>> {
   const page = await workoutLifecycle.list(caller, query)
-  const dayCount = await dayCounts(
-    caller,
-    page.items.map((i) => i.row.id),
-  )
-  return {
-    items: page.items.map((i) =>
-      toSummary(i.row, dayCount.get(i.row.id) ?? 0, i.isFavourite, caller),
+  const [listed, worked] = await Promise.all([
+    heads(caller, page.items),
+    plannedWork(
+      caller,
+      page.items.map((i) => i.row.id),
     ),
+  ])
+  return {
+    items: listed.map((head) => toSummary(head, worked.get(head.id) ?? [])),
     nextCursor: page.nextCursor,
   }
 }
 
-async function summaryOf(caller: Caller, id: string): Promise<WorkoutSummary> {
-  const { row, isFavourite } = await workoutLifecycle.get(caller, id)
-  const days = await dayCounts(caller, [id])
-  return toSummary(row, days.get(id) ?? 0, isFavourite, caller)
+async function headOf(caller: Caller, id: string): Promise<WorkoutHead> {
+  const [head] = await heads(caller, [await workoutLifecycle.get(caller, id)])
+  if (head === undefined) throw new Error('heads() answers a head for each workout it is given')
+  return head
 }
 
 /**
@@ -56,8 +71,8 @@ async function summaryOf(caller: Caller, id: string): Promise<WorkoutSummary> {
  * of: the reader, or an athlete they plan for (#35).
  */
 export async function get(training: Training, id: string): Promise<Workout> {
-  const summary = await summaryOf(training.reader, id)
-  return { ...summary, days: await hydratePlan(training.reader, id, training.athleteId) }
+  const head = await headOf(training.reader, id)
+  return { ...head, days: await hydratePlan(training.reader, id, training.athleteId) }
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import {
   type ExerciseHistoryQuery,
   LoggedEffort,
   type TrackingMode,
+  personalBestsIn,
   stallOf,
 } from '@cedo/contract'
 import { db } from '../../db/client.ts'
@@ -12,6 +13,7 @@ import { visibleExercises } from '../../db/visible.ts'
 import { notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import type { Training } from '../coaching/training.ts'
+import { earlierBests } from './bests.ts'
 import { setsOf } from './sets-of.ts'
 
 /**
@@ -45,6 +47,8 @@ export async function history(
    */
   const rows = await db
     .select({
+      id: setLogs.id,
+      exerciseId: setLogs.exerciseId,
       sessionId: setLogs.sessionId,
       performedAt: workoutSessions.startedAt,
       setIndex: setLogs.setIndex,
@@ -64,7 +68,30 @@ export async function history(
     // numbers, and ordered by number they interleaved arbitrarily.
     .orderBy(desc(workoutSessions.startedAt), asc(setLogs.loggedAt), asc(setLogs.setIndex))
 
-  return { exerciseId, tracking, ...withStall(groupIntoSessions(rows), tracking) }
+  const bests = await bestsAmong(training, tracking, rows)
+  return { exerciseId, tracking, ...withStall(groupIntoSessions(rows, bests), tracking) }
+}
+
+/**
+ * Which of these sets were personal bests when they were done, judged as each session's own read
+ * judges them (`read`): walked oldest session first, each one's sets as done, through
+ * `personalBestsIn`, from what came before the oldest (`earlierBests`). The sessions are the
+ * exercise's latest ones running, so none between them is left out of the walk.
+ */
+async function bestsAmong(
+  training: Training,
+  tracking: TrackingMode,
+  rows: readonly HistoryRow[],
+): Promise<ReadonlySet<string>> {
+  const oldest = rows.at(-1)
+  if (oldest === undefined) return new Set()
+  // Sessions newest first, each one's sets as done: put the sessions oldest first, the sets kept.
+  const done = rows.toSorted((a, b) => a.performedAt.getTime() - b.performedAt.getTime())
+  return personalBestsIn(
+    done,
+    await earlierBests(training, oldest.performedAt, [oldest.exerciseId]),
+    () => tracking,
+  )
 }
 
 /**
@@ -107,6 +134,8 @@ function withStall(
 }
 
 type HistoryRow = {
+  id: string
+  exerciseId: string
   sessionId: string
   performedAt: Date
   setIndex: number
@@ -118,7 +147,10 @@ type HistoryRow = {
   distanceMm: number | null
 }
 
-function groupIntoSessions(rows: readonly HistoryRow[]): ExerciseHistory['sessions'] {
+function groupIntoSessions(
+  rows: readonly HistoryRow[],
+  bests: ReadonlySet<string>,
+): ExerciseHistory['sessions'] {
   const bySession = new Map<string, ExerciseHistory['sessions'][number]>()
   for (const row of rows) {
     const existing = bySession.get(row.sessionId) ?? {
@@ -134,6 +166,7 @@ function groupIntoSessions(rows: readonly HistoryRow[]): ExerciseHistory['sessio
       durationS: row.durationS,
       distanceMm: row.distanceMm,
       isWarmup: row.isWarmup,
+      personalBest: bests.has(row.id),
     })
     bySession.set(row.sessionId, existing)
   }

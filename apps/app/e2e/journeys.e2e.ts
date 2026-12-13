@@ -58,7 +58,7 @@ test(
       await form.name('Cable Face Pull')
       // The contract requires loads summing to 100; the form shows the running total.
       await form.load('deltoid_posterior', '100')
-      expect(await form.total()).toContain('100%')
+      expect(await form.total()).toBe('100%')
       // What it needs (#33): nothing said is undescribed, "nothing" a claim of its own, and an
       // item chosen ends it.
       expect(await form.equipmentSummary()).toContain('Not described yet')
@@ -348,7 +348,7 @@ test(
       const coachName = unique('coach')
       await app.auth.register(coachName)
       await app.nav.onToday()
-      expect(await app.nav.offered('athletes')).toBe(false)
+      expect(await app.nav.offered()).not.toContain('athletes')
       const { athlete, squadId, rowId, nowId } = await coachingSetUp(page, coachName)
 
       await athlete.api.equipment.save({
@@ -357,7 +357,14 @@ test(
 
       await page.goto('/today')
       await app.nav.onToday()
-      expect(await app.nav.offered('athletes')).toBe(true)
+      // A coach's five tabs (#30).
+      expect(await app.nav.offered()).toEqual([
+        'today',
+        'workouts',
+        'exercises',
+        'progress',
+        'athletes',
+      ])
       await app.nav.tab('athletes')
       await app.athletes.open(athlete.user.id)
       // What they train with, to plan for their gym (#34) — read, never changed here.
@@ -393,8 +400,8 @@ test(
       await app.athletes.back()
       await app.athletes.gone()
       await page.until(
-        async () => await app.nav.offered('athletes'),
-        (offered) => !offered,
+        async () => await app.nav.offered(),
+        (offered) => !offered.includes('athletes'),
       )
     })
   },
@@ -427,7 +434,7 @@ test(
           async () => await app.notes.read('athlete'),
           (n) => n.length === 1,
         ),
-      ).toEqual([expect.stringMatching(/^Robin Vale · .+ \/ I hate lunges$/u)])
+      ).toEqual([expect.stringMatching(/^Robin Vale \/ .+ \/ I hate lunges$/u)])
       expect(await app.notes.offers('athlete', 0)).toEqual({ edit: false, remove: false })
 
       // The coach's own, newest first: theirs to reword and remove.
@@ -436,7 +443,7 @@ test(
         async () => await app.notes.read('athlete'),
         (n) => n.length === 2,
       )
-      expect(read[0]).toMatch(/^You · .+ \/ Left shoulder: no overhead pressing$/u)
+      expect(read[0]).toMatch(/^You \/ .+ \/ Left shoulder: no overhead pressing$/u)
       expect(await app.notes.offers('athlete', 0)).toEqual({ edit: true, remove: true })
       await app.notes.reword('athlete', 0, 'Left shoulder: no overhead pressing until December')
       expect(
@@ -471,7 +478,7 @@ test(
           async () => await app.notes.read('progress'),
           (n) => n.length === 1,
         ),
-      ).toEqual([expect.stringMatching(/^You · .+ \/ Away 10–17 November$/u)])
+      ).toEqual([expect.stringMatching(/^You \/ .+ \/ Away 10–17 November$/u)])
       await app.notes.remove('progress', 0)
       expect(
         await page.until(
@@ -514,16 +521,16 @@ test(
           async () => await app.bodyweight.read('athlete'),
           (lines) => lines.includes('83 kg'),
         ),
-      ).toEqual(['83 kg', formatCalendarDay(yesterday), `${formatCalendarDay(yesterday)} · 83 kg`])
+      ).toEqual(['83 kg', formatCalendarDay(yesterday), formatCalendarDay(yesterday), '83 kg'])
       expect(await app.bodyweight.removable('athlete', 0)).toBe(false)
       // Their age, as the review says it — never the year they were born.
       const age = ageLine(ageThisYear(1990, new Date()))
       expect(
         await page.until(
           async () => await app.athletes.about(),
-          (about) => about.endsWith(age),
+          (about) => about.at(-1) === age,
         ),
-      ).toBe(`@${athlete.user.username} · through Squad · ${age}`)
+      ).toEqual([`@${athlete.user.username}`, 'through Squad', age])
 
       // Today's, taken by the coach: the latest, its change since yesterday, and the coach's own.
       await app.bodyweight.take('athlete', '82.4')
@@ -534,9 +541,12 @@ test(
         ),
       ).toEqual([
         '82.4 kg',
-        `${formatCalendarDay(today)} · −0.6 kg since ${formatCalendarDay(yesterday)}`,
-        `${formatCalendarDay(today)} · 82.4 kg`,
-        `${formatCalendarDay(yesterday)} · 83 kg`,
+        formatCalendarDay(today),
+        `−0.6 kg since ${formatCalendarDay(yesterday)}`,
+        formatCalendarDay(today),
+        '82.4 kg',
+        formatCalendarDay(yesterday),
+        '83 kg',
       ])
       expect(await app.bodyweight.removable('athlete', 0)).toBe(true)
       await page.screenshot('bodyweight-athlete')
@@ -712,7 +722,7 @@ test(
       ])
       await form.choose('adductors')
       expect(await form.loadOf('quadriceps')).toBe('34')
-      expect(await form.total()).toContain('100%')
+      expect(await form.total()).toBe('100%')
     })
   },
   E2E_TIMEOUT_MS,
@@ -802,7 +812,7 @@ test(
       await page.goto(`/exercises/${exerciseId}`)
       expect(await app.exercise.historyText()).toContain('Nothing logged yet')
       const { name } = await (await page.client()).exercises.get(exerciseId)
-      // Put away: its sheet covers the tab bar, as any sheet does.
+      // Put away: its sheet covers the dock, as any sheet does.
       await app.exercise.close()
 
       // Tabs, not `goto`: a navigation reloads the page and would empty the cache under test.
@@ -857,12 +867,13 @@ test(
       await form.name(after)
       await form.save()
       await exercise.shown()
-      // Put away: its sheet covers the tab bar, as any sheet does.
+      // Put away: its sheet covers the dock, as any sheet does.
       await exercise.close()
 
-      // The tab keeps its stack: back to the very plan seen above, cached before the rename.
+      // Back to the plan seen above, cached before the rename: the dock is on the top of each tab
+      // only, so the plan was left by its Back, and is opened again from the list — from the cache.
       await app.nav.tab('workouts')
-      await app.workouts.shown()
+      await app.workouts.openFirst()
       const plan = await page.until(
         async () => await app.workouts.detailText(),
         (text) => text.includes(after),
@@ -923,8 +934,8 @@ test(
       await squats.fill('reps', '5')
       await squats.log()
       await page.until(
-        async () => await app.session.loggedLines(),
-        (lines) => lines.includes('Barbell Back Squat · set 2'),
+        async () => await app.session.loggedRows(),
+        (rows) => rows.some((row) => row.startsWith('Barbell Back Squat | Set 2 | ')),
       )
     })
   },
@@ -966,10 +977,10 @@ test(
       const stored = (await mine.sessions.get(await app.session.id())).logs
       expect(stored.map((l) => l.setIndex)).toEqual([0, 2, 3])
       // The screen counts the working sets as the athlete reads them (#24): 1, 2, 3, no gap.
-      const sets = (await app.session.loggedLines()).flatMap(
-        (line) => / · (set \d+)$/u.exec(line)?.[1] ?? [],
+      const sets = (await app.session.loggedRows()).flatMap(
+        (row) => / \| (Set \d+) \| /u.exec(row)?.[1] ?? [],
       )
-      expect(sets).toEqual(['set 1', 'set 2', 'set 3'])
+      expect(sets).toEqual(['Set 1', 'Set 2', 'Set 3'])
     })
   },
   E2E_TIMEOUT_MS,
@@ -1186,8 +1197,8 @@ test(
       await app.planEditor.save()
       await app.workouts.openFirst()
 
-      // "4 sets · …", and not "14 sets · …" — hence the digit boundary.
-      expect(await app.workouts.detailText()).toMatch(/(?:^|\D)4 sets · /u)
+      // "4 sets, …", and not "14 sets, …" — hence the digit boundary.
+      expect(await app.workouts.detailText()).toMatch(/(?:^|\D)4 sets, /u)
     })
   },
   E2E_TIMEOUT_MS,
@@ -1633,8 +1644,7 @@ test(
       const app = screens(page)
       await app.auth.register(unique('own'))
       const squat = 'Barbell Back Squat'
-      const owningGroups = async () =>
-        (await app.library.captions(squat)).map((caption) => caption.split(' · ')[0])
+      const owningGroups = async () => await app.library.owners(squat)
 
       await app.library.search(squat)
       expect(await page.until(owningGroups, (now) => now.length === 1)).toEqual(['Library'])
@@ -1766,9 +1776,9 @@ test(
       // no way to log the next set until the exercise was picked again. The log names it now.
       await app.session.reopen()
       await bench.shown()
-      const lines = (await app.session.loggedLines()).filter((line) => line.includes(' · set '))
-      expect(lines).toHaveLength(1)
-      expect(lines[0]).toMatch(/^.*Bench.* · set 1$/u)
+      const rows = (await app.session.loggedRows()).filter((row) => / \| Set \d+ \| /u.test(row))
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatch(/^[^|]*Bench[^|]* \| Set 1 \| /u)
     })
   },
   E2E_TIMEOUT_MS,
@@ -1847,8 +1857,8 @@ test(
       expect(await app.today.weekCount()).toBe('2 sessions this week')
       const rows = await app.today.rows()
       expect(rows).toHaveLength(2)
-      expect(rows[0]).toMatch(/^Heavy \| .* · 1 set \| PB$/u)
-      expect(rows[1]).not.toContain('PB')
+      expect(rows[0]).toMatch(/^Heavy \| .* \| 1 set \| A personal best$/u)
+      expect(rows[1]).not.toContain('personal best')
 
       await app.today.startNext()
       const [open] = (await mine.sessions.list({ inProgress: true, limit: 1 })).items
@@ -1940,7 +1950,7 @@ test(
       // Logged from the test process, which this app's cache cannot know of: opened afresh.
       await page.goto('/today')
       expect(await app.today.history()).toHaveLength(2)
-      expect((await app.today.rows())[0]).not.toContain('PB')
+      expect((await app.today.rows())[0]).not.toContain('personal best')
 
       await app.today.open(1)
       const [typo, twice] = await app.session.loggedIds()
@@ -1962,7 +1972,7 @@ test(
       await app.nav.tab('today')
       const rows = await page.until(
         async () => await app.today.rows(),
-        (shown) => shown[0]?.endsWith('| PB') === true,
+        (shown) => shown[0]?.endsWith('| A personal best') === true,
       )
       expect(rows[1]).toContain('1 set')
 
@@ -2039,7 +2049,7 @@ test(
       await app.planEditor.open(plan.id)
       const entry = app.planEditor.entry(0, 0)
       expect(await entry.unavailable()).toBe(true)
-      expect(await entry.target()).toBe('1 set · 1:00')
+      expect(await entry.target()).toBe('1 set, 1:00')
       const issues = await page.until(
         async () => await app.planEditor.issues(),
         (shown) => shown !== null,
@@ -2532,9 +2542,8 @@ test(
 
       await page.goto('/workouts')
       await app.workouts.openFirst()
-      // Where it is and its star, one quiet line under its name — not a button of its own.
-      expect(await app.workouts.placement.oneLine()).toBe(true)
-      expect(await app.workouts.placement.quiet()).toBe(true)
+      // Where it is, under its name; pinning it, from its menu — rarely done.
+      expect(await app.workouts.placement.owner()).toBe('In your personal group')
       await app.workouts.placement.pin()
       expect(await app.workouts.listed('favourites')).toEqual(['Push Day'])
     })
@@ -2581,12 +2590,12 @@ test(
 
       await app.groups.addMember(friend, 'reader')
       expect((await app.groups.members()).toSorted()).toEqual(
-        [`${friend}: reader`, `${owner}: editor`].toSorted(),
+        [`${friend}: Reader`, `${owner}: Editor`].toSorted(),
       )
       expect(await app.groups.addMemberRefused(`${friend}zz`)).toContain('No such user')
 
       await app.groups.remove(friend)
-      expect(await app.groups.members()).toEqual([`${owner}: editor`])
+      expect(await app.groups.members()).toEqual([`${owner}: Editor`])
 
       // A second editor, and the first may leave.
       await app.groups.addMember(coEditor, 'editor')
@@ -2646,8 +2655,6 @@ test(
       await page.goto('/exercises')
       await app.library.find(name)
       expect(await app.exercise.placement.owner()).toBe('In your personal group')
-      expect(await app.exercise.placement.oneLine()).toBe(true)
-      expect(await app.exercise.placement.quiet()).toBe(true)
       expect(await app.exercise.placement.targets()).toEqual(['Squad'])
 
       await app.exercise.placement.transferTo('Squad')
@@ -2744,7 +2751,7 @@ test(
       await app.workouts.startDay(0)
       const next = app.session.entry(0)
       expect(await next.value('weight')).toBe('62.5')
-      expect(await next.target()).toBe('Progressed to 5 × 62.5 kg · the plan says 5 × 60 kg')
+      expect(await next.target()).toBe('Progressed to 5 × 62.5 kg, the plan says 5 × 60 kg')
       expect(await next.last()).toBe('Last time 5, 5, 5 × 60 kg')
 
       // The plan is as its author wrote it: progression carries it, it does not rewrite it.
@@ -2809,7 +2816,7 @@ test(
       expect(await next.value('weight')).toBe('60')
       // Why, by its set (ADR-0026): the reps were there, done harder than asked — not a stall.
       expect(await next.target()).toBe(
-        'Prescribed 5 × 60 kg · held for effort: set 1 left 0 in reserve, asked 2',
+        'Prescribed 5 × 60 kg, held for effort: set 1 left 0 in reserve, asked 2',
       )
     })
   },
@@ -2890,9 +2897,11 @@ test(
       await bench.log()
       // The next set is asked afresh: its answer is its own. The one logged says its own.
       expect(await bench.reserveChosen()).toBe('none')
-      expect(await app.session.lastSetText()).toBe('8 × 60 kg · 1 in reserve')
+      expect(await app.session.lastSetText()).toBe('8 × 60 kg | 1 in reserve')
       await bench.log()
-      expect(await app.session.loggedLines()).toContain('8 × 60 kg · 1 in reserve')
+      expect(
+        (await app.session.loggedRows()).some((row) => row.endsWith(' | 8 × 60 kg | 1 in reserve')),
+      ).toBe(true)
 
       const mine = await page.client()
       const [latest] = (await mine.sessions.list({ limit: 1 })).items
@@ -3020,7 +3029,7 @@ test(
       await bench.reserve('2')
       await bench.log()
       expect(await bench.rest()).toMatch(/^Rest (2:00|1:5\d)$/u)
-      expect(await app.session.lastSetText()).toBe('6 × 62.5 kg · 2 in reserve')
+      expect(await app.session.lastSetText()).toBe('6 × 62.5 kg | 2 in reserve')
 
       await app.session.undoJustLogged()
       await page.until(
@@ -3186,7 +3195,7 @@ test(
       expect(await app.exercise.trend()).toEqual({
         first: '64 kg at first',
         latest: '70 kg now',
-        stalled: 'Stalled · 3 sessions at 5 × 60 kg',
+        stalled: '3 sessions at 5 × 60 kg',
       })
 
       await page.goto(`/exercises/${endurance.id}`)
@@ -3194,7 +3203,7 @@ test(
       expect(await app.exercise.trend()).toEqual({
         first: null,
         latest: null,
-        stalled: 'Stalled · 4 sessions at 15 × 10 kg',
+        stalled: '4 sessions at 15 × 10 kg',
       })
     })
   },
@@ -3345,14 +3354,14 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       expect(await bench.text()).toContain(
-        '3 sets · 8 × 60 kg · Double 8–12, +2.5 kg · next 10 × 60 kg',
+        '3 sets, 8 × 60 kg | Double 8–12, +2.5 kg | next 10 × 60 kg',
       )
       expect(await bench.next()).toBe('10 × 60 kg')
 
       await app.planEditor.saved()
       await app.workouts.startDay(0)
       const logger = app.session.entry(0)
-      expect(await logger.target()).toBe('Progressed to 10 × 60 kg · the plan says 8 × 60 kg')
+      expect(await logger.target()).toBe('Progressed to 10 × 60 kg, the plan says 8 × 60 kg')
       for (let set = 0; set < 3; set += 1) await logger.log()
       await app.session.finish()
 
@@ -3360,7 +3369,7 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       await page.until(bench.next, (next) => next === '11 × 60 kg')
-      expect(await bench.text()).toContain('3 sets · 8 × 60 kg')
+      expect(await bench.text()).toContain('3 sets, 8 × 60 kg')
       // Change: where the athlete says they are, inside the range.
       await bench.changeReps(12)
       await page.until(bench.next, (next) => next === '12 × 60 kg')
@@ -3442,7 +3451,7 @@ test(
       expect(await bench.asksToAlign()).toBe(true)
       await bench.align('cancel')
       await app.planEditor.saved()
-      expect(await bench.text()).toContain('1 set 6 × 90 kg · 2 sets 8 × 80 kg · Manual')
+      expect(await bench.text()).toContain('1 set 6 × 90 kg, 2 sets 8 × 80 kg | Manual')
 
       await app.workouts.startDay(0)
       const logger = app.session.entry(0)
@@ -3556,10 +3565,10 @@ test(
 
       await app.planEditor.open(coached.id)
       expect(await app.planEditor.entry(0, 0).restSaid()).toBe(
-        'Rest 1:30 when it ends the round · superset A',
+        'Rest 1:30 when it ends the round, superset A',
       )
       expect(await app.planEditor.entry(0, 1).restSaid()).toBe(
-        'Rest 1:30 after the round · superset A',
+        'Rest 1:30 after the round, superset A',
       )
     })
   },
@@ -3651,3 +3660,63 @@ test(
   },
   E2E_TIMEOUT_MS,
 )
+
+/**
+ * The start button: on the dock on a phone, atop the sidebar on a wider screen. It says what it
+ * would do — choose a workout with none planned, start the next day, resume the session left
+ * open — and does it from any tab, so nothing else has to follow the session around.
+ */
+for (const layout of ['phone', 'desktop'] as const) {
+  test(
+    `the start button starts the next day and resumes it from another tab (${layout})`,
+    async () => {
+      await withApp(
+        `start-button-${layout}`,
+        async (page) => {
+          const app = screens(page)
+          await app.auth.register(unique('start'))
+          await app.nav.onToday()
+          expect(await app.nav.startSays()).toBe('Choose a workout')
+          // Athletes only to a coach (#30).
+          expect(await app.nav.offered()).toEqual(['today', 'workouts', 'exercises', 'progress'])
+
+          const mine = await page.client()
+          const [goblet] = (await mine.exercises.list({ q: 'Goblet Squat', limit: 1 })).items
+          if (goblet === undefined) throw new Error('The seeded library has no Goblet Squat')
+          const day = (name: string) => ({
+            name,
+            entries: [{ exerciseId: goblet.id, sets: [{ targetReps: 8 }] }],
+          })
+          const plan = await mine.workouts.create({ name: 'Legs', notes: null })
+          const saved = await mine.workouts.replacePlan(
+            plan.id,
+            WorkoutPlanInput.parse({ days: [day('Upper A'), day('Lower A')] }),
+          )
+          // A plan is current once a day of it was trained: Upper A was, so Lower A is next.
+          const first = await mine.sessions.start({
+            workoutId: plan.id,
+            dayId: saved.days[0]?.id ?? null,
+          })
+          await mine.sessions.update(first.id, { endedAt: new Date().toISOString() })
+          // A navigation reloads the page, so Today is read again with the plan in it.
+          await page.goto('/exercises')
+          expect(
+            await page.until(
+              async () => await app.nav.startSays(),
+              (said) => said === 'Start Lower A',
+            ),
+          ).toBe('Start Lower A')
+          await app.nav.start()
+          expect(await app.session.entry(0).canLog()).toBe(true)
+
+          await app.nav.tab('progress')
+          expect(await app.nav.startSays()).toBe('Resume Lower A')
+          await app.session.returnTo()
+          expect(await app.session.entry(0).canLog()).toBe(true)
+        },
+        { layout },
+      )
+    },
+    E2E_TIMEOUT_MS,
+  )
+}

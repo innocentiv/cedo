@@ -82,6 +82,7 @@ describe("an exercise's trend", () => {
     durationS: null,
     distanceMm: null,
     isWarmup: false,
+    personalBest: false,
     ...extra,
   })
   const history = (

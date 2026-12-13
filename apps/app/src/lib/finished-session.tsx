@@ -42,17 +42,21 @@ export function FinishedSide({
   const goBack = useGoBack('/today')
   return (
     // Delete last, under the sets: on a phone, the bottom of the page, past what is fixed.
-    <Stack gap="xl">
-      <Stack gap="md">
+    <Stack gap="section">
+      <Stack gap="group">
         {logs.length === 0 ? null : (
-          <Text variant="caption" tone="muted">
-            Tap a set to correct or remove it.
-          </Text>
+          <Stack gap="tight">
+            <Text variant="heading">Sets</Text>
+            <Text variant="meta" tone="muted">
+              Tap a set to correct or remove it.
+            </Text>
+          </Stack>
         )}
         <SetsByExercise logs={logs} sessionId={session.id} />
       </Stack>
       <ConfirmButton
         title="Delete session"
+        icon="remove"
         busy={deleting.busy}
         error={deleting.error}
         onConfirm={async () => {

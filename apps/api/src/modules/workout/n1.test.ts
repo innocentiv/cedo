@@ -129,8 +129,9 @@ describe('reads do not N+1', () => {
     expect(one.result.items).toHaveLength(1)
     expect(many.result.items).toHaveLength(20)
     expect(many.count).toBe(one.count)
-    // The rows, plus one grouped query for every day count on the page.
-    expect(many.count).toBeLessThanOrEqual(2)
+    // The rows, plus one grouped query for every day count on the page, one for every working set
+    // per workout and exercise, and one for those exercises' muscles.
+    expect(many.count).toBeLessThanOrEqual(4)
   })
 
   test("a plan's targets cost the same for 1 entry as for 48", async () => {
@@ -181,7 +182,8 @@ describe('reads do not N+1', () => {
     expect(one.result.sessions).toHaveLength(1)
     expect(many.result.sessions).toHaveLength(15)
     expect(many.count).toBe(one.count)
-    expect(many.count).toBeLessThanOrEqual(2)
+    // Its tracking, its sessions' sets, and the bests before the oldest — to mark personal bests.
+    expect(many.count).toBeLessThanOrEqual(3)
   })
 
   /** A live session reads the day it follows: the cost of a day, not of the plan it is in. */

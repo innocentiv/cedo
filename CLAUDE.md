@@ -59,6 +59,13 @@ is designed to prevent.
    `docs/dependencies.md`; `test/dependencies.test.ts` fails without one. Bun refuses a version
    published in the last seven days (`minimumReleaseAge`): never lower it to get past one. See
    `docs/02-conventions.md`, "Dependencies".
+9. **Only the kit styles, space belongs to the parent, and colour keeps one meaning each.**
+   `StyleSheet`, `View` and `Text` come from `react-native` only in `apps/app/src/ui/`; a part
+   has no outer margin and no negative value, the `Stack` holding it sets one of four gaps; a screen
+   hands a part no `style`; colours are written only in `tokens.ts`, and an area's colour fills
+   only a tile, a mix or the session's area block. `test/ui-style.test.ts` holds it, with each
+   exception's reason. See `docs/adr/0034-space-belongs-to-the-parent.md` and
+   `docs/design/README.md`.
 
 ## Public repository
 
@@ -179,6 +186,9 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
   whose clock ran ahead of the browser's: a 5-second rest first counted down from 0:06. Anything
   timed from `logged_at` clamps where it can — `restLeft` never exceeds the rest — and a server
   clock behind the device still shortens it, unseen.
+- **The WebView answers one `evaluate` at a time.** A driver that reads several things with
+  `Promise.all` fails with `ERR_INVALID_STATE: an evaluate() is already pending`, so read in
+  turn: `nav.offered()` asked about five tabs at once and failed three journeys.
 - **The WebView's `press('Enter')` sends no `keydown`**, only the `insertLineBreak` it would type,
   so a key handler is never reached in a journey: dispatch the `keydown` from the screen
   (`cueKeyboardEnter` in `e2e/screens/plan.ts`). And react-native-web reads no `submitBehavior`; a
@@ -233,6 +243,7 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
 | `docs/08-frontend.md` | Expo router layout, UI primitives, the thinness rule |
 | `docs/09-deployment.md` | Compose, Caddy, env, backup |
 | `docs/10-testing.md` | The four test tiers and what belongs in each |
+| `docs/design/README.md` | How the app looks: colour, type, space, icons, and the kit's parts |
 | `docs/dependencies.md` | Every package installed, why, and where it comes from |
 | `docs/adr/` | Why each decision was made, and what was rejected |
 | `docs/playbooks/` | Step-by-step recipes — start here to add anything |
@@ -241,6 +252,7 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
 | --- | --- |
 | `docs/playbooks/add-entity.md` | A new entity, contract to screen. Start here. |
 | `docs/playbooks/add-screen.md` | A new UI route |
+| `docs/playbooks/change-the-design.md` | An icon, an area, a token, a kit part, a new screen's mock |
 | `docs/playbooks/add-mcp-tool.md` | A new MCP tool |
 | `docs/playbooks/add-progression-rule.md` | A new progression kind |
 | `docs/playbooks/diagnose-slow-instance.md` | "It is slow on my NAS" |

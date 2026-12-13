@@ -5,17 +5,25 @@ import {
   formatDay,
   formatLongDay,
   personalBestsLabel,
-  personalBestsShort,
-  sessionLine,
+  personalBestsName,
+  sessionMeta,
   openedSessionName,
   sessionName,
   startOfWeek,
   weekStrip,
 } from './week.ts'
+import type { MuscleSets } from './muscle.ts'
 
 /** Local time throughout: a week is the reader's, and so is every date here. */
 const at = (day: number, hour = 12): Date => new Date(2026, 9, day, hour)
 const iso = (day: number, hour = 12): string => at(day, hour).toISOString()
+/** A session started then, that worked these. */
+const worked =
+  (muscleSets: MuscleSets[]) =>
+  (startedAt: string): { startedAt: string; muscleSets: MuscleSets[] } => ({
+    startedAt,
+    muscleSets,
+  })
 
 describe('a week (#25)', () => {
   test('starts at midnight on its Monday, from any day of it', () => {
@@ -29,16 +37,63 @@ describe('a week (#25)', () => {
   test('marks the days trained on, Monday first, and nothing outside it', () => {
     const strip = weekStrip(
       at(19, 0),
-      [iso(18), iso(19, 7), iso(21), iso(21, 19), iso(25, 22), iso(26)],
+      [iso(18), iso(19, 7), iso(21), iso(21, 19), iso(25, 22), iso(26)].map((startedAt) => ({
+        startedAt,
+        muscleSets: [],
+      })),
       at(23),
     )
     expect(strip.map((d) => d.trained)).toEqual([true, false, true, false, false, false, true])
     expect(strip.map((d) => d.initial).join('')).toBe('MTWTFSS')
   })
 
+  test('dates each day, across the end of a month', () => {
+    // Monday 26 October 2026 to Sunday 1 November.
+    expect(weekStrip(at(26, 0), [], at(27)).map((d) => d.date)).toEqual([26, 27, 28, 29, 30, 31, 1])
+  })
+
+  test('colours a day by what its sessions worked together, a day without any by nothing', () => {
+    const strip = weekStrip(
+      at(19, 0),
+      [
+        worked([{ muscle: 'quadriceps', sets: 6 }])(iso(21, 7)),
+        worked([{ muscle: 'pectoralis_major', sets: 2 }])(iso(21, 19)),
+        // A session whose every exercise is out of reach still trained.
+        worked([])(iso(23)),
+      ],
+      at(23),
+    )
+    expect(strip.map((d) => d.mix)).toEqual([
+      [],
+      [],
+      [
+        { area: 'legs', pct: 75 },
+        { area: 'chest', pct: 25 },
+      ],
+      [],
+      [],
+      [],
+      [],
+    ])
+    expect(strip[4]?.trained).toBe(true)
+  })
+
   test('rings today — and no day of a week that is not this one', () => {
     expect(weekStrip(at(19, 0), [], at(23)).findIndex((d) => d.today)).toBe(4)
     expect(weekStrip(at(12, 0), [], at(23)).some((d) => d.today)).toBe(false)
+  })
+
+  test('draws the days after today as still to come, and none in a week already past', () => {
+    expect(weekStrip(at(19, 0), [], at(23)).map((d) => d.ahead)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ])
+    expect(weekStrip(at(12, 0), [], at(23)).some((d) => d.ahead)).toBe(false)
   })
 
   test('counts a thing as said aloud', () => {
@@ -104,31 +159,34 @@ describe('the day, said in full (#61)', () => {
   })
 })
 
-describe('a session in one line (#25)', () => {
-  test('says its day, how long it took and its working sets', () => {
+describe('a session in its meta pieces (#25)', () => {
+  test('says its day, how long it took and its working sets, each a piece', () => {
     expect(formatDay(at(23))).toBe('Fri 23 Oct')
-    expect(sessionLine({ startedAt: iso(23, 10), endedAt: iso(23, 10), setCount: 1 })).toBe(
-      'Fri 23 Oct · 0 min · 1 set',
-    )
+    expect(sessionMeta({ startedAt: iso(23, 10), endedAt: iso(23, 10), setCount: 1 })).toEqual([
+      'Fri 23 Oct',
+      '0 min',
+      '1 set',
+    ])
     const started = at(23, 10)
     const ended = new Date(started.getTime() + 52 * 60_000)
     expect(
-      sessionLine({ startedAt: started.toISOString(), endedAt: ended.toISOString(), setCount: 18 }),
-    ).toBe('Fri 23 Oct · 52 min · 18 sets')
+      sessionMeta({ startedAt: started.toISOString(), endedAt: ended.toISOString(), setCount: 18 }),
+    ).toEqual(['Fri 23 Oct', '52 min', '18 sets'])
   })
 
   test('says no time for a session still in progress', () => {
-    expect(sessionLine({ startedAt: iso(23), endedAt: null, setCount: 4 })).toBe(
-      'Fri 23 Oct · 4 sets',
-    )
+    expect(sessionMeta({ startedAt: iso(23), endedAt: null, setCount: 4 })).toEqual([
+      'Fri 23 Oct',
+      '4 sets',
+    ])
   })
 
   test('counts its personal bests in words, and says nothing of none', () => {
+    expect([1, 3].map((n) => personalBestsName(n))).toEqual(['Personal best', 'Personal bests'])
     expect([0, 1, 3].map((n) => personalBestsLabel(n))).toEqual([
       null,
       'A personal best',
       '3 personal bests',
     ])
-    expect([0, 1, 3].map((n) => personalBestsShort(n))).toEqual([null, 'PB', '3 PBs'])
   })
 })

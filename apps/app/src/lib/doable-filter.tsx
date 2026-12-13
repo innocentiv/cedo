@@ -53,14 +53,14 @@ export function EquipmentFilter({
   if (filter.described !== true) return null
   return (
     <FilterSheet
-      icon="equipment"
+      icon="filter-equipment"
       label="Equipment"
       value={SHOWING.find((s) => s.value === filter.showing)?.label ?? ''}
       active={filter.showing !== 'doable'}
       testID={testID}
     >
       {(choose) => (
-        <Stack gap="xs">
+        <Stack gap="tight">
           {SHOWING.map((choice) => (
             <OptionRow
               key={choice.value}
@@ -85,12 +85,12 @@ export function EquipmentFilter({
 export function EquipmentPrompt(): React.JSX.Element {
   return (
     <Card testID="equipment-prompt">
-      <Stack gap="sm">
+      <Stack gap="label">
         <Text>Tell cedo what you train with, and it offers only the exercises you can do.</Text>
         <NavButton
           title="Your equipment"
           href="/settings/equipment"
-          variant="secondary"
+          kind="secondary"
           testID="describe-equipment"
         />
       </Stack>

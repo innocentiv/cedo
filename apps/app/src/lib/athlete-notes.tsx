@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type AthleteNote, noteByline } from '@cedo/contract'
+import { type AthleteNote, notePieces } from '@cedo/contract'
 import {
   Button,
   Card,
@@ -7,6 +7,7 @@ import {
   FormError,
   Input,
   Loaded,
+  Meta,
   Prose,
   Stack,
   Text,
@@ -30,29 +31,24 @@ export function Notes({
 }): React.JSX.Element {
   const readerId = useAuth().me?.user.id ?? ''
   return (
-    <Card testID={testID}>
-      <Stack gap="md">
-        <Text variant="label" tone="muted">
-          Notes
-        </Text>
-        <NewNote athleteId={athleteId} testID={`${testID}-new`} />
-        <Loaded query={useNotes(athleteId)} testID={`${testID}-list`}>
-          {(notes) => (
-            <Stack gap="lg" testID={`${testID}-list`}>
-              {notes.length === 0 ? <Text tone="muted">Nothing noted yet.</Text> : null}
-              {notes.map((note, at) => (
-                <Note
-                  key={note.id}
-                  note={note}
-                  athleteId={athleteId}
-                  readerId={readerId}
-                  testID={`${testID}-note-${String(at)}`}
-                />
-              ))}
-            </Stack>
-          )}
-        </Loaded>
-      </Stack>
+    <Card title="Notes" testID={testID}>
+      <NewNote athleteId={athleteId} testID={`${testID}-new`} />
+      <Loaded query={useNotes(athleteId)} testID={`${testID}-list`}>
+        {(notes) => (
+          <Stack gap="group" testID={`${testID}-list`}>
+            {notes.length === 0 ? <Text tone="muted">Nothing noted yet.</Text> : null}
+            {notes.map((note, at) => (
+              <Note
+                key={note.id}
+                note={note}
+                athleteId={athleteId}
+                readerId={readerId}
+                testID={`${testID}-note-${String(at)}`}
+              />
+            ))}
+          </Stack>
+        )}
+      </Loaded>
     </Card>
   )
 }
@@ -69,7 +65,7 @@ function NewNote({
   const write = useWriteNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Input
         value={text}
         onChangeText={setText}
@@ -80,7 +76,7 @@ function NewNote({
       <FormError message={error} testID={`${testID}-error`} />
       <Button
         title="Add note"
-        variant="secondary"
+        kind="secondary"
         disabled={text.trim() === ''}
         busy={busy}
         onPress={() => {
@@ -111,10 +107,8 @@ function Note({
   const remove = useRemoveNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="xs" testID={testID}>
-      <Text variant="caption" tone="muted">
-        {noteByline(note, readerId)}
-      </Text>
+    <Stack gap="tight" testID={testID}>
+      <Meta pieces={notePieces(note, readerId)} />
       {editing ? (
         <Reword
           note={note}
@@ -127,12 +121,12 @@ function Note({
       ) : (
         <>
           <Prose text={note.text} testID={`${testID}-text`} />
-          <Stack direction="row" gap="sm">
+          <Stack direction="row" gap="label">
             {note.canEdit ? (
               <Button
                 title="Edit"
-                variant="ghost"
-                size="small"
+                kind="ghost"
+                size="compact"
                 onPress={() => {
                   setEditing(true)
                 }}
@@ -142,7 +136,7 @@ function Note({
             {note.canDelete ? (
               <ConfirmButton
                 title="Remove"
-                size="small"
+                size="compact"
                 busy={busy}
                 error={error}
                 onConfirm={async () => {
@@ -176,17 +170,11 @@ function Reword({
   const reword = useRewordNote(athleteId)
   const { submit, busy, error } = useSubmit()
   return (
-    <Stack gap="sm">
+    <Stack gap="label">
       <Input value={text} onChangeText={setText} multiline autoFocus testID={`${testID}-text`} />
       <FormError message={error} testID={`${testID}-error`} />
-      <Stack direction="row" gap="sm">
-        <Button
-          title="Cancel"
-          variant="secondary"
-          grow
-          onPress={onDone}
-          testID={`${testID}-cancel`}
-        />
+      <Stack direction="row" gap="label">
+        <Button title="Cancel" kind="secondary" grow onPress={onDone} testID={`${testID}-cancel`} />
         <Button
           title="Save"
           grow

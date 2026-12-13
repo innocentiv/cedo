@@ -99,3 +99,18 @@ React Native, and is unit-tested beside it with `bun test`, a fake keychain and 
 the line:** a module of the app that imports neither may be unit-tested; a component may not. The
 rejection of component tests above stands, and so does the rule that domain behaviour belongs in the
 contract or a service — this tier is for the app's own state, not a second home for domain rules.
+
+## Amended (2026-12-12): the kit is drawn on its own route, and its art is held by source tests
+
+The redesign (ADR-0033) brings parts that are drawn before any screen uses them, and art compiled
+from SVG files (ADR-0035). Neither adds a tier, and components are still never unit-tested:
+
+- **`/kit`** draws every part of the design kit from the app's own parts, in every size it is used
+  at, with no data. It is outside the signed-in routes and linked from nowhere. A route test
+  renders it, `bun run shot /kit --anonymous` photographs it, and the gallery keeps its frames to
+  read against `docs/design/mocks/design-kit.html`.
+- **The compiled art is held by plain tests** (`apps/app/scripts/design-assets.test.ts`): fresh
+  against its sources, and complete against the contract and the icons' manifest. They read data, not
+  components.
+- **The gallery takes a before**: `--out <dir>` keeps a gallery apart from the last one, and
+  `--before <dir>` lays an earlier gallery's frames beside the new ones, state by state.

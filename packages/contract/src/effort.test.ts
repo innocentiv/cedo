@@ -172,7 +172,7 @@ describe('the top set', () => {
   })
 })
 
-/** "Last time", in one line: a session's working sets of one exercise, as logged. */
+/** A session's sets of one exercise, in one line, as logged: its history's row, and Last time. */
 describe('formatSets', () => {
   const set = (reps: number | null, weightG: number | null, durationS: number | null = null) => ({
     reps,
@@ -184,6 +184,20 @@ describe('formatSets', () => {
   test('sets of one weight read as their reps, then the weight once', () => {
     expect(formatSets([set(8, 60_000), set(8, 60_000), set(7, 60_000)], 'weight_reps', 'kg')).toBe(
       '8, 8, 7 × 60 kg',
+    )
+  })
+
+  test('each run of one weight reads as its reps, then its weight — warm-ups and all', () => {
+    expect(
+      formatSets(
+        [set(5, 40_000), set(5, 60_000), set(5, 105_000), set(5, 105_000), set(4, 105_000)],
+        'weight_reps',
+        'kg',
+      ),
+    ).toBe('5 × 40 kg, 5 × 60 kg, 5, 5, 4 × 105 kg')
+    // A weight come back to after another is a run of its own: as they were done.
+    expect(formatSets([set(8, 60_000), set(6, 65_000), set(8, 60_000)], 'weight_reps', 'kg')).toBe(
+      '8 × 60 kg, 6 × 65 kg, 8 × 60 kg',
     )
   })
 

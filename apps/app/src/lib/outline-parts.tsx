@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import {
-  MISSING_EQUIPMENT,
   type EntryTarget,
   type Exercise,
-  entryLine,
+  areaOfExercise,
+  entryPieces,
   exerciseName,
   formatPrescription,
   nameToKeep,
   setTargetOf,
 } from '@cedo/contract'
-import { IconButton, Input, ListRow, RemoveButton, Stack, Text } from '../ui/index.ts'
+import { AreaTile, IconButton, Input, RemoveButton, Row, Stack, Text } from '../ui/index.ts'
+import { missingEquipmentFlag } from './exercise-media.tsx'
 import type { EntryAt, EntryDraft } from './plan-draft.ts'
 import { useWeightUnit } from './weight-unit.ts'
 
@@ -22,8 +23,8 @@ export interface DayMoves {
 
 /**
  * A day's name and what is done to it (#26): renamed where it reads — kept as the field is left, not
- * on every key, and put back if left empty, which no day may be called — Start, up, down, and the
- * bin, asked twice. A reader sees the name, and Start.
+ * on every key, and put back if left empty, which no day may be called — up, down, and the bin,
+ * asked twice. A reader sees the name.
  */
 export function DayHead({
   name,
@@ -31,14 +32,12 @@ export function DayHead({
   canEdit,
   onRename,
   moves,
-  start,
 }: {
   readonly name: string
   readonly index: number
   readonly canEdit: boolean
   readonly onRename: (name: string) => void
   readonly moves: DayMoves
-  readonly start: React.ReactNode
 }): React.JSX.Element {
   const [typed, setTyped] = useState(name)
   // A name read again — saved elsewhere, or put back after a refusal — replaces what was typed.
@@ -53,7 +52,7 @@ export function DayHead({
     else onRename(kept)
   }
   return (
-    <Stack direction="row" align="center" gap="sm">
+    <Stack direction="row" align="center" gap="label">
       <Stack grow>
         {canEdit ? (
           <Input
@@ -62,17 +61,16 @@ export function DayHead({
             onBlur={keep}
             onSubmitEditing={keep}
             autoCapitalize="sentences"
-            look="heading"
+            look="titleCompact"
             testID={`day-name-${String(index)}`}
           />
         ) : (
-          <Text variant="heading">{name}</Text>
+          <Text variant="titleCompact">{name}</Text>
         )}
       </Stack>
-      {start}
       {canEdit && moves.up !== undefined ? (
         <IconButton
-          name="up"
+          name="move-up"
           label="Move the day up"
           onPress={moves.up}
           testID={`day-up-${String(index)}`}
@@ -80,7 +78,7 @@ export function DayHead({
       ) : null}
       {canEdit && moves.down !== undefined ? (
         <IconButton
-          name="down"
+          name="move-down"
           label="Move the day down"
           onPress={moves.down}
           testID={`day-down-${String(index)}`}
@@ -98,9 +96,10 @@ export function DayHead({
 }
 
 /**
- * An entry as one line: its exercise — after its superset's letter — what it prescribes, and how it
- * progresses. An exercise out of the reader's reach has no settings to open: what it prescribes,
- * that it is unavailable, and the bin, which is the only way the plan saves again.
+ * An entry as a row: its area's tile, its exercise — after its superset's letter — what it
+ * prescribes, and how it progresses, its next target after the rule where it moved. An exercise out
+ * of the reader's reach has no settings to open: a blank tile, what it prescribes, that it is
+ * unavailable, and the bin, which is the only way the plan saves again.
  */
 export function EntryLine({
   entry,
@@ -128,13 +127,17 @@ export function EntryLine({
   const id = `plan-entry-${place}`
   if (exercise === undefined) {
     return (
-      <Stack direction="row" align="center" gap="sm" testID={id}>
-        <Stack grow gap="xs">
-          <Text variant="label" tone="muted" testID={`${id}-unavailable`}>
-            {`${exerciseName(null)} — remove it to save`}
+      <Stack direction="row" align="center" gap="group" testID={id}>
+        <AreaTile area={null} />
+        <Stack grow gap="tight">
+          <Text variant="rowTitle" tone="muted" testID={`${id}-unavailable`}>
+            {exerciseName(null)}
           </Text>
-          <Text variant="caption" tone="muted" testID={`${id}-target`}>
+          <Text variant="meta" tone="muted" testID={`${id}-target`}>
             {prescription}
+          </Text>
+          <Text variant="meta" tone="muted">
+            Remove it to save
           </Text>
         </Stack>
         {onRemove === undefined ? null : (
@@ -147,13 +150,24 @@ export function EntryLine({
       </Stack>
     )
   }
-  const line = entryLine(sets, entry.progression, exercise.tracking, unit, own ?? null)
+  const said = entryPieces(sets, entry.progression, exercise.tracking, unit, own ?? null)
   return (
-    <ListRow
-      title={`${entry.supersetGroup === null ? '' : `${entry.supersetGroup} · `}${exercise.name}`}
-      subtitle={exercise.doable ? line : `${MISSING_EQUIPMENT} · ${line}`}
+    <Row
+      lead={<AreaTile area={areaOfExercise(exercise)} />}
+      title={exercise.name}
+      meta={[
+        ...(entry.supersetGroup === null
+          ? []
+          : [{ text: `Superset ${entry.supersetGroup}`, tone: 'default' as const }]),
+        said.sets,
+      ]}
+      flag={missingEquipmentFlag(exercise.doable)}
+      note={[
+        said.rule,
+        ...(said.next === null ? [] : [{ text: `next ${said.next}`, tone: 'default' as const }]),
+      ]}
       onPress={onPress}
-      selected={current}
+      current={current}
       testID={`plan-line-${place}`}
     />
   )

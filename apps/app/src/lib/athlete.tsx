@@ -1,7 +1,25 @@
 import { useCallback, useRef, useState } from 'react'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { type Athlete, ageLine, sessionLine, sessionName } from '@cedo/contract'
-import { Empty, ListRow, Loaded, Screen, Stack, Text } from '../ui/index.ts'
+import {
+  type Athlete,
+  ageLine,
+  bodyLoads,
+  sessionMeta,
+  sessionName,
+  sharedThroughNames,
+} from '@cedo/contract'
+import {
+  BodyMap,
+  Card,
+  Empty,
+  Icon,
+  Loaded,
+  Meta,
+  type MetaPiece,
+  Screen,
+  Stack,
+  Text,
+} from '../ui/index.ts'
 import {
   useAthleteHistory,
   useAthleteReview,
@@ -13,14 +31,15 @@ import { athleteSession } from './addresses.ts'
 import { AthleteEquipmentCard } from './athlete-equipment.tsx'
 import { Notes } from './athlete-notes.tsx'
 import { BodyweightCard, FIRST_PERIOD, Period, Review } from './progress-parts.tsx'
-import { PagedHistory } from './today-parts.tsx'
+import { PagedHistory } from './history.tsx'
 
 /**
  * An athlete's training, read by their coach (#30): the session they are in now, their Progress as
  * they read it themselves, and their history by week — read-only, nothing on it to press that would
- * change it. Their notes and weigh-ins are the exception: a coach writes those too (#41, #42). A screen of its own on
- * a phone; on a desktop, the pane beside the athletes. Read again each time the coach comes back to
- * it, never polled. See docs/08-frontend.md, "The coach's view".
+ * change it. Their notes and weigh-ins are the exception: a coach writes those too (#41, #42). A
+ * screen of its own on a phone; on a desktop, the pane beside the athletes, in one column. Read
+ * again each time the coach comes back to it, never polled. See docs/08-frontend.md, "The coach's
+ * view".
  */
 export function AthleteView({
   id,
@@ -42,12 +61,21 @@ export function AthleteView({
   useReadAgainOnReturn(id)
 
   const contents = shared ? (
-    <Stack gap="xxl">
+    <Stack gap="section">
       <TrainingNow id={id} />
-      <Stack gap="lg">
-        <Period weeks={weeks} onChange={setWeeks} />
-        <Review query={review} testID="athlete-progress" />
-        <BodyweightCard athleteId={id} weeks={weeks} testID="athlete-bodyweight" />
+      <Stack gap="group">
+        <Review
+          query={review}
+          period={
+            <Stack gap="label">
+              <Text variant="heading">Progress</Text>
+              <Period weeks={weeks} onChange={setWeeks} />
+            </Stack>
+          }
+          stacked={pane}
+          aside={<BodyweightCard athleteId={id} weeks={weeks} testID="athlete-bodyweight" />}
+          testID="athlete-progress"
+        />
       </Stack>
       <AthleteEquipmentCard id={id} />
       <Notes athleteId={id} testID="athlete-notes" />
@@ -68,13 +96,11 @@ export function AthleteView({
 
   if (pane) {
     return (
-      <Stack gap="lg" testID="athlete-pane">
-        <Stack gap="xs">
+      <Stack gap="group" testID="athlete-pane">
+        <Stack gap="tight">
           <Text variant="title">{athlete?.user.displayName ?? ''}</Text>
           {athlete === undefined ? null : (
-            <Text tone="muted" testID="athlete-about">
-              {sharedThrough(athlete, age)}
-            </Text>
+            <Meta pieces={sharedThrough(athlete, age)} testID="athlete-about" />
           )}
         </Stack>
         {contents}
@@ -84,9 +110,7 @@ export function AthleteView({
   return (
     <Screen title={athlete?.user.displayName ?? ''} onBack={onBack} wide testID="athlete-screen">
       {athlete === undefined ? null : (
-        <Text tone="muted" testID="athlete-about">
-          {sharedThrough(athlete, age)}
-        </Text>
+        <Meta pieces={sharedThrough(athlete, age)} testID="athlete-about" />
       )}
       {contents}
     </Screen>
@@ -106,17 +130,16 @@ function useReadAgainOnReturn(id: string): void {
 }
 
 /**
- * `@sam · through Squad · 36 this year`: who they are, the groups they share their training
+ * `@sam`, `through Squad`, `36 this year`: who they are, the groups they share their training
  * through, and their age once they have said the year they were born (#42) — as the review says it.
  */
-const sharedThrough = (athlete: Athlete, age: number | null): string =>
-  [
-    `@${athlete.user.username}`,
-    `through ${athlete.groups.map((g) => g.name).join(', ')}`,
-    ...(age === null ? [] : [ageLine(age)]),
-  ].join(' · ')
+const sharedThrough = (athlete: Athlete, age: number | null): MetaPiece[] => [
+  `@${athlete.user.username}`,
+  { text: `through ${sharedThroughNames(athlete)}`, icon: 'groups' },
+  ...(age === null ? [] : [{ text: ageLine(age), icon: 'year-of-birth' as const }]),
+]
 
-/** The session they are in, if they are: a row that opens their sets so far. */
+/** The session they are in, if they are: a card that opens its sets so far, what it worked lit. */
 function TrainingNow({ id }: { readonly id: string }): React.JSX.Element {
   const router = useRouter()
   return (
@@ -124,20 +147,28 @@ function TrainingNow({ id }: { readonly id: string }): React.JSX.Element {
       {(page) => {
         const session = page.items[0]
         if (session === undefined) return null
+        const name = sessionName(session)
         return (
-          <Stack gap="xs">
-            <Text variant="label" tone="accent">
-              Training now
-            </Text>
-            <ListRow
-              title={sessionName(session)}
-              subtitle={sessionLine(session)}
-              onPress={() => {
-                router.push(athleteSession(id)(session.id))
-              }}
-              testID="athlete-training-now"
-            />
-          </Stack>
+          <Card
+            onPress={() => {
+              router.push(athleteSession(id)(session.id))
+            }}
+            testID="athlete-training-now"
+          >
+            <Stack direction="row" align="center" gap="label">
+              <Stack grow gap="tight">
+                <Text variant="rowTitle">Training now</Text>
+                <Text variant="titleCompact">{name}</Text>
+                <Meta pieces={sessionMeta(session)} />
+              </Stack>
+              <BodyMap
+                loads={bodyLoads(session.muscleSets)}
+                size="card"
+                label={`Muscles ${name} has worked so far`}
+              />
+              <Icon name="chevron" tone="muted" />
+            </Stack>
+          </Card>
         )
       }}
     </Loaded>

@@ -1,4 +1,3 @@
-import type { Exercise } from '@cedo/contract'
 import { type ScreenColumns, Spinner, Text } from '../ui/index.ts'
 import { FinishedMain, FinishedSide } from './finished-session.tsx'
 import { LoggedSets, PlanUnavailable, UnsentSets } from './session-parts.tsx'
@@ -40,9 +39,6 @@ export function sessionColumns(w: Workout): ScreenColumns | undefined {
       <FinishedSide session={session.data} logs={w.sets.server} />,
     )
   }
-  const showHowTo = (exercise: Exercise, cue: string | null) => {
-    w.setHowTo({ exercise, cue })
-  }
   const record = (
     <>
       <UnsentSets sets={w.sets} day={day} adHoc={w.adHocExercises} />
@@ -52,7 +48,7 @@ export function sessionColumns(w: Workout): ScreenColumns | undefined {
   const rest = { kept: session.data.rest, sessionId: w.id, said: w.said }
   if (day === undefined) {
     return columns(
-      <AdHocMain full={w.picked} sets={w.sets} rest={rest} view={w.view} onHowTo={showHowTo} />,
+      <AdHocMain full={w.picked} sets={w.sets} rest={rest} view={w.view} />,
       <AdHocSide
         exercises={w.adHocExercises}
         sets={w.sets}
@@ -73,7 +69,6 @@ export function sessionColumns(w: Workout): ScreenColumns | undefined {
       full={w.picked}
       view={w.view}
       onChoose={w.choose}
-      onHowTo={showHowTo}
       onFinish={w.finish}
       finishing={w.busy}
     />,

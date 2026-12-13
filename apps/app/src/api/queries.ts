@@ -149,10 +149,11 @@ export function useReview(weeks: number): UseQueryResult<TrainingReview> {
 }
 
 /** The first screen's one read (#25), for the week starting `weekStart` in the reader's own time. */
-export function useToday(weekStart: string): UseQueryResult<Today> {
+export function useToday(weekStart: string, enabled = true): UseQueryResult<Today> {
   return useQuery({
     queryKey: keys.today(weekStart),
     queryFn: async () => await api.today.get({ weekStart }),
+    enabled,
   })
 }
 

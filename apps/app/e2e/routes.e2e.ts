@@ -58,6 +58,18 @@ test(
 )
 
 test(
+  'the design kit draws every part, with nobody signed in',
+  async () => {
+    await withApp('kit', async (page) => {
+      await page.goto('/kit')
+      await page.waitFor('kit-screen')
+      expect(await page.exists('error-boundary')).toBe(false)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
   'registering signs you in and lands on Today',
   async () => {
     await withApp('register', async (page) => {

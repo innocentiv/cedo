@@ -165,7 +165,8 @@ export function restCounted(
  */
 export type RestPhase =
   | { readonly phase: 'none' }
-  | { readonly phase: 'running'; readonly left: number }
+  /** `of`: how long the rest is, its +30 s in it — what `left` counts down from. */
+  | { readonly phase: 'running'; readonly left: number; readonly of: number }
   | { readonly phase: 'over'; readonly skipped: boolean }
 
 /**
@@ -183,7 +184,9 @@ export function restPhase(
   const counted = skipped ? null : restCounted(rest, extensions, kept)
   if (counted === null) return { phase: 'over', skipped: true }
   const left = restRemaining(counted, 0, now)
-  return left > 0 ? { phase: 'running', left } : { phase: 'over', skipped: false }
+  return left > 0
+    ? { phase: 'running', left, of: counted.seconds }
+    : { phase: 'over', skipped: false }
 }
 
 /**

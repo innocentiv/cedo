@@ -1,21 +1,24 @@
-import { StyleSheet } from 'react-native'
 import { Redirect, usePathname } from 'expo-router'
-import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { TabList, TabTrigger } from 'expo-router/ui'
 import {
   Button,
-  HOME_INDICATOR_OVERLAP,
-  NavItem,
+  Dock,
+  DockTab,
+  FormError,
   Screen,
+  ShellFrame,
+  SideTab,
+  Sidebar,
   Spinner,
+  StartButton,
   Text,
-  color,
-  space,
+  Unshown,
   useLayout,
 } from '../../src/ui/index.ts'
 import { useAuth } from '../../src/auth/auth-provider.tsx'
 import { useSubmit } from '../../src/lib/use-submit.ts'
-import { SessionReturn, onWorkout } from '../../src/lib/session-return.tsx'
+import { docked, ownsTheApp } from '../../src/lib/shell-place.ts'
+import { useShellStart } from '../../src/lib/shell-start.tsx'
 import { SidebarFoot, SidebarHead } from '../../src/lib/sidebar.tsx'
 import { useAthletes } from '../../src/api/athlete-queries.ts'
 
@@ -47,7 +50,7 @@ function Unreachable({
       {/* The way out when the server is gone for good, or moved: ends the session here only. */}
       <Button
         title="Sign out"
-        variant="ghost"
+        kind="ghost"
         onPress={() => {
           void signOut()
         }}
@@ -58,28 +61,24 @@ function Unreachable({
 }
 
 /**
- * The signed-in shell.
- *
- * ONE navigator for both form factors. The headless `Tabs` from `expo-router/ui` lets the chrome be
- * anything, so the same triggers render as a bottom bar on a phone and a left sidebar on a
- * tablet. Swapping navigators on a width change would remount every screen and throw away scroll
- * position and half-typed input mid-resize. See docs/08-frontend.md.
+ * The signed-in shell: one navigator, its tabs the dock on a phone and the sidebar on a wider screen
+ * (`ShellFrame`). Settings is a tab the navigator knows but never shows: Today's header has it on a
+ * phone, the sidebar's foot on a wider screen. See docs/08-frontend.md.
  */
 const TABS = [
-  { name: 'today', href: '/today', label: 'Today' },
-  { name: 'workouts', href: '/workouts', label: 'Workouts' },
-  { name: 'exercises', href: '/exercises', label: 'Exercises' },
-  { name: 'progress', href: '/progress', label: 'Progress' },
-  { name: 'athletes', href: '/athletes', label: 'Athletes', coaching: true },
-  { name: 'settings', href: '/settings', label: 'Settings' },
+  { name: 'today', href: '/today', label: 'Today', icon: 'tab-today' },
+  { name: 'workouts', href: '/workouts', label: 'Workouts', icon: 'tab-workouts' },
+  { name: 'exercises', href: '/exercises', label: 'Exercises', icon: 'tab-exercises' },
+  { name: 'progress', href: '/progress', label: 'Progress', icon: 'tab-progress' },
+  { name: 'athletes', href: '/athletes', label: 'Athletes', icon: 'athletes', coaching: true },
+  { name: 'settings', href: '/settings', label: 'Settings', icon: 'settings', unshown: true },
 ] as const
 
 export default function AppLayout(): React.JSX.Element {
   const { status, retry, signOut } = useAuth()
-  const layout = useLayout()
-  const insets = useSafeAreaInsets()
+  const tablet = useLayout() === 'tablet'
   const pathname = usePathname()
-  const tablet = layout === 'tablet'
+  const start = useShellStart(status === 'signed-in')
   // Athletes is offered only to a coach (#30): someone with an athlete sharing training with them.
   const coaching = (useAthletes(status === 'signed-in').data?.length ?? 0) > 0
 
@@ -87,74 +86,50 @@ export default function AppLayout(): React.JSX.Element {
   if (status === 'signed-out') return <Redirect href="/login" />
   if (status === 'unreachable') return <Unreachable retry={retry} signOut={signOut} />
 
+  const Tab = tablet ? SideTab : DockTab
+  // The navigator knows its routes only by their triggers: one for each, shown or not.
+  const tabs = TABS.map((tab) => (
+    <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+      {'unshown' in tab || ('coaching' in tab && !coaching) ? (
+        <Unshown />
+      ) : (
+        <Tab label={tab.label} icon={tab.icon} testID={`nav-${tab.name}`} />
+      )}
+    </TabTrigger>
+  ))
+  const button = (
+    <StartButton
+      label={start.label}
+      clock={start.clock}
+      shape={tablet ? 'wide' : 'dock'}
+      busy={start.busy}
+      onPress={start.onPress}
+      testID="shell-start"
+    />
+  )
+  const notice = <FormError message={start.error} testID="shell-start-error" />
   return (
-    /**
-     * `TabList` must be a DIRECT child of `Tabs` — the navigator discovers its routes by walking
-     * its own children for one, and a wrapper `View` in between makes it report "couldn't find any
-     * screens for the navigator". So `Tabs` is itself the flex container.
-     */
-    <Tabs testID={`shell-${layout}`} style={[styles.fill, tablet ? styles.row : styles.column]}>
-      <TabList
-        style={[
-          tablet
-            ? [
-                styles.sidebar,
-                { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.sm },
-              ]
-            : [
-                styles.bottomBar,
-                // Over the home indicator, as a native tab bar sits (#61). Clear of the indicator
-                // still, and never less than a bar with no inset under it at all.
-                { paddingBottom: Math.max(space.xs, insets.bottom - HOME_INDICATOR_OVERLAP) },
-              ],
-          // A session has the app to itself: its header stands where the tabs were (#24).
-          onWorkout(pathname) ? styles.hidden : null,
-        ]}
-      >
-        {tablet ? <SidebarHead /> : null}
-        {TABS.map((tab) =>
-          // Still a trigger, unshown: the navigator knows its routes only by their triggers.
-          'coaching' in tab && !coaching ? (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} style={styles.hidden} />
+    <ShellFrame
+      docked={docked(pathname)}
+      nav={
+        <TabList asChild>
+          {tablet ? (
+            <Sidebar
+              head={<SidebarHead />}
+              start={button}
+              notice={notice}
+              foot={<SidebarFoot />}
+              shown={!ownsTheApp(pathname, start.session)}
+            >
+              {tabs}
+            </Sidebar>
           ) : (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <NavItem label={tab.label} horizontal={!tablet} />
-            </TabTrigger>
-          ),
-        )}
-        {/* The navigator reads only the triggers in here; anything else is just drawn. */}
-        {tablet ? <SidebarFoot /> : null}
-      </TabList>
-      {tablet ? null : <SessionReturn />}
-      <TabSlot />
-    </Tabs>
+            <Dock start={button} notice={notice} shown={docked(pathname)}>
+              {tabs}
+            </Dock>
+          )}
+        </TabList>
+      }
+    />
   )
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: color.bg },
-  // Reversed so the bar is declared before the content but painted below it.
-  column: { flexDirection: 'column-reverse' },
-  row: { flexDirection: 'row' },
-  sidebar: {
-    // `TabList` renders a View that defaults to a row, so the column is stated explicitly. Without
-    // it the sidebar laid the items out side by side and clipped them at 220px.
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'stretch',
-    width: 220,
-    borderRightWidth: 1,
-    borderRightColor: color.border,
-    paddingHorizontal: space.sm,
-    gap: space.xs,
-  },
-  hidden: { display: 'none' },
-  bottomBar: {
-    flexDirection: 'row',
-    borderTopWidth: 1,
-    borderTopColor: color.border,
-    paddingTop: space.xs,
-    paddingHorizontal: space.sm,
-    gap: space.xs,
-  },
-})

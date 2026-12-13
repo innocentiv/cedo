@@ -185,6 +185,11 @@ time and cannot hold them, so each one has a check of its own in the gate (#83):
 - **Units: `test/unit-conversions.test.ts`.** No conversion factor sits beside `*`, `/` or `%`
   outside `packages/contract/src/units.ts`, time included (`docs/02-conventions.md`, "Units").
 - **Raw SQL: `db/raw-sql.test.ts`**, above.
+- **The look: `test/ui-style.test.ts`.** Only the kit styles, space belongs to the parent, and
+  colour keeps one meaning each (ADR-0034): no colour outside `tokens.ts`, no `StyleSheet`,
+  `View` or `Text` from `react-native` outside `src/ui/`, no `StyleSheet` in an area's parts
+  (`src/ui/session/` and the rest), no margin and no negative value in the kit, no area's colour outside the tile, the mix and the area block, no `style` handed to a kit
+  part. An exception is listed with its reason, and one nothing needs any more fails.
 
 ## Coverage
 
@@ -244,6 +249,17 @@ rebuild when the bundle is known to be current. And run e2e in the FOREGROUND: b
 WebView loses the session it was started from and every journey fails after several minutes.
 
 ## T3 — UI verification
+
+The design's art is compiled from SVG files (ADR-0035), and `apps/app/scripts/design-assets.test.ts`
+holds it: the committed files are what `bun run design:assets` would write now, every muscle is on
+the body map, every area has a glyph, and the icons are exactly the manifest's. It reads data, not
+components. Every part of the kit is drawn on `/kit`, which a route test renders and the gallery
+photographs first.
+
+A restyle is read against what it replaced. Before the first screen changes, keep a gallery apart:
+`bun run gallery --out <dir>`. After it, `--before <dir>` lays that gallery's frames beside the new
+ones, state by state, in its `index.html`, to be read frame by frame. It judges what changed; the
+journeys still say whether it works.
 
 Planned with the frontend (`docs/08-frontend.md`). Deliberately not behaviour tests: they check that
 every route renders, that nothing throws, and what it looks like. Every e2e test fails automatically

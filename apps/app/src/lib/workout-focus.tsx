@@ -2,12 +2,22 @@ import {
   type Exercise,
   type SessionEntry,
   type WeightUnit,
+  areaOfExercise,
   exerciseName,
   formatEffort,
   loggerAsks,
   prescriptionOf,
 } from '@cedo/contract'
-import { AfterSet, ConfirmButton, FocusLogger, type JustLogged, Stack, Text } from '../ui/index.ts'
+import {
+  AfterSet,
+  ConfirmButton,
+  FocusHeading,
+  FocusLogger,
+  type JustLogged,
+  SetMarks,
+  Stack,
+  Text,
+} from '../ui/index.ts'
 import { useLoads } from './use-loads.ts'
 import type { WorkoutSets, WorkoutShown } from './workout-state.ts'
 
@@ -28,7 +38,7 @@ function Unavailable({
 }): React.JSX.Element {
   const asked = prescriptionOf(entry)?.target
   return (
-    <Stack gap="sm" testID={`log-entry-${entry.index}`}>
+    <Stack gap="label" testID={`log-entry-${entry.index}`}>
       <Text variant="title">{exerciseName(null)}</Text>
       <Text tone="muted" testID={`log-entry-${entry.index}-target`}>
         {`Prescribed ${asked === undefined ? 'nothing' : formatEffort(asked, null, unit)}`}
@@ -42,6 +52,10 @@ function Unavailable({
 
 /** A focus with something to log: an entry of the day, or an exercise added. */
 type Logging = Extract<WorkoutShown['focus'], { kind: 'entry' | 'added' }>
+
+/** The focus, when it has something to log: what the block heads and the logger logs to. */
+export const loggingOf = (focus: WorkoutShown['focus']): Logging | null =>
+  focus.kind === 'entry' || focus.kind === 'added' ? focus : null
 
 /**
  * What the logger shows of what it logs to: an entry's exercise and cue; an exercise added has no
@@ -62,16 +76,57 @@ const shownOf = (focus: Logging, full: readonly Exercise[]) =>
         testID: `adhoc-${focus.exercise.id}`,
       }
 
+/** The area of what is in focus: the block's colour, none — its neutral ground — for nothing. */
+export const focusArea = (focus: Logging | null, full: readonly Exercise[]) =>
+  focus === null ? null : areaOfExercise(shownOf(focus, full).exercise)
+
 /**
- * The entry or exercise in focus: its sets, the next one large, and Log — as the contract's
- * `loggerAsks` decides them.
+ * What heads the session's block under its header (#24): the exercise in focus, how to do it, its
+ * cue, and its sets as marks — as the contract's `loggerAsks` marks them.
  */
+export function FocusTop({
+  focus,
+  full,
+  sets,
+  onHowTo,
+  unit,
+  ink,
+}: {
+  readonly focus: Logging
+  readonly full: readonly Exercise[]
+  readonly sets: WorkoutSets
+  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
+  readonly unit: WeightUnit
+  readonly ink: boolean
+}): React.JSX.Element {
+  const asks = loggerAsks(focus, sets.waiting, unit)
+  const { exercise, whole, cue, testID } = shownOf(focus, full)
+  return (
+    <>
+      <FocusHeading
+        name={exercise.name}
+        cue={cue}
+        ink={ink}
+        onHowTo={
+          whole === undefined
+            ? undefined
+            : () => {
+                onHowTo(whole, cue)
+              }
+        }
+        testID={testID}
+      />
+      <SetMarks sets={asks.marks} ink={ink} testID={`${testID}-sets`} />
+    </>
+  )
+}
+
+/** The entry or exercise in focus: the next set large, and Log — as `loggerAsks` decides them. */
 export function Focus({
   focus,
   full,
   sets,
   after,
-  onHowTo,
   unit,
 }: {
   readonly focus: Logging
@@ -80,21 +135,17 @@ export function Focus({
   readonly sets: WorkoutSets
   /** The set just logged, while it can be taken back: in Log's place (#63). */
   readonly after: JustLogged | null
-  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
   readonly unit: WeightUnit
 }): React.JSX.Element {
   const asks = loggerAsks(focus, sets.waiting, unit)
-  const { exercise, whole, cue, testID } = shownOf(focus, full)
+  const { exercise, whole, testID } = shownOf(focus, full)
   // Its weights as the athlete can load them, when the whole exercise is at hand (#36).
   const load = useLoads()(whole)
   return (
     <FocusLogger
       // The numbers start again from what the next set asks when the key changes.
       key={asks.key}
-      name={exercise.name}
-      cue={cue}
       tracking={exercise.tracking}
-      sets={asks.marks}
       next={asks.next}
       from={asks.from}
       after={after}
@@ -105,13 +156,6 @@ export function Focus({
       onLog={(set) => {
         sets.record.log({ ...asks.logsAgainst, ...set })
       }}
-      onHowTo={
-        whole === undefined
-          ? undefined
-          : () => {
-              onHowTo(whole, cue)
-            }
-      }
       testID={testID}
     />
   )
@@ -127,7 +171,6 @@ export function InFocus({
   sets,
   full,
   after,
-  onHowTo,
   onFinish,
   finishing,
   unit,
@@ -136,7 +179,6 @@ export function InFocus({
   readonly sets: WorkoutSets
   readonly full: readonly Exercise[]
   readonly after: JustLogged | null
-  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
   readonly onFinish: () => Promise<void>
   readonly finishing: boolean
   readonly unit: WeightUnit
@@ -152,11 +194,13 @@ export function InFocus({
   }
   if (focus.kind === 'done') {
     return (
-      <Stack gap="md" testID="day-done">
+      <Stack gap="group" testID="day-done">
         <Text variant="heading">Every set of the day is logged.</Text>
         {justLogged}
         <ConfirmButton
           title="Finish session"
+          kind="primary"
+          icon="finish-session"
           busy={finishing}
           onConfirm={onFinish}
           testID="finish-session"
@@ -166,5 +210,5 @@ export function InFocus({
   }
   // A day always has a focus or is done; nothing is in focus only without a plan.
   if (focus.kind === 'none') return null
-  return <Focus focus={focus} full={full} sets={sets} after={after} onHowTo={onHowTo} unit={unit} />
+  return <Focus focus={focus} full={full} sets={sets} after={after} unit={unit} />
 }

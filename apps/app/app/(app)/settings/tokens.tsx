@@ -3,30 +3,36 @@ import type { PersonalAccessToken } from '@cedo/contract'
 import {
   Button,
   Card,
-  ConfirmButton,
   Empty,
   Field,
   FormError,
+  Icon,
   Input,
-  ListRow,
+  List,
   Loaded,
   NavButton,
+  RemoveButton,
+  Row,
   Screen,
   Stack,
   Text,
+  Well,
 } from '../../../src/ui/index.ts'
 import { useCreateToken, useRevokeToken, useTokens } from '../../../src/api/queries.ts'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
+import { useGoBack } from '../../../src/lib/use-go-back.ts'
 
 /** Shown exactly once, at creation. The API stores only a hash, so it cannot be recovered. */
 function Secret({ token }: { readonly token: string }): React.JSX.Element {
   return (
     <Card testID="token-secret">
-      <Stack gap="xs">
-        <Text variant="label">Copy this now — it is never shown again.</Text>
-        <Text variant="mono" selectable>
-          {token}
-        </Text>
+      <Stack gap="label">
+        <Text variant="rowTitle">Copy this now: it is never shown again.</Text>
+        <Well>
+          <Text variant="code" selectable>
+            {token}
+          </Text>
+        </Well>
       </Stack>
     </Card>
   )
@@ -37,29 +43,32 @@ function TokenRow({ token }: { readonly token: PersonalAccessToken }): React.JSX
   const revoke = useRevokeToken()
   // Through `submit`, so a failed revoke SAYS so. Believing a credential is dead when it is still
   // live is the one mistake this screen must not let someone make.
-  const { submit, busy, error } = useSubmit()
+  const { submit, error } = useSubmit()
   return (
-    <Stack gap="xs">
-      <ListRow
+    <Stack gap="tight">
+      <Row
+        lead={<Icon name="tokens" size="inline" />}
         title={token.name}
-        subtitle={
+        meta={[
           token.lastUsedAt === null
             ? 'Never used'
-            : `Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`
+            : `Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`,
+        ]}
+        trail={
+          <RemoveButton
+            label={`Revoke ${token.name}`}
+            title="Revoke"
+            onRemove={async () => {
+              await submit(async () => {
+                await revoke.mutateAsync(token.id)
+              })
+            }}
+            testID={`token-revoke-${token.id}`}
+          />
         }
         testID={`token-row-${token.id}`}
       />
-      <ConfirmButton
-        title="Revoke"
-        busy={busy}
-        error={error}
-        onConfirm={async () => {
-          await submit(async () => {
-            await revoke.mutateAsync(token.id)
-          })
-        }}
-        testID={`token-revoke-${token.id}`}
-      />
+      <FormError message={error} testID={`token-revoke-${token.id}-error`} />
     </Stack>
   )
 }
@@ -71,15 +80,18 @@ function TokenList({
 }): React.JSX.Element {
   if (tokens.length === 0) return <Empty title="No tokens yet" testID="tokens-empty" />
   return (
-    <Stack gap="sm" testID="token-list">
-      {tokens.map((token) => (
-        <TokenRow key={token.id} token={token} />
-      ))}
-    </Stack>
+    <Card list>
+      <List testID="token-list">
+        {tokens.map((token) => (
+          <TokenRow key={token.id} token={token} />
+        ))}
+      </List>
+    </Card>
   )
 }
 
 export default function Tokens(): React.JSX.Element {
+  const goBack = useGoBack('/settings')
   const tokens = useTokens()
   const create = useCreateToken()
   const { submit, busy, error } = useSubmit()
@@ -95,7 +107,7 @@ export default function Tokens(): React.JSX.Element {
   }
 
   return (
-    <Screen title="Access tokens" testID="tokens-screen">
+    <Screen onBack={goBack} title="Access tokens" testID="tokens-screen">
       <Text tone="muted">
         A token lets an MCP client act as you, with exactly your permissions. Paste it into the
         client's configuration.
@@ -104,7 +116,8 @@ export default function Tokens(): React.JSX.Element {
       <NavButton
         title="Connect your AI"
         href="/settings/connect"
-        variant="secondary"
+        kind="secondary"
+        icon="connect-ai"
         testID="tokens-connect-ai"
       />
 
@@ -115,11 +128,11 @@ export default function Tokens(): React.JSX.Element {
       </Loaded>
 
       <Field label="New token">
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input value={name} onChangeText={setName} placeholder="claude" testID="token-name" />
           </Stack>
-          <Button title="Create" onPress={add} busy={busy} testID="create-token" />
+          <Button title="Create" icon="add" onPress={add} busy={busy} testID="create-token" />
         </Stack>
       </Field>
 

@@ -5,7 +5,8 @@ import { ExerciseCreate, ExerciseQuery, ExerciseUpdate } from './exercise.ts'
 import { MUSCLES, MUSCLE_SLUGS, MuscleSlug } from './muscle.ts'
 import { PaginationQuery } from './primitives.ts'
 import { MeUpdate, RegisterInput } from './user.ts'
-import { WorkoutPlanInput, WorkoutQuery, WorkoutUpdate } from './workout.ts'
+import { WorkoutQuery, WorkoutUpdate } from './workout.ts'
+import { WorkoutPlanInput } from './plan-input.ts'
 
 const validMuscles = [
   { muscle: 'pectoralis_major', loadPct: 70 },

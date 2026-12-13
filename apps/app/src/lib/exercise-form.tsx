@@ -5,6 +5,7 @@ import {
   type ExerciseInput,
   type Media,
   type MuscleLoad,
+  TRACKING_LABELS,
   TRACKING_MODES,
   type TrackingMode,
   exerciseInputFrom,
@@ -22,13 +23,6 @@ import {
 import { MediaLinks } from './media-links.tsx'
 import { useGoBack } from './use-go-back.ts'
 import { useSubmit } from './use-submit.ts'
-
-const TRACKING_LABELS: Record<TrackingMode, string> = {
-  weight_reps: 'Weight × reps',
-  bodyweight_reps: 'Bodyweight',
-  duration: 'Duration',
-  distance_duration: 'Distance',
-}
 
 const TRACKING_OPTIONS = TRACKING_MODES.map((value) => ({
   value,
@@ -85,6 +79,7 @@ export function ExerciseForm({
   return (
     <Screen
       title={title}
+      onBack={goBack}
       testID={testID}
       footer={<Button title="Save" onPress={save} busy={busy} testID={`${testID}-save`} />}
     >
@@ -116,12 +111,12 @@ export function ExerciseForm({
         />
       </Field>
 
-      <Field label="Equipment" error={fieldError('equipment')}>
-        <EquipmentPicker value={equipment} onChange={setEquipment} />
-      </Field>
-
       <Field label="Muscles" error={fieldError('muscles')}>
         <MusclePicker value={muscles} onChange={setMuscles} />
+      </Field>
+
+      <Field label="Equipment" error={fieldError('equipment')}>
+        <EquipmentPicker value={equipment} onChange={setEquipment} />
       </Field>
 
       <Field label="Media" error={fieldError('mediaIds')}>

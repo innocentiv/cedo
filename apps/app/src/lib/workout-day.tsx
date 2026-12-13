@@ -3,12 +3,13 @@ import {
   type Exercise,
   type SessionDay,
   type SessionExercise,
+  areaOfExercise,
   exerciseName,
-  formatPrescription,
   nextSet,
   progressOf,
+  runPieces,
 } from '@cedo/contract'
-import { AddRow, Stack, UpNext } from '../ui/index.ts'
+import { Button, Stack, UpNext } from '../ui/index.ts'
 import { type RestOfSession, useJustLogged } from './just-logged.ts'
 import { AddedExercises } from './workout-adhoc.tsx'
 import { InFocus } from './workout-focus.tsx'
@@ -31,7 +32,6 @@ export interface PlannedMainProps {
   readonly full: readonly Exercise[]
   readonly view: WorkoutShown
   readonly onChoose: (chosen: Chosen) => void
-  readonly onHowTo: (exercise: Exercise, cue: string | null) => void
   readonly onFinish: () => Promise<void>
   readonly finishing: boolean
 }
@@ -43,7 +43,6 @@ export function PlannedMain({
   full,
   view,
   onChoose,
-  onHowTo,
   onFinish,
   finishing,
 }: PlannedMainProps): React.JSX.Element {
@@ -66,7 +65,6 @@ export function PlannedMain({
       sets={sets}
       full={full}
       after={after}
-      onHowTo={onHowTo}
       onFinish={onFinish}
       finishing={finishing}
       unit={unit}
@@ -99,16 +97,25 @@ export function PlannedSide({
 }: PlannedSideProps): React.JSX.Element {
   const unit = useWeightUnit()
   const { current, setsFor } = view
-  const add = <AddRow title="Add exercise" onPress={onAdd} testID="session-add-exercise" />
+  const add = (
+    <Button
+      title="Add exercise"
+      kind="secondary"
+      icon="add"
+      onPress={onAdd}
+      testID="session-add-exercise"
+    />
+  )
 
   return (
     <>
-      <Stack gap="xs">
+      <Stack gap="tight">
         <UpNext
           items={day.entries.map((entry) => ({
             id: String(entry.index),
+            area: areaOfExercise(entry.exercise),
             name: exerciseName(entry.exercise),
-            detail: formatPrescription(entry.sets, entry.exercise?.tracking ?? null, unit),
+            detail: runPieces(entry.sets, entry.exercise?.tracking ?? null, unit),
             progress: progressOf(setsFor(entry)),
             done: nextSet(setsFor(entry)) === null,
             superset: entry.supersetGroup,
@@ -123,7 +130,7 @@ export function PlannedSide({
         {added.length === 0 ? add : null}
       </Stack>
       {added.length === 0 ? null : (
-        <Stack gap="xs">
+        <Stack gap="tight">
           <AddedExercises
             title="Added today"
             exercises={added}

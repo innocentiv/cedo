@@ -145,7 +145,7 @@ relation**, and the join kind is the one decision left, depending on whether the
 | the subject of the row itself | **INNER JOIN** the relation, or select from it | the row drops out; there is nothing to say |
 
 The first is `GET /sessions` (your session, someone else's workout name), `SetLog.exercise` (your
-log, the name and tracking mode of an exercise you may have lost) and `WorkoutEntry.exercise`.
+log, the name, tracking mode and area of an exercise you may have lost) and `WorkoutEntry.exercise`.
 The second is `progression`, a person's target, `stalled` and `dayBalance` — advice about a movement you cannot read is
 not advice.
 
@@ -170,6 +170,12 @@ error is the one a caller can act on. The per-row `between 1 and 100` bound is a
 a bad direct insert still fails.
 
 The library covers every muscle at least once, asserted by a test.
+
+Each muscle also counts in one **area** (`AREA_OF_MUSCLE`), and an exercise's area is the one its
+loads add up to most in (`areaOf`). The area is derived, never stored: a column would drift from
+the loads it is read from, and every reader would have to trust it. The body map's loads are
+derived the same way (`bodyLoads`): each muscle's share of the work, its working sets weighted by
+how much of each exercise it takes, out of the most any muscle did. See ADR-0033.
 
 ### Media — kind plus payload
 

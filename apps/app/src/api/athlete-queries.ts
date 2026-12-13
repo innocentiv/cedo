@@ -27,6 +27,10 @@ export function useAthletes(enabled = true): UseQueryResult<Athlete[]> {
   })
 }
 
+/** One athlete, by their id, from those who share with you — none while asked, or once they stop. */
+export const useAthlete = (id: string): Athlete | undefined =>
+  useAthletes().data?.find((a) => a.user.id === id)
+
 /**
  * The athlete's training over the last `weeks`, reviewed as their own Progress reviews it. Asked
  * only while they share it (`shared`): once they stop, every read of theirs is a 404.

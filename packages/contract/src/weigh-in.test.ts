@@ -11,7 +11,7 @@ import {
   calendarDayOf,
   trendParts,
   utcDayWeeksBefore,
-  weighInRow,
+  weighInParts,
 } from './weigh-in.ts'
 
 const at = (n: number, day: string, weightG: number): WeighIn => ({
@@ -120,11 +120,16 @@ describe("a period's bodyweight", () => {
     const by = (id: string, displayName: string) => ({ ...latest, author: { id, displayName } })
     const onSams = { readerId: sam, athleteId: sam }
     const onDanas = { readerId: dana, athleteId: sam }
-    expect(weighInRow(by(dana, 'Dana'), 'kg', onSams)).toBe('Fri 30 Oct · 82.4 kg · Dana')
-    expect(weighInRow(by(sam, 'Sam'), 'kg', onSams)).toBe('Fri 30 Oct · 82.4 kg')
-    expect(weighInRow(by(sam, 'Sam'), 'kg', onDanas)).toBe('Fri 30 Oct · 82.4 kg')
-    expect(weighInRow(by(dana, 'Dana'), 'kg', onDanas)).toBe('Fri 30 Oct · 82.4 kg')
-    expect(weighInRow(latest, 'lb', onSams)).toBe('Fri 30 Oct · 181.66 lb')
+    const parts = (named: string | null, weight = '82.4 kg') => ({
+      day: 'Fri 30 Oct',
+      weight,
+      by: named,
+    })
+    expect(weighInParts(by(dana, 'Dana'), 'kg', onSams)).toEqual(parts('Dana'))
+    expect(weighInParts(by(sam, 'Sam'), 'kg', onSams)).toEqual(parts(null))
+    expect(weighInParts(by(sam, 'Sam'), 'kg', onDanas)).toEqual(parts(null))
+    expect(weighInParts(by(dana, 'Dana'), 'kg', onDanas)).toEqual(parts(null))
+    expect(weighInParts(latest, 'lb', onSams)).toEqual(parts(null, '181.66 lb'))
   })
 
   test('says a calendar day as that day, whatever the clock’s zone', () => {

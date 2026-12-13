@@ -31,6 +31,7 @@ const exerciseForm = (page: Page, screen: FormScreen) => ({
   /** What the form says the exercise needs, as chosen so far. */
   equipmentSummary: async (): Promise<string> => (await page.text('equipment-summary')) ?? '',
   /** The running total the form shows under the muscles. */
+  /** The load total, as its number says it: "100%". */
   total: async (): Promise<string> => (await page.text('muscle-total')) ?? '',
   attachVideo: async (url: string): Promise<void> => {
     await page.fill('media-url', url)
@@ -113,7 +114,10 @@ const detailShown = async (page: Page): Promise<boolean> =>
 export const exercise = (page: Page) => ({
   /** Which group it is in, and transferring it to another. */
   placement: placement(page, 'exercise-transfer', 'toggle-favourite'),
-  /** Its progress, as the trend says it: the latest point in words, and a stall when there is one. */
+  /**
+   * Its progress, as the trend says it: the latest point in words, and a stall when there is one —
+   * what it is stalled at, beside the word Stalled.
+   */
   trend: async (): Promise<{
     first: string | null
     latest: string | null
@@ -265,13 +269,13 @@ export const library = (page: Page) => {
       await page.fill('exercise-search', name)
     },
     /**
-     * What each row named exactly `name` says under it, in list order — `Library · Quads, Glutes`
-     * — the list as it stands, so a journey can wait on it.
+     * The group that owns each row named exactly `name`, in list order — `Library`, `Mine` —
+     * the list as it stands, so a journey can wait on it.
      */
-    captions: async (name: string): Promise<string[]> => {
-      // A row's name by its own test id, and the caption the line after it.
+    owners: async (name: string): Promise<string[]> => {
+      // A row's name by its own test id, and its owner's by the row's: `<row>-name`, `<row>-owner`.
       const rows = await page.evaluate(
-        `[...document.querySelectorAll('[data-testid="exercise-list"] [data-testid^="exercise-row-"][data-testid$="-name"]')].map((shown) => [shown.innerText.trim(), shown.nextElementSibling?.innerText.trim() ?? ''])`,
+        `[...document.querySelectorAll('[data-testid="exercise-list"] [data-testid^="exercise-row-"][data-testid$="-name"]')].map((shown) => [shown.innerText.trim(), document.querySelector('[data-testid="' + shown.dataset.testid.slice(0, -'-name'.length) + '-owner"]')?.innerText.trim() ?? ''])`,
       )
       return (Array.isArray(rows) ? rows : [])
         .map((row) => (Array.isArray(row) ? row.map(String) : []))

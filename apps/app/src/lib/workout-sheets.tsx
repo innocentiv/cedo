@@ -1,6 +1,25 @@
 import { useState } from 'react'
-import { type Exercise, musclesByLoad, notesToKeep } from '@cedo/contract'
-import { ConfirmButton, Field, InlineProse, Input, Prose, Sheet, Stack, Text } from '../ui/index.ts'
+import {
+  type Exercise,
+  areaOfExercise,
+  exerciseLoads,
+  musclesByLoad,
+  notesToKeep,
+} from '@cedo/contract'
+import {
+  AreaTile,
+  ConfirmButton,
+  Field,
+  Icon,
+  InlineProse,
+  Input,
+  MuscleShares,
+  Prose,
+  Sheet,
+  Stack,
+  Text,
+  Well,
+} from '../ui/index.ts'
 import { ExerciseVideo } from './exercise-media.tsx'
 
 /**
@@ -22,30 +41,66 @@ export function HowTo({
   const description = exercise?.description?.trim() ?? ''
   const instructions = exercise?.instructions?.trim() ?? ''
   return (
-    <Sheet open={exercise !== null} onClose={onClose} title={exercise?.name ?? ''} testID="how-to">
-      {cue === null ? null : <InlineProse text={cue} variant="label" />}
+    <Sheet
+      open={exercise !== null}
+      onClose={onClose}
+      title={exercise?.name ?? ''}
+      lead={<AreaTile area={areaOfExercise(exercise)} size="chip" />}
+      testID="how-to"
+    >
+      {cue === null ? null : (
+        <Well>
+          <Stack direction="row" gap="label">
+            <Icon name="cue" size="inline" />
+            <Stack grow>
+              <InlineProse text={cue} variant="label" />
+            </Stack>
+          </Stack>
+        </Well>
+      )}
       {description === '' ? null : <Prose text={description} tone="muted" />}
       {instructions === '' ? null : (
-        <Stack gap="xs">
-          <Text variant="label" tone="muted">
-            How to
-          </Text>
+        <Part title="How to">
           <Prose text={instructions} />
-        </Stack>
+        </Part>
       )}
-      <Text variant="caption" tone="muted" testID="how-to-muscles">
-        {musclesByLoad(exercise?.muscles ?? [])
-          .map((m) => `${m.name} ${m.loadPct}%`)
-          .join(', ')}
-      </Text>
-      {video === undefined ? null : (
-        <ExerciseVideo
-          video={video}
-          label={`${exercise?.name ?? ''}, video`}
-          testID="how-to-video"
+      <Part title="Muscles it works">
+        <MuscleShares
+          muscles={musclesByLoad(exercise?.muscles ?? [])}
+          loads={exerciseLoads(exercise?.muscles ?? [])}
+          label={`Muscles ${exercise?.name ?? ''} works`}
+          testID="how-to-muscles"
         />
+      </Part>
+      {video === undefined ? null : (
+        <Part title="Video">
+          <ExerciseVideo
+            video={video}
+            label={`${exercise?.name ?? ''}, video`}
+            look="button"
+            testID="how-to-video"
+          />
+        </Part>
       )}
     </Sheet>
+  )
+}
+
+/** A part of how to do it: its name, small, over it. */
+function Part({
+  title,
+  children,
+}: {
+  readonly title: string
+  readonly children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <Stack gap="label">
+      <Text variant="fieldLabel" tone="muted">
+        {title}
+      </Text>
+      {children}
+    </Stack>
   )
 }
 
@@ -91,11 +146,11 @@ export function WorkoutMenu({
   return (
     <Sheet open={open} onClose={close} title="Session" testID="session-menu">
       {workoutNotes === null ? null : (
-        <Stack gap="xs">
-          <Text variant="label" tone="muted">
+        <Stack gap="label">
+          <Text variant="fieldLabel" tone="muted">
             Workout notes
           </Text>
-          <Prose text={workoutNotes} testID="session-workout-notes" />
+          <Prose text={workoutNotes} well testID="session-workout-notes" />
         </Stack>
       )}
       <Field label="Notes">
@@ -108,13 +163,20 @@ export function WorkoutMenu({
         />
       </Field>
       {ended ? null : (
-        <ConfirmButton
-          title="Finish session"
-          busy={busy}
-          error={error}
-          onConfirm={onFinish}
-          testID="finish-session"
-        />
+        <Stack gap="label">
+          <ConfirmButton
+            title="Finish session"
+            kind="primary"
+            icon="finish-session"
+            busy={busy}
+            error={error}
+            onConfirm={onFinish}
+            testID="finish-session"
+          />
+          <Text variant="caption" tone="muted" align="center">
+            Asks again before it ends the session.
+          </Text>
+        </Stack>
       )}
     </Sheet>
   )

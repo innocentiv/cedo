@@ -15,10 +15,17 @@ export default function Progress(): React.JSX.Element {
   const [weeks, setWeeks] = useState(FIRST_PERIOD)
   return (
     <Screen title="Progress" wide testID="progress-screen">
-      <Period weeks={weeks} onChange={setWeeks} />
-      <Review query={useReview(weeks)} testID="progress" />
-      <BodyweightCard weeks={weeks} testID="progress-bodyweight" />
-      <Notes testID="progress-notes" />
+      <Review
+        query={useReview(weeks)}
+        period={<Period weeks={weeks} onChange={setWeeks} />}
+        aside={
+          <>
+            <BodyweightCard weeks={weeks} testID="progress-bodyweight" />
+            <Notes testID="progress-notes" />
+          </>
+        }
+        testID="progress"
+      />
     </Screen>
   )
 }

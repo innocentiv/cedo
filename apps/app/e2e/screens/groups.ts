@@ -1,4 +1,4 @@
-import type { GroupRole } from '@cedo/contract'
+import { GROUP_ROLE_LABELS, type GroupRole } from '@cedo/contract'
 import type { Page } from '../harness.ts'
 import { nav } from './nav.ts'
 
@@ -19,10 +19,10 @@ export const groups = (page: Page) => {
       async () => await page.shown('group-list'),
       (open) => open,
     )
-    return Object.values(await shownRows(page, 'group-row-')).map((lines) => lines[0] ?? '')
+    return Object.values(await shownRows(page, 'group-name-')).map((lines) => lines[0] ?? '')
   }
 
-  /** Each member shown, as `username: role`. */
+  /** Each member shown, as `username: Role` — the role as their row ends on it. */
   const members = async (): Promise<string[]> => {
     await page.waitFor('member-list')
     return Object.entries(await shownRows(page, 'member-row-')).map(
@@ -47,7 +47,7 @@ export const groups = (page: Page) => {
     },
     /** Opens the group listed as `name`. */
     openGroup: async (name: string): Promise<void> => {
-      const rows = await shownRows(page, 'group-row-')
+      const rows = await shownRows(page, 'group-name-')
       const id = Object.entries(rows).find(([, lines]) => lines[0] === name)?.[0]
       if (id === undefined) throw new Error(`No group named ${name} is listed`)
       await page.click(`[data-testid="group-row-${id}"]`)
@@ -59,7 +59,9 @@ export const groups = (page: Page) => {
       await page.fill('member-username', username)
       await page.click(`[data-testid="member-role-${role}"]`)
       await page.click('[data-testid="add-member"]')
-      await page.until(members, (listed) => listed.includes(`${username}: ${role}`))
+      await page.until(members, (listed) =>
+        listed.includes(`${username}: ${GROUP_ROLE_LABELS[role]}`),
+      )
     },
     /** Tries to add an account, and returns why it was refused. */
     addMemberRefused: async (username: string): Promise<string | null> => {
@@ -78,7 +80,7 @@ export const groups = (page: Page) => {
     readers: async (): Promise<string[]> => {
       await page.waitFor('member-list')
       return Object.entries(await shownRows(page, 'member-row-'))
-        .filter(([, lines]) => lines.some((l) => l.endsWith('reads your training')))
+        .filter(([, lines]) => lines.includes('Reads your training'))
         .map(([username]) => username)
     },
     /** Whether the group offers to share your training with it at all. */

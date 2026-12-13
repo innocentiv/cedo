@@ -5,8 +5,7 @@ import {
   RPE_MIN,
   Reserve,
   formatReserve,
-  formatWithReserve,
-  inReserve,
+  effortPieces,
   reserveOf,
   rpeOf,
 } from './rpe.ts'
@@ -56,28 +55,22 @@ describe('the stored RPE', () => {
   })
 })
 
-describe('inReserve', () => {
-  test('says the reserve after a separator', () => {
-    expect(inReserve(2)).toBe(' · 2 in reserve')
-    expect(inReserve(0)).toBe(' · 0 in reserve')
-  })
-
-  test('says nothing for a set without one', () => {
-    expect(inReserve(null)).toBe('')
-  })
-})
-
 /** A set, prescribed or logged, as it reads beside the logger: what it measures, then its reserve. */
-describe('formatWithReserve', () => {
+describe('effortPieces', () => {
   const set = { reps: 5, weightG: 60_000, durationS: null, distanceMm: null }
 
   test('says the reserve after the effort, when there is one', () => {
-    expect(formatWithReserve({ ...set, reserve: 1 }, 'weight_reps', 'kg')).toBe(
-      '5 × 60 kg · 1 in reserve',
-    )
+    expect(effortPieces({ ...set, reserve: 1 }, 'weight_reps', 'kg')).toEqual([
+      '5 × 60 kg',
+      '1 in reserve',
+    ])
+    expect(effortPieces({ ...set, reserve: 0 }, 'weight_reps', 'kg')).toEqual([
+      '5 × 60 kg',
+      '0 in reserve',
+    ])
   })
 
   test('is the effort alone without one', () => {
-    expect(formatWithReserve({ ...set, reserve: null }, 'weight_reps', 'kg')).toBe('5 × 60 kg')
+    expect(effortPieces({ ...set, reserve: null }, 'weight_reps', 'kg')).toEqual(['5 × 60 kg'])
   })
 })

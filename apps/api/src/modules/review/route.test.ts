@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import { TrainingReview, Workout, WorkoutSession, daysToMs, kgToG } from '@cedo/contract'
+import { MUSCLES, TrainingReview, Workout, WorkoutSession, daysToMs, kgToG } from '@cedo/contract'
 import { expectContract } from '../../test/contract.ts'
 import { type TestApi, type TestUser, makeApi } from '../../test/harness.ts'
 import { reviewFixture } from '../../test/review-fixture.ts'
@@ -46,6 +46,38 @@ describe('your training, reviewed over HTTP', () => {
     expect(review.adherence.sessions).toBe(4)
     expect(review.stalled.map((s) => s.exercise.name)).toContain('Row')
     expect(review.muscleWork.top.map((m) => m.muscle)).toContain('latissimus_dorsi')
+  })
+
+  /** The period's body map: every muscle worked, where the list names twelve. */
+  test('draws every muscle worked this period, past the twelve it names, and none only before', async () => {
+    const fixture = reviewFixture(alice)
+    // Twelve muscles, as many as an exercise names; then a thirteenth, on its own.
+    const twelve = MUSCLES.slice(0, 12).map((m, at) => ({
+      muscle: m.slug,
+      loadPct: at < 4 ? 9 : 8,
+    }))
+    const thirteenth = MUSCLES[12].slug
+    const wide = await fixture.anExercise({ name: 'Wide', muscles: twelve })
+    const narrow = await fixture.anExercise({
+      name: 'Narrow',
+      muscles: [{ muscle: thirteenth, loadPct: 100 }],
+    })
+    const earlier = await fixture.anExercise({
+      name: 'Earlier',
+      muscles: [{ muscle: MUSCLES[20].slug, loadPct: 100 }],
+    })
+    await fixture.aSession([...Array.from({ length: 5 }, () => set(wide, 60)), set(narrow, 60)], 1)
+    // In the four weeks before the four reviewed: a muscle the list compares, not one worked now.
+    await fixture.aSession([set(earlier, 60)], 35)
+
+    const review = expectContract(TrainingReview, (await alice.wire('/review?weeks=4')).body)
+    expect(review.muscleWork.top).toHaveLength(12)
+    expect(review.muscleWork.worked).toEqual([
+      { muscle: thirteenth, sets: 1 },
+      ...twelve
+        .map(({ muscle, loadPct }) => ({ muscle, sets: (5 * loadPct) / 100 }))
+        .toSorted((a, b) => b.sets - a.sets || a.muscle.localeCompare(b.muscle)),
+    ])
   })
 
   /** Days skipped (#28): a planned day never trained is the one most worth seeing. */

@@ -1,33 +1,39 @@
-import { useRouter } from 'expo-router'
+import { usePathname, useRouter } from 'expo-router'
 import { useAuth } from '../auth/auth-provider.tsx'
-import { SidebarAccount, SidebarName, Stack } from '../ui/index.ts'
-import { SessionReturn } from './session-return.tsx'
+import { SidebarAccount, SidebarName, SideTab } from '../ui/index.ts'
 
-/**
- * A desktop's sidebar, around its tabs (#29): the product's name at its head; at its foot, who is
- * signed in — a tap to Settings — and the session left open, if one is. A phone has no room for
- * either: its tabs are the bar, and the account is in Settings.
- */
+/** The sidebar's head (#29): the product's name, with its mark. */
 export function SidebarHead(): React.JSX.Element {
   return <SidebarName name="cedo" />
 }
 
-/** Pushed to the bottom of the sidebar, below the tabs, as one: the account, then the band. */
+/**
+ * The sidebar's foot (#29): Settings — not a tab of its own on a phone, where Today's header has
+ * it — then who is signed in, a tap to Settings as well.
+ */
 export function SidebarFoot(): React.JSX.Element {
   const { me } = useAuth()
   const router = useRouter()
+  const pathname = usePathname()
+  const toSettings = () => {
+    router.push('/settings')
+  }
   return (
-    <Stack gap="md" justify="flex-end" grow>
+    <>
+      <SideTab
+        label="Settings"
+        icon="settings"
+        isFocused={pathname.startsWith('/settings')}
+        onPress={toSettings}
+        testID="nav-settings"
+      />
       {me === null ? null : (
         <SidebarAccount
           name={me.user.displayName}
           handle={`@${me.user.username}`}
-          onPress={() => {
-            router.push('/settings')
-          }}
+          onPress={toSettings}
         />
       )}
-      <SessionReturn inSidebar />
-    </Stack>
+    </>
   )
 }

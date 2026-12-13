@@ -1,5 +1,6 @@
 import { clockToS } from '@cedo/contract'
 import type { Page } from '../harness.ts'
+import { nav } from './nav.ts'
 import { picker } from './picker.ts'
 
 /** A session being trained: its loggers, the sets logged so far, and finishing it. */
@@ -84,7 +85,7 @@ const logger = (page: Page, id: string, choose: string) => {
       await current()
       await page.click(`[data-testid="${id}-${dimension}-${by}"]`)
     },
-    /** "Prescribed 8 × 60 kg", or "Progressed to … · the plan says …". */
+    /** "Prescribed 8 × 60 kg", or "Progressed to …, the plan says …". */
     target: async (): Promise<string | null> => {
       await current()
       return await page.text(`${id}-target`)
@@ -292,16 +293,11 @@ export const session = (page: Page) => {
       await page.click('[data-testid="last-set-another"]')
     },
     /**
-     * Back to the session left open: the bar that follows it everywhere (#24) — but on Today, which
-     * says it itself, larger, with Resume (#25).
+     * Back to the session left open: the start button, which resumes it from wherever the tabs are
+     * — the dock on a phone, the sidebar on a wider screen.
      */
     returnTo: async (): Promise<void> => {
-      await page.until(
-        async () => (await page.shown('session-return')) || (await page.shown('resume-session')),
-        (either) => either,
-      )
-      const onToday = await page.shown('resume-session')
-      await page.click(`[data-testid="${onToday ? 'resume-session' : 'session-return'}"]`)
+      await nav(page).resume()
       await shown()
     },
     /**
@@ -349,7 +345,7 @@ export const session = (page: Page) => {
     },
     /** Puts away the picker a session without a plan opened on, for the session itself. */
     skipPicking: async (): Promise<void> => {
-      await page.click('[data-testid="picker-cancel"]')
+      await page.click('[data-testid="exercise-picker-back"]')
       await shown()
     },
     text: async (): Promise<string> => (await page.text('session-screen')) ?? '',
@@ -377,10 +373,23 @@ export const session = (page: Page) => {
       const text = await page.evaluate(`${VISIBLE_ROWS}.map((e) => e.innerText).join('\\n')`)
       return typeof text === 'string' ? text.split('\n').map((line) => line.trim()) : []
     },
-    /** The set just logged, as its card says it: "8 × 60 kg · 1 in reserve". */
+    /**
+     * Each logged set's row, its lines in order, joined: `Bench Press | Set 1 | 8 × 60 kg | 1 in
+     * reserve` — its exercise, which set, and its pieces.
+     */
+    loggedRows: async (): Promise<string[]> => {
+      const rows = await page.evaluate(
+        `${VISIBLE_ROWS}.map((e) => e.innerText.split('\\n').map((l) => l.trim()).filter((l) => l !== '').join(' | '))`,
+      )
+      return Array.isArray(rows) ? rows.filter((row): row is string => typeof row === 'string') : []
+    },
+    /** The set just logged, its pieces in order: "8 × 60 kg | 1 in reserve". */
     lastSetText: async (): Promise<string> => {
       await page.waitFor('last-set-effort')
-      return (await page.text('last-set-effort')) ?? ''
+      const pieces = await page.evaluate(
+        `[...(document.querySelector('[data-testid="last-set-effort"]')?.children ?? [])].map((e) => e.innerText.trim()).join(' | ')`,
+      )
+      return typeof pieces === 'string' ? pieces : ''
     },
     /** The open session's id, from the address it is shown at. */
     id: async (): Promise<string> => {

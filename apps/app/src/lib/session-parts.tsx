@@ -1,17 +1,17 @@
 import { Fragment, useState } from 'react'
 import { useRouter } from 'expo-router'
-import type { SessionDay, SessionExercise, SetLog } from '@cedo/contract'
+import type { SessionDay, SessionExercise, SetLog, WeightUnit } from '@cedo/contract'
 import {
+  areaOfExercise,
   byExercise,
+  effortPieces,
   exerciseName,
   exerciseOfSet,
-  formatWithReserve,
-  loggedLabel,
   loggedTitle,
 } from '@cedo/contract'
 import type { SessionSets } from '../api/pending.ts'
 import { useWeightUnit } from './weight-unit.ts'
-import { Card, ListRow, Stack, Text } from '../ui/index.ts'
+import { AreaTile, Icon, Row, SetRow, Stack, Text } from '../ui/index.ts'
 import { FixSet } from './fix-set.tsx'
 
 /** The pieces the live session screen is assembled from, so the route itself stays control flow. */
@@ -50,27 +50,47 @@ export function UnsentSets({
   if (unsent.length === 0) return null
   const count = `${unsent.length} ${unsent.length === 1 ? 'set' : 'sets'}`
   return (
-    <Card testID="session-unsent">
-      <Stack gap="xs">
-        {heldUp ? (
-          <Text variant="label" tone="accent">
-            {`Keep cedo open — ${count} will be sent when the signal is back.`}
-          </Text>
-        ) : null}
-        {unsent.map(({ input, key }) => {
-          const exercise = exerciseOfSet(day ?? null, adHoc, input)
-          return (
-            <ListRow
-              key={key}
-              title={`${exerciseName(exercise)} · not sent yet`}
-              subtitle={formatWithReserve(input, exercise?.tracking ?? null, unit)}
-              testID={`unsent-set-${key}`}
-            />
-          )
-        })}
-      </Stack>
-    </Card>
+    <Stack gap="label" testID="session-unsent">
+      {heldUp ? (
+        <Text variant="label" tone="accent">
+          {`Keep cedo open — ${count} will be sent when the signal is back.`}
+        </Text>
+      ) : null}
+      {unsent.map(({ input, key }) => {
+        const exercise = exerciseOfSet(day ?? null, adHoc, input)
+        return (
+          <Row
+            key={key}
+            box="lined"
+            lead={<AreaTile area={areaOfExercise(exercise)} size="chip" />}
+            title={exerciseName(exercise)}
+            meta={['Not sent yet', ...setPieces(input, exercise?.tracking ?? null, unit)]}
+            testID={`unsent-set-${key}`}
+          />
+        )
+      })}
+    </Stack>
   )
+}
+
+/** A set's effort, the piece read first, apart from what follows it: its reserve. */
+function effortAndRest(
+  set: Parameters<typeof effortPieces>[0],
+  tracking: Parameters<typeof effortPieces>[1],
+  unit: WeightUnit,
+): { readonly effort: string; readonly rest: string[] } {
+  const [effort = '', ...rest] = effortPieces(set, tracking, unit)
+  return { effort, rest }
+}
+
+/** A set's effort in chalk, then its reserve, muted. */
+function setPieces(
+  set: Parameters<typeof effortPieces>[0],
+  tracking: Parameters<typeof effortPieces>[1],
+  unit: WeightUnit,
+) {
+  const { effort, rest } = effortAndRest(set, tracking, unit)
+  return [{ text: effort, tone: 'default' } as const, ...rest]
 }
 
 /**
@@ -113,19 +133,30 @@ export function LoggedSets({
   const fixing = useOpenSet()
   if (logs.length === 0) return null
   return (
-    <Stack gap="xs" testID="session-logs">
-      <Text variant="label" tone="muted">
-        This session
-      </Text>
-      <Text variant="caption" tone="faint">
-        Tap a set to correct or remove it.
-      </Text>
+    <Stack gap="label" testID="session-logs">
+      <Stack gap="tight">
+        <Text variant="heading">This session</Text>
+        <Text variant="meta" tone="muted">
+          Tap a set to correct or remove it.
+        </Text>
+      </Stack>
       {logs.map((log) => (
         <Fragment key={log.id}>
-          <ListRow
-            title={`${exerciseName(log.exercise)} · ${loggedLabel(log, logs)}`}
-            subtitle={formatWithReserve(log, log.exercise?.tracking ?? null, unit)}
-            selected={fixing.isOpen(log)}
+          <Row
+            box={fixing.isOpen(log) ? 'ringed' : 'lined'}
+            lead={<AreaTile area={areaOfExercise(log.exercise)} size="chip" />}
+            title={exerciseName(log.exercise)}
+            meta={[
+              log.isWarmup
+                ? { text: loggedTitle(log, logs), icon: 'warm-up' }
+                : loggedTitle(log, logs),
+              ...setPieces(log, log.exercise?.tracking ?? null, unit),
+            ]}
+            trail={
+              log.personalBest ? (
+                <Icon name="personal-best" tone="best" size="inline" said="A personal best" />
+              ) : null
+            }
             onPress={() => {
               fixing.toggle(log)
             }}
@@ -164,17 +195,24 @@ export function SetsByExercise({
   const router = useRouter()
   const fixing = useOpenSet()
   return (
-    <Stack gap="xl" testID="session-logs">
+    <Stack gap="section" testID="session-logs">
       {byExercise(logs).map((sets) => (
-        <Stack key={sets[0]?.exerciseId} gap="xs">
+        <Stack key={sets[0]?.exerciseId} gap="label">
           {historyHref === undefined || sets[0]?.exercise == null ? (
-            <Text variant="label" tone="muted">
-              {exerciseName(sets[0]?.exercise ?? null)}
-            </Text>
+            <Row
+              lead={<AreaTile area={areaOfExercise(sets[0]?.exercise ?? null)} size="chip" />}
+              title={exerciseName(sets[0]?.exercise ?? null)}
+            />
           ) : (
-            <ListRow
+            <Row
+              lead={<AreaTile area={areaOfExercise(sets[0].exercise)} size="chip" />}
               title={exerciseName(sets[0].exercise)}
-              trailing="History"
+              trail={
+                <Text variant="meta" tone="muted">
+                  History
+                </Text>
+              }
+              opens
               onPress={() => {
                 router.push(historyHref(sets[0]?.exerciseId ?? ''))
               }}
@@ -183,17 +221,12 @@ export function SetsByExercise({
           )}
           {sets.map((log) => (
             <Fragment key={log.id}>
-              <ListRow
-                title={loggedTitle(log, logs)}
-                subtitle={formatWithReserve(log, log.exercise?.tracking ?? null, unit)}
-                accessory={
-                  log.personalBest ? (
-                    <Text variant="label" tone="best">
-                      PB
-                    </Text>
-                  ) : undefined
-                }
-                selected={fixing.isOpen(log)}
+              <SetRow
+                label={loggedTitle(log, logs)}
+                warmup={log.isWarmup}
+                {...effortAndRest(log, log.exercise?.tracking ?? null, unit)}
+                best={log.personalBest}
+                open={fixing.isOpen(log)}
                 onPress={
                   sessionId === undefined
                     ? undefined

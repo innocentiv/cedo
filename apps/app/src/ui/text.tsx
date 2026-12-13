@@ -8,10 +8,10 @@ export type Tone =
   | 'danger'
   | 'best'
   | 'accent'
-  | 'rest'
-  | 'warmup'
   /** Written on the accent's yellow: the floor's colour. */
   | 'onAccent'
+  /** Written on chalk — a chosen chip or segment — or on an area's colour: the same ink. */
+  | 'ink'
 
 const TONE: Record<Tone, string> = {
   default: color.text,
@@ -20,9 +20,8 @@ const TONE: Record<Tone, string> = {
   danger: color.danger,
   best: color.best,
   accent: color.accent,
-  rest: color.rest,
-  warmup: color.warmup,
   onAccent: color.accentText,
+  ink: color.accentText,
 }
 
 export interface TextProps extends Omit<RNTextProps, 'style'> {

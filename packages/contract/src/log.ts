@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { LoggedDistanceMm, LoggedDurationS, LoggedReps, LoggedWeightG } from './measurement.ts'
 import { SessionRest } from './rest.ts'
 import { Reserve } from './rpe.ts'
+import { Area, areaOf } from './area.ts'
+import { MuscleSets } from './muscle.ts'
 import { Exercise } from './exercise.ts'
 import { Id, PaginationQuery, Timestamp, patchOf } from './primitives.ts'
 import { WorkoutDay, WorkoutEntry } from './workout.ts'
@@ -23,7 +25,13 @@ import { PROSE_WORDS } from './prose.ts'
  * (see docs/03-domain-model.md). Carried on the log so a screen never has to rebuild it from a plan
  * it may no longer load, or from exercises picked before a reload.
  */
-export const LoggedExercise = Exercise.pick({ name: true, tracking: true })
+export const LoggedExercise = Exercise.pick({ name: true, tracking: true }).extend({
+  /**
+   * Its body area (ADR-0033), read off its muscles as the reader sees them: what its tile shows.
+   * Null only if its muscles could not be read with it.
+   */
+  area: Area.nullable(),
+})
 
 /** The highest number a set takes in its series: a thousand sets, which no session approaches. */
 export const MAX_SET_INDEX = 999
@@ -64,6 +72,16 @@ export type SetLog = z.output<typeof SetLog>
 /** An exercise a session is working through: enough to show its logger. */
 export const SessionExercise = LoggedExercise.extend({ id: Id })
 export type SessionExercise = z.output<typeof SessionExercise>
+
+/** An exercise picked from the library, as a session works through it: its area read off its muscles. */
+export const sessionExercise = (
+  exercise: Pick<Exercise, 'id' | 'name' | 'tracking' | 'muscles'>,
+): SessionExercise => ({
+  id: exercise.id,
+  name: exercise.name,
+  tracking: exercise.tracking,
+  area: areaOf(exercise.muscles),
+})
 
 /**
  * The exercises a session is working through when no plan day is shown — a session without a
@@ -130,8 +148,18 @@ export const SessionPlan = z
   .nullable()
 export type SessionPlan = z.output<typeof SessionPlan>
 
+/**
+ * What a session worked: its working sets per muscle, most first (`muscleSets`) — of the exercises
+ * its reader can still see, as one out of reach has no muscles to count. Its body map and area mix
+ * are read from it.
+ */
+const SessionMuscleSets = z.array(MuscleSets)
+
 /** A session as read on its own: with the plan it follows. Writes answer the plain session. */
-export const SessionDetail = WorkoutSession.extend({ plan: SessionPlan })
+export const SessionDetail = WorkoutSession.extend({
+  plan: SessionPlan,
+  muscleSets: SessionMuscleSets,
+})
 export type SessionDetail = z.output<typeof SessionDetail>
 
 /** List rows omit the logs, which are only needed when a single session is opened. */
@@ -147,6 +175,7 @@ export const WorkoutSessionSummary = WorkoutSession.omit({ logs: true, rest: tru
   liftedG: z.int().nonnegative(),
   /** The personal bests it set (GLOSSARY.md), judged as its own read judges them (#25). */
   personalBests: z.int().nonnegative(),
+  muscleSets: SessionMuscleSets,
 })
 export type WorkoutSessionSummary = z.output<typeof WorkoutSessionSummary>
 

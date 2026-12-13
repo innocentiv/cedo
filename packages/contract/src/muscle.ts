@@ -95,3 +95,11 @@ export const mainMuscles = (
     .slice(0, 3)
     .map((m) => m.name)
     .join(', ')
+
+/** Working sets one muscle did: an exercise's sets, each counted at that muscle's share of it. */
+export const MuscleSets = z.object({ muscle: MuscleSlug, sets: z.number().positive() })
+export type MuscleSets = z.output<typeof MuscleSets>
+
+/** Most sets first, an even pair by slug: the same work reads the same whatever order it came in. */
+export const byMostSets = (a: MuscleSets, b: MuscleSets): number =>
+  b.sets - a.sets || a.muscle.localeCompare(b.muscle)

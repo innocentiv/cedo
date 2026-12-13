@@ -6,16 +6,23 @@ import {
   type TrackingMode,
   MISSING_EQUIPMENT,
   equipmentLine,
-  formatEffort,
+  equipmentName,
+  exerciseLoads,
+  formatDay,
+  formatSets,
+  personalBestsName,
   musclesByLoad,
 } from '@cedo/contract'
 import {
   Card,
-  ListRow,
+  Chip,
+  List,
+  MuscleShares,
   Loaded,
   ProgressTrend,
   Prose,
   type QueryLike,
+  Row,
   Stack,
   Text,
   Thumbnail,
@@ -24,8 +31,9 @@ import { ExerciseVideo, loadable } from './exercise-media.tsx'
 import { useWeightUnit } from './weight-unit.ts'
 
 /**
- * The last few sessions for this exercise. Rendered through `Loaded` so a failed history request
- * says so, rather than reading as "nothing logged yet" — which is a different fact entirely.
+ * The last few sessions for this exercise, on a card: the trend, then a row a session — its working
+ * sets, its day, a personal best if it holds one. Rendered through `Loaded` so a failed history
+ * request says so, rather than reading as "nothing logged yet" — which is a different fact entirely.
  */
 export function RecentHistory({
   query,
@@ -40,10 +48,7 @@ export function RecentHistory({
   const router = useRouter()
   const unit = useWeightUnit()
   return (
-    <Stack gap="sm" testID="exercise-history">
-      <Text variant="label" tone="muted">
-        Recent history
-      </Text>
+    <Card title="Recent history" testID="exercise-history">
       <Loaded query={query} testID="exercise-history">
         {(history) =>
           history.sessions.length === 0 ? (
@@ -51,71 +56,78 @@ export function RecentHistory({
               Nothing logged yet.
             </Text>
           ) : (
-            <Stack gap="xs">
+            <Stack gap="group">
               <ProgressTrend history={history} testID="exercise-trend" />
-              {history.sessions.map((entry) => (
-                <ListRow
-                  key={entry.sessionId}
-                  title={new Date(entry.performedAt).toLocaleDateString()}
-                  subtitle={entry.sets.map((set) => formatEffort(set, tracking, unit)).join(', ')}
-                  onPress={() => {
-                    router.push(sessionHref(entry.sessionId))
-                  }}
-                />
-              ))}
+              <List>
+                {history.sessions.map((entry) => (
+                  <Row
+                    key={entry.sessionId}
+                    title={formatSets(entry.sets, tracking, unit)}
+                    meta={[
+                      formatDay(new Date(entry.performedAt)),
+                      ...(entry.sets.some((s) => s.personalBest)
+                        ? [
+                            {
+                              text: personalBestsName(1),
+                              icon: 'personal-best' as const,
+                              tone: 'best' as const,
+                            },
+                          ]
+                        : []),
+                    ]}
+                    opens
+                    onPress={() => {
+                      router.push(sessionHref(entry.sessionId))
+                    }}
+                  />
+                ))}
+              </List>
             </Stack>
           )
         }
       </Loaded>
-    </Stack>
+    </Card>
   )
 }
 
-/** What the exercise is: the muscles it loads, how to do it, and media showing it. */
+/** What the exercise is: the muscles it loads, what it needs, how to do it, and media showing it. */
 export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.Element {
   return (
     <>
-      <Card testID="exercise-muscles">
-        <Stack gap="xs">
-          <Text variant="label" tone="muted">
-            Muscles
-          </Text>
-          {musclesByLoad(exercise.muscles).map((m) => (
-            <Text key={m.name}>{`${m.name} · ${m.loadPct}%`}</Text>
-          ))}
-        </Stack>
+      <Card title="Muscles" aside="share of the load" testID="exercise-muscles">
+        <MuscleShares
+          muscles={musclesByLoad(exercise.muscles)}
+          loads={exerciseLoads(exercise.muscles)}
+          label={`Muscles ${exercise.name} works`}
+          bars
+        />
       </Card>
 
-      <Card testID="exercise-equipment">
-        <Stack gap="xs">
-          <Text variant="label" tone="muted">
-            Equipment
-          </Text>
+      <Card title="Equipment" testID="exercise-equipment">
+        {exercise.equipment === null || exercise.equipment.length === 0 ? (
           <Text>{equipmentLine(exercise.equipment)}</Text>
-          {exercise.doable ? null : (
-            <Text variant="caption" tone="muted" testID="exercise-missing-equipment">
-              {MISSING_EQUIPMENT}
-            </Text>
-          )}
-        </Stack>
+        ) : (
+          <Stack direction="row" gap="label" wrap>
+            {exercise.equipment.map((slug) => (
+              <Chip key={slug} label={equipmentName(slug)} selected={false} />
+            ))}
+          </Stack>
+        )}
+        {exercise.doable ? null : (
+          <Text variant="caption" tone="muted" testID="exercise-missing-equipment">
+            {MISSING_EQUIPMENT}
+          </Text>
+        )}
       </Card>
 
       {exercise.instructions === '' ? null : (
-        <Card testID="exercise-instructions">
-          <Stack gap="xs">
-            <Text variant="label" tone="muted">
-              How to
-            </Text>
-            <Prose text={exercise.instructions} />
-          </Stack>
+        <Card title="How to" testID="exercise-instructions">
+          <Prose text={exercise.instructions} />
         </Card>
       )}
 
       {exercise.media.length === 0 ? null : (
-        <Stack gap="sm" testID="exercise-media">
-          <Text variant="label" tone="muted">
-            Media
-          </Text>
+        <Card title="Media" testID="exercise-media">
           {exercise.media.map((m) =>
             m.kind === 'video_link' ? (
               // Played where it is shown (#27): the provider is asked only once it is tapped.
@@ -133,7 +145,7 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
               />
             ),
           )}
-        </Stack>
+        </Card>
       )}
     </>
   )

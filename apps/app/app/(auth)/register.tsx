@@ -29,8 +29,8 @@ export default function Register(): React.JSX.Element {
 
   return (
     <FrontDoor testID="register-screen">
-      <Stack gap="lg">
-        <Text variant="heading" accessibilityRole="header">
+      <Stack gap="group">
+        <Text variant="titleCompact" accessibilityRole="header">
           Create an account
         </Text>
         {/* Reached by its address while sign-up is closed (#71): the server would refuse it. */}
@@ -73,7 +73,7 @@ export default function Register(): React.JSX.Element {
         </Field>
         <FormError message={error} testID="register-error" />
         <Button title="Create account" onPress={onSubmit} busy={busy} testID="register-submit" />
-        <NavButton title="I already have one" href="/login" testID="to-login" />
+        <NavButton title="I already have one" href="/login" kind="secondary" testID="to-login" />
       </Stack>
     </FrontDoor>
   )

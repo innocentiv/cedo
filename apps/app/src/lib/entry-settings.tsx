@@ -112,7 +112,7 @@ function Placed({
     )
   }
   return (
-    <Stack gap="xxl">
+    <Stack gap="section">
       <EntryEditor
         entry={entry}
         rest={rest}
@@ -126,7 +126,7 @@ function Placed({
         restartedFrom={restartedFrom}
         testID={id}
       />
-      <Stack gap="sm">
+      <Stack gap="label">
         <Text variant="heading">In the plan</Text>
         {days.length > 1 ? (
           <Choice
@@ -138,10 +138,10 @@ function Placed({
             testID={`${id}-day`}
           />
         ) : null}
-        <Stack direction="row" align="center" gap="sm">
+        <Stack direction="row" align="center" gap="label">
           {at.entry === 0 ? null : (
             <IconButton
-              name="up"
+              name="move-up"
               label="Earlier in the day"
               onPress={move(at.entry - 1)}
               testID={`${id}-up`}
@@ -149,7 +149,7 @@ function Placed({
           )}
           {at.entry === day.entries.length - 1 ? null : (
             <IconButton
-              name="down"
+              name="move-down"
               label="Later in the day"
               onPress={move(at.entry + 1)}
               testID={`${id}-down`}

@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
+import { areaMix, counted } from '@cedo/contract'
 import {
   Button,
   Empty,
   FilterRow,
   Field,
   Input,
-  ListRow,
   Loaded,
+  PlanCard,
   Screen,
   Stack,
 } from '../../../src/ui/index.ts'
 import { useCreateWorkout, useWorkouts } from '../../../src/api/queries.ts'
 import { useGroupName } from '../../../src/lib/group-name.ts'
+import { pinnedPiece } from '../../../src/lib/placement.tsx'
 import { ALL, type ScopeChoice, ScopePicker } from '../../../src/lib/scope-picker.tsx'
 import { ShowMore } from '../../../src/lib/show-more.tsx'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
@@ -52,26 +54,33 @@ export default function WorkoutList(): React.JSX.Element {
       <Loaded query={workouts} testID="workouts">
         {(data) =>
           data.length === 0 ? (
-            <Empty title="No plans yet" detail="Name one below to start." testID="workouts-empty" />
+            <Empty
+              title="No plans yet"
+              detail="Name one below to start."
+              card
+              testID="workouts-empty"
+            />
           ) : (
-            <Stack gap="sm" testID="workout-list">
-              {data.map((workout) => (
-                <ListRow
-                  key={workout.id}
-                  title={workout.name}
-                  subtitle={[
-                    `${workout.dayCount} ${workout.dayCount === 1 ? 'day' : 'days'}`,
-                    groupNameOf(workout.ownerGroupId),
-                  ]
-                    .filter((part) => part !== undefined)
-                    .join(' · ')}
-                  trailing={workout.isFavourite ? '★' : undefined}
-                  onPress={() => {
-                    router.push(`/workouts/${workout.id}`)
-                  }}
-                  testID={`workout-row-${workout.id}`}
-                />
-              ))}
+            <Stack gap="group" testID="workout-list">
+              {data.map((workout) => {
+                const owner = groupNameOf(workout.ownerGroupId)
+                return (
+                  <PlanCard
+                    key={workout.id}
+                    name={workout.name}
+                    meta={[
+                      counted(workout.dayCount, 'day'),
+                      ...(owner === undefined ? [] : [owner]),
+                      ...pinnedPiece(workout.isFavourite),
+                    ]}
+                    mix={areaMix(workout.muscleSets)}
+                    onPress={() => {
+                      router.push(`/workouts/${workout.id}`)
+                    }}
+                    testID={`workout-row-${workout.id}`}
+                  />
+                )
+              })}
               <ShowMore query={workouts} title="Show more workouts" testID="workouts-more" />
             </Stack>
           )
@@ -79,7 +88,7 @@ export default function WorkoutList(): React.JSX.Element {
       </Loaded>
 
       <Field label="New plan" error={saveError ?? undefined}>
-        <Stack direction="row" gap="sm" align="center">
+        <Stack direction="row" gap="label" align="center">
           <Stack grow>
             <Input
               value={name}
@@ -89,7 +98,14 @@ export default function WorkoutList(): React.JSX.Element {
               testID="workout-name"
             />
           </Stack>
-          <Button title="Create" onPress={add} busy={busy} testID="create-workout" />
+          <Button
+            title="Create"
+            kind="secondary"
+            icon="add"
+            onPress={add}
+            busy={busy}
+            testID="create-workout"
+          />
         </Stack>
       </Field>
     </Screen>

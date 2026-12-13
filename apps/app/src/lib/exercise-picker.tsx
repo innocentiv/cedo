@@ -4,9 +4,11 @@ import { useExercises, useRecentExercises } from '../api/queries.ts'
 import { ExerciseListRow } from './exercise-media.tsx'
 import { ExerciseFilters, useExerciseFilters } from './exercise-filters.tsx'
 import { ShowMore } from './show-more.tsx'
-import { Button, Empty, Input, Loaded, Screen, Stack, Text } from '../ui/index.ts'
+import { Button, Empty, Input, List, Loaded, Screen, Stack, Text } from '../ui/index.ts'
 
 export interface ExercisePickerProps {
+  /** What it adds to: `Add to Lower A`. */
+  readonly title?: string | undefined
   /** The whole exercises, in the order picked — callers need their names and tracking modes. */
   readonly onPick: (exercises: readonly Exercise[]) => void
   readonly onCancel: () => void
@@ -17,13 +19,14 @@ export interface ExercisePickerProps {
 /**
  * Choosing exercises to add (#27): what was logged lately first, then the library — searched, or
  * narrowed to a muscle, and only what your equipment lets you do unless asked for everything (#35)
- * — each row its picture and what it mostly works. Several are picked at once,
- * in the order tapped, and added together.
+ * — each row its area, what it mostly works and where. Several are picked at once, in the order
+ * tapped, each row counting its place, and added together. Back puts it away with nothing added.
  *
  * Rendered in place rather than pushed as a route: the page it adds to holds its own state, and
  * navigating away and back would lose it.
  */
 export function ExercisePicker({
+  title = 'Add exercises',
   onPick,
   onCancel,
   already,
@@ -54,7 +57,7 @@ export function ExercisePicker({
       key={`${lately ? 'lately' : 'library'}-${exercise.id}`}
       exercise={exercise}
       tag={already?.has(exercise.id) === true ? 'In this day' : undefined}
-      chosen={chosen.some((e) => e.id === exercise.id)}
+      picked={pickedAt(chosen, exercise.id)}
       onPress={() => {
         toggle(exercise)
       }}
@@ -64,27 +67,19 @@ export function ExercisePicker({
 
   return (
     <Screen
-      title="Add exercises"
+      title={title}
+      onBack={onCancel}
       testID="exercise-picker"
       footer={
-        <Stack direction="row" gap="sm">
-          <Button
-            title="Cancel"
-            variant="secondary"
-            grow
-            onPress={onCancel}
-            testID="picker-cancel"
-          />
-          <Button
-            title={chosen.length === 0 ? 'Add' : `Add ${String(chosen.length)}`}
-            grow
-            disabled={chosen.length === 0}
-            onPress={() => {
-              onPick(chosen)
-            }}
-            testID="picker-add"
-          />
-        </Stack>
+        <Button
+          title={chosen.length === 0 ? 'Add' : `Add ${String(chosen.length)}`}
+          icon="add"
+          disabled={chosen.length === 0}
+          onPress={() => {
+            onPick(chosen)
+          }}
+          testID="picker-add"
+        />
       }
     >
       <Input
@@ -96,11 +91,11 @@ export function ExercisePicker({
       />
       <ExerciseFilters filters={filters} testID="picker" />
       {narrowed || recent.data === undefined || recent.data.length === 0 ? null : (
-        <Stack gap="xs" testID="picker-recent">
+        <Stack gap="tight" testID="picker-recent">
           <Text variant="label" tone="muted">
             Logged lately
           </Text>
-          {recent.data.map((exercise) => row(exercise, true))}
+          <List>{recent.data.map((exercise) => row(exercise, true))}</List>
         </Stack>
       )}
       <Loaded query={exercises} testID="picker">
@@ -108,13 +103,13 @@ export function ExercisePicker({
           data.length === 0 ? (
             <Empty title="No match" testID="picker-empty" />
           ) : (
-            <Stack gap="xs" testID="picker-library">
+            <Stack gap="tight" testID="picker-library">
               {narrowed ? null : (
                 <Text variant="label" tone="muted">
                   All exercises
                 </Text>
               )}
-              {data.map((exercise) => row(exercise, false))}
+              <List>{data.map((exercise) => row(exercise, false))}</List>
               <ShowMore query={exercises} title="Show more exercises" testID="picker-more" />
             </Stack>
           )
@@ -122,4 +117,10 @@ export function ExercisePicker({
       </Loaded>
     </Screen>
   )
+}
+
+/** Its place in the order picked, from 1; null while not picked. */
+const pickedAt = (chosen: readonly Exercise[], id: string): number | null => {
+  const at = chosen.findIndex((e) => e.id === id)
+  return at === -1 ? null : at + 1
 }

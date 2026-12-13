@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { AthleteNoteInput, type AthleteNote, noteAuthor, noteByline } from './athlete-note.ts'
+import {
+  AthleteNoteInput,
+  type AthleteNote,
+  noteAuthor,
+  noteByline,
+  notePieces,
+} from './athlete-note.ts'
 
 const sam = '00000000-0000-4000-8000-000000000001'
 const coach = '00000000-0000-4000-8000-000000000002'
@@ -33,6 +39,7 @@ describe('an athlete note', () => {
   })
 
   test('says when it was written, and when it was changed once it has been', () => {
+    expect(notePieces(note(), sam)).toEqual(['Coach Kim', 'Mon 12 Oct'])
     expect(noteByline(note(), sam)).toBe('Coach Kim · Mon 12 Oct')
     expect(noteByline(note({ editedAt: new Date(2026, 9, 14, 9).toISOString() }), coach)).toBe(
       'You · Mon 12 Oct · edited Wed 14 Oct',

@@ -19,14 +19,20 @@ app/(app)/<tab>/[id]/index.tsx   a detail screen
 app/(app)/<tab>/[id]/edit.tsx    an editor
 ```
 
-Each tab already has a `_layout.tsx` holding a `Stack`, so pushing a detail screen keeps the tab bar
-and the back gesture. A new **tab** also needs a `TabTrigger` in `app/(app)/_layout.tsx`; anything
+Each tab already has a `_layout.tsx` holding a `Stack`, so a screen pushed onto it keeps the tab's
+history and the back gesture. A pushed screen has no dock on a phone: give its `Screen` an `onBack`
+(`useGoBack`), and it gets `PushedHeader`'s Back. A new **tab** also needs a `TabTrigger` in `app/(app)/_layout.tsx`; anything
 that is not a trigger is unreachable under the headless tabs navigator.
 
 Route filenames are kebab-case like every other file, so a dynamic segment is `[id]`, not
 `[sessionId]`.
 
-## 3. Write it out of the vocabulary
+## 3. Write it out of the kit, against its mock
+
+The screen is drawn first as a mock in `docs/design/mocks/`, of the kit's parts
+([change-the-design.md](change-the-design.md)); build what it draws. A part the kit lacks is added
+to the kit, on `/kit`, before the screen uses it. Hand a part no `style`: space is the parent
+`Stack`'s `gap` (ADR-0034).
 
 Import from `src/ui/index.ts` and `@cedo/contract`, and from nothing else that renders. `Screen` is
 the outermost element; `Stack` is the only container; `Loaded` handles failed / not-yet / here, so a
@@ -43,7 +49,7 @@ bun run shot /your/route            # rebuilds the web bundle first, so it shows
 bun run shot /your/route --tablet
 ```
 
-Then **read the PNG**. Four real bugs in M8 and M9 were green in every assertion and obvious in the
+Then **read the PNG**, beside its mock. Four real bugs in M8 and M9 were green in every assertion and obvious in the
 picture: a numeric field that appended instead of replacing, a sidebar laid out as a row, a form
 stretched across 1280px, and unselectable text on the one value a user must copy.
 
@@ -61,7 +67,12 @@ Assertions are the small part. `withApp` fails on **any** console error and alwa
 screenshot, so a broken render, a failed request, an unhandled rejection or a `ContractDriftError`
 fails the run without anyone predicting it.
 
-## 6. The gate
+## 6. Add it to the gallery
+
+Give each state of the screen a `snap` in `apps/app/e2e/gallery.ts` — empty, full, refused, open
+beside its list — so every later restyle is read against it (`bun run gallery --before <dir>`).
+
+## 7. The gate
 
 ```bash
 bun run check

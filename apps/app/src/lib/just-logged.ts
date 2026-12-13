@@ -39,7 +39,7 @@ export function useJustLogged({
   const { place, did } = useRestClock(view, sets.server, rest.kept)
   const told = useRestTold(place.phase, rest.said, rest.sessionId)
   if (place.set === null) return null
-  const { stored, restLeft, ...set } = place.set
+  const { stored, restLeft, restOf, ...set } = place.set
   const after = view.rest?.after
   const tapped = (change: RestChange['change']) => () => {
     if (after === undefined) return
@@ -51,10 +51,11 @@ export function useJustLogged({
   }
   return {
     rest:
-      restLeft === null
+      restLeft === null || restOf === null
         ? null
         : {
             left: restLeft,
+            of: restOf,
             onExtend: tapped('extend'),
             onSkip: tapped('skip'),
             onTell: told.offer,

@@ -118,6 +118,8 @@ describe('creating and listing', () => {
     const listed = expectContract(Page, (await alice.wire('/workouts')).body)
     expect(listed.items).toHaveLength(1)
     expect(listed.items[0]?.dayCount).toBe(2)
+    // What it works over both days: four working sets of one exercise; the warm-up is not work.
+    expect(listed.items[0]?.muscleSets).toEqual([{ muscle: 'pectoralis_major', sets: 4 }])
     // A summary deliberately carries no `days` key.
     expect(listed.items[0]).not.toHaveProperty('days')
   })

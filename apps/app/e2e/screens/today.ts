@@ -50,7 +50,10 @@ export const today = (page: Page) => ({
     )
     await page.waitFor('session-finished')
   },
-  /** Each history row as it reads, its lines joined: `A | Sat 25 Oct · 0 min · 1 set | PB`. */
+  /**
+   * Each history row as it reads, its lines and meta pieces joined: `A | Sat 25 Oct | 0 min | 1 set |
+   * A personal best`.
+   */
   rows: async (): Promise<string[]> => {
     const rows = await page.evaluate(
       `[...document.querySelectorAll('[data-testid^="session-row-"]')].filter((e) => e.offsetParent != null).map((e) => e.innerText.split('\\n').map((l) => l.trim()).filter(Boolean).join(' | '))`,

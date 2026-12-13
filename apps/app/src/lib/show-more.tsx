@@ -21,7 +21,7 @@ export function ShowMore({
   return (
     <Button
       title={title}
-      variant="ghost"
+      kind="ghost"
       busy={query.isFetchingNextPage}
       onPress={() => {
         void query.fetchNextPage()

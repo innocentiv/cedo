@@ -1,8 +1,9 @@
 import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
-import { STALL_DEPTH, type TrainingReview } from '@cedo/contract'
+import { STALL_DEPTH, type TrainingReview, byMostSets } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { visibleExerciseMuscles, visibleExercises } from '../../db/visible.ts'
 import type { Training } from '../coaching/training.ts'
+import { areasOf } from '../exercise/areas.ts'
 import { liftedOf, setsOf } from '../session/sets-of.ts'
 import { type WorkingSet, judgedOver } from './deload.ts'
 import { muscleWorkOf } from './muscle-work.ts'
@@ -17,10 +18,11 @@ export async function muscleWorkOver(
   training: Training,
   period: { readonly previousSince: Date; readonly since: Date; readonly until: Date },
 ): Promise<TrainingReview['muscleWork']> {
-  return muscleWorkOf(
-    await workBetween(training, period.since, period.until),
-    await workBetween(training, period.previousSince, period.since),
-  )
+  const now = await workBetween(training, period.since, period.until)
+  return {
+    ...muscleWorkOf(now, await workBetween(training, period.previousSince, period.since)),
+    worked: now.map((w) => ({ muscle: w.muscle, sets: w.sets })).toSorted(byMostSets),
+  }
 }
 
 /** Each exercise's stall, fall and drift, judged over its latest working sets of the window. */
@@ -81,9 +83,13 @@ async function latestWorkingSets(training: Training, since: Date): Promise<Worki
     .where(sql`${ranked.rank} <= ${STALL_DEPTH}`)
     // Newest session first, each session's sets together and in the order logged.
     .orderBy(desc(ranked.startedAt), desc(ranked.sessionId), asc(ranked.setIndex))
+  const areas = await areasOf(
+    training.reader,
+    rows.map((r) => r.exerciseId),
+  )
   return rows.map((r) => ({
     exerciseId: r.exerciseId,
-    exercise: { name: r.name, tracking: r.tracking },
+    exercise: { name: r.name, tracking: r.tracking, area: areas.get(r.exerciseId) ?? null },
     sessionId: r.sessionId,
     effort: {
       reps: r.reps,

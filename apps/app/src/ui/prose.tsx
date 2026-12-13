@@ -7,8 +7,9 @@ import {
   inlineProse,
   prose,
 } from '@cedo/contract'
-import { Stack } from './stack.tsx'
+import { Stack } from './layout/stack.tsx'
 import { Text, type Tone } from './text.tsx'
+import { Well } from './layout/well.tsx'
 import { color, font } from './tokens.ts'
 
 /**
@@ -18,20 +19,24 @@ import { color, font } from './tokens.ts'
 export function Prose({
   text,
   tone = 'default',
+  well = false,
   testID,
 }: {
   readonly text: string
   readonly tone?: Tone
+  /** Read inside something else — a workout's notes in the session's menu: in a well, its headings small. */
+  readonly well?: boolean
   readonly testID?: string | undefined
 }): React.JSX.Element {
   const blocks = useMemo(() => prose(text), [text])
-  return (
-    <Stack gap="sm" testID={testID}>
+  const drawn = (
+    <Stack gap="label" testID={testID}>
       {blocks.map((block, at) => (
-        <Block key={at} block={block} tone={tone} />
+        <Block key={at} block={block} tone={tone} small={well} />
       ))}
     </Stack>
   )
+  return well ? <Well>{drawn}</Well> : drawn
 }
 
 /** One line — a cue: bold, italic and links, in the text it sits in. */
@@ -57,9 +62,11 @@ export function InlineProse({
 function Block({
   block,
   tone,
+  small,
 }: {
   readonly block: ProseBlock
   readonly tone: Tone
+  readonly small: boolean
 }): React.JSX.Element {
   switch (block.kind) {
     case 'paragraph': {
@@ -71,20 +78,20 @@ function Block({
     }
     case 'heading': {
       return (
-        <Text variant={block.level === 1 ? 'heading' : 'label'} selectable>
+        <Text variant={block.level === 1 && !small ? 'heading' : 'label'} selectable>
           <Spans inline={block.inline} />
         </Text>
       )
     }
     case 'list': {
       return (
-        <Stack gap="xs">
+        <Stack gap="tight">
           {block.items.map((item, at) => (
-            <Stack key={at} direction="row" gap="sm">
+            <Stack key={at} direction="row" gap="label">
               <Text tone="muted">{block.ordered ? `${String(block.start + at)}.` : '•'}</Text>
-              <Stack gap="xs" grow>
+              <Stack gap="tight" grow>
                 {item.map((inner, i) => (
-                  <Block key={i} block={inner} tone={tone} />
+                  <Block key={i} block={inner} tone={tone} small={small} />
                 ))}
               </Stack>
             </Stack>
@@ -122,11 +129,11 @@ function Table({
   )
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-      <Stack direction="row" gap="lg">
+      <Stack direction="row" gap="group">
         {block.head.map((head, column) => {
           const align = block.align[column] ?? 'left'
           return (
-            <Stack key={column} gap="xs" align={COLUMN[align]}>
+            <Stack key={column} gap="tight" align={COLUMN[align]}>
               {cell(head, true, align)}
               {block.rows.map((row, at) => (
                 <Stack key={at}>{cell(row[column] ?? [], false, align)}</Stack>

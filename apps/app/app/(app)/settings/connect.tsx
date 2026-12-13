@@ -3,6 +3,7 @@ import { aiClientConfigs } from '@cedo/contract'
 import { Button, Card, Field, FormError, NavButton, Screen, Text } from '../../../src/ui/index.ts'
 import { useCreateToken, useMcpAddress } from '../../../src/api/queries.ts'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
+import { useGoBack } from '../../../src/lib/use-go-back.ts'
 
 /** Every other client's setup, beside the two pasted here. */
 const OTHER_CLIENTS_URL = 'https://github.com/innocentiv/cedo/blob/main/docs/07-mcp.md'
@@ -22,7 +23,7 @@ function Snippet({
   return (
     <Field label={label}>
       <Card testID={testID}>
-        <Text variant="mono" selectable>
+        <Text variant="code" selectable>
           {text}
         </Text>
       </Card>
@@ -36,6 +37,7 @@ function Snippet({
  * configuration with both filled in — the snippets are the contract's (`connect.ts`).
  */
 export default function ConnectAi(): React.JSX.Element {
+  const goBack = useGoBack('/settings')
   const create = useCreateToken()
   const { submit, busy, error } = useSubmit()
   const [token, setToken] = useState<string | null>(null)
@@ -51,17 +53,18 @@ export default function ConnectAi(): React.JSX.Element {
   }
 
   return (
-    <Screen title="Connect your AI" testID="connect-screen">
+    <Screen onBack={goBack} title="Connect your AI" testID="connect-screen">
       <Text tone="muted">
-        Plan, review and adjust your training with your own AI assistant. It connects to this server
-        over MCP, with a token that lets it act as you — exactly your permissions.
+        Plan, review and adjust your training with your own AI assistant. It connects to your server
+        over MCP, with a token that lets it act as you, with exactly your permissions.
       </Text>
 
-      <Snippet label="This server's MCP address" text={address} testID="mcp-address" />
+      <Snippet label="Your server’s MCP address" text={address} testID="mcp-address" />
 
       {token === null ? (
         <Button
           title="Create a token for your AI"
+          icon="tokens"
           onPress={add}
           busy={busy}
           testID="connect-create-token"
@@ -83,6 +86,7 @@ export default function ConnectAi(): React.JSX.Element {
       <NavButton
         title="Setup for other clients"
         href={OTHER_CLIENTS_URL}
+        kind="secondary"
         testID="connect-other-clients"
       />
     </Screen>
