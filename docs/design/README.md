@@ -135,6 +135,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `AreaBlock` | `area` (null: the card's neutral ground) | the session's block: its header in ink, the exercise in focus |
 | `Mark` | `look` (todo, next, done, best, waiting), `warmup` (its icon), `ink` | a set's mark |
 | `ConfirmButton` | `kind` (destructive; primary for the one final step — Finish session), `icon`, `size` | every delete and remove |
+| `RemoveButton` | `label`, `title` (said in place of the minus: Revoke) | a removal at a row's end, asked twice there: a plan's day or entry, a weigh-in, a member, a token |
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected`, `onPress` (none: a tag, read), `icon` (before the label while not chosen: a shortcut's plus) | multi-select: muscles, equipment; what an exercise needs |
 | `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error`; a number's `unitInside`, the unit in its box after it (`40 kg`), where a set's name labels the pair; a count's `unit` (a muscle's `40 %`); a `DimensionInput`'s `label` `null` under a column's heading | forms; every typed number in `type.field`, the display face |

@@ -1,13 +1,18 @@
 import type { WeightUnit } from '@cedo/contract'
-import { Card } from './layout/card.tsx'
-import { Choice, type ChoiceOption } from './controls/choice.tsx'
-import { DimensionInput } from './controls/dimension-input.tsx'
-import { Icon } from './art/icon.tsx'
-import { List, Row } from './rows/row.tsx'
-import { Setting } from './rows/setting.tsx'
-import { Stack } from './layout/stack.tsx'
-import { Text } from './text.tsx'
-import { Well } from './layout/well.tsx'
+import {
+  Card,
+  Choice,
+  type ChoiceOption,
+  DimensionInput,
+  Icon,
+  List,
+  RemoveButton,
+  Row,
+  Setting,
+  Stack,
+  Text,
+  Well,
+} from './index.ts'
 
 const UNITS: readonly ChoiceOption<WeightUnit>[] = [
   { value: 'kg', label: 'Kilograms' },
@@ -43,6 +48,19 @@ export function KitSettingsParts({ onPress }: { readonly onPress: () => void }):
             trail={<Text tone="muted">14 items</Text>}
             opens
             onPress={onPress}
+          />
+          <Row
+            lead={<Icon name="tokens" size="inline" />}
+            title="laptop"
+            meta={['Never used']}
+            trail={
+              <RemoveButton
+                label="Revoke laptop"
+                title="Revoke"
+                onRemove={onPress}
+                testID="kit-revoke"
+              />
+            }
           />
         </List>
       </Card>
