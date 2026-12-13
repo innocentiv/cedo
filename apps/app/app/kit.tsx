@@ -22,7 +22,7 @@ import {
   PushedHeader,
   Row,
   Screen,
-  Section as KitSection,
+  Section,
   SideTab,
   Stack,
   StartButton,
@@ -32,6 +32,7 @@ import {
 import { KitPlanParts } from '../src/ui/kit-plan.tsx'
 import { KitProgressParts } from '../src/ui/kit-progress.tsx'
 import { KitSettingsParts } from '../src/ui/kit-settings.tsx'
+import { KitTrainParts } from '../src/ui/kit-train.tsx'
 
 /**
  * `/kit`: the design kit drawn by the app's own parts (docs/design/mocks/design-kit.html), in every
@@ -100,27 +101,36 @@ export default function Kit(): React.JSX.Element {
         <Section title="Buttons">
           <Controls />
         </Section>
-        <KitSection title="Navigation" line="Headers, the dock on a phone, the sidebar's tabs">
+        <Section title="Navigation" line="Headers, the dock on a phone, the sidebar's tabs">
           <Navigation />
-        </KitSection>
-        <KitSection title="Rows" line="One row, every list: a lead, a title, its meta, a trail">
+        </Section>
+        <Section title="Rows" line="One row, every list: a lead, a title, its meta, a trail">
           <Rows />
-        </KitSection>
-        <KitSection
+        </Section>
+        <Section
+          title="Training"
+          line="The session's block and its marks, the rest, a finished set, a count"
+        >
+          <KitTrainParts onPress={NOTHING} />
+        </Section>
+        <Section
           title="Plans"
           line="A plan listed, refused, none yet; adding to a day; a set's numbers"
         >
           <KitPlanParts mix={MIX} loads={LOADS} onPress={NOTHING} />
-        </KitSection>
-        <KitSection title="Progress" line="A headed card, groups in a list, a muscle's load">
+        </Section>
+        <Section
+          title="Progress"
+          line="The week, what a session came to, a headed card, a muscle's load"
+        >
           <KitProgressParts onPress={NOTHING} />
-        </KitSection>
-        <KitSection
+        </Section>
+        <Section
           title="Settings"
           line="A card of settings, each set where it reads; weights in columns"
         >
           <KitSettingsParts onPress={NOTHING} />
-        </KitSection>
+        </Section>
         <Section title="Icons">
           <Stack direction="row" gap="group" wrap>
             {ICON_NAMES.map((name) => (
@@ -257,7 +267,6 @@ function Controls(): React.JSX.Element {
         <IconButton name="remove" label="One step less" onPress={NOTHING} />
         <IconButton name="add" label="One step more" onPress={NOTHING} />
         <IconButton name="remove" label="Remove member" tone="danger" onPress={NOTHING} />
-        <IconButton name="pin" label="Pin" size="small" tone="muted" onPress={NOTHING} />
       </Stack>
       <Choice options={RESERVE} value="2" onChange={NOTHING} numeric testID="kit-segmented" />
       <Stack direction="row" gap="label" wrap>
@@ -273,21 +282,6 @@ function Controls(): React.JSX.Element {
         <Input value="" placeholder="Anything to remember" invalid onChangeText={NOTHING} />
       </Field>
       <ConfirmButton title="Delete" onConfirm={async () => {}} testID="kit-confirm" />
-    </Stack>
-  )
-}
-
-function Section({
-  title,
-  children,
-}: {
-  readonly title: string
-  readonly children: React.ReactNode
-}): React.JSX.Element {
-  return (
-    <Stack gap="group">
-      <Text variant="heading">{title}</Text>
-      {children}
     </Stack>
   )
 }

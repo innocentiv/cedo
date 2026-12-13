@@ -5,15 +5,65 @@ import { MuscleShares } from './art/muscle-shares.tsx'
 import { MuscleLoadRow } from './rows/muscle-load-row.tsx'
 import { Stack } from './layout/stack.tsx'
 import { Text } from './text.tsx'
+import { MuscleBars } from './art/muscle-bars.tsx'
+import { Stats } from './rows/stats.tsx'
+import { WeekStrip } from './session/week-strip.tsx'
 
 /**
  * The exercise's and progress's parts on `/kit` (app/kit.tsx), apart so the route keeps to its
- * length: a headed card, a list of groups, a muscle's load on the form, and two columns — side by
- * side, and stacked.
+ * length: a week's strip, what a session came to and the muscles it worked most, a headed card, a
+ * list of groups, a muscle's load on the form, and two columns — side by side, and stacked.
  */
 export function KitProgressParts({ onPress }: { readonly onPress: () => void }): React.JSX.Element {
   return (
     <Stack gap="group">
+      <WeekStrip
+        days={[
+          {
+            index: 0,
+            initial: 'M',
+            date: 7,
+            trained: true,
+            today: false,
+            ahead: false,
+            mix: [
+              { area: 'legs', pct: 60 },
+              { area: 'core', pct: 40 },
+            ],
+          },
+          { index: 1, initial: 'T', date: 8, trained: false, today: false, ahead: false, mix: [] },
+          {
+            index: 2,
+            initial: 'W',
+            date: 9,
+            trained: true,
+            today: true,
+            ahead: false,
+            mix: [
+              { area: 'chest', pct: 50 },
+              { area: 'back', pct: 30 },
+              { area: 'arms', pct: 20 },
+            ],
+          },
+          { index: 3, initial: 'T', date: 10, trained: false, today: false, ahead: true, mix: [] },
+        ]}
+        testID="kit-week"
+      />
+      <Stats
+        stats={[
+          { value: '58:12', label: 'Time' },
+          { value: '18', label: 'Working sets' },
+          { value: '2', label: 'Personal bests', icon: 'personal-best', tone: 'best' },
+        ]}
+      />
+      <MuscleBars
+        bars={[
+          { muscle: 'quadriceps', name: 'Quads', sets: '6', share: 1 },
+          { muscle: 'gluteus_maximus', name: 'Glute max', sets: '3.9', share: 0.65 },
+          { muscle: 'hamstrings', name: 'Hamstrings', sets: '1.2', share: 0.2 },
+        ]}
+        testID="kit-muscle-bars"
+      />
       <Card title="Muscles" aside="share of the load" hint="What a headed card says it holds.">
         <MuscleShares
           muscles={[

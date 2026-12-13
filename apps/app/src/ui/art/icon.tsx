@@ -2,16 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Svg from 'react-native-svg'
 import { ArtShape } from './art.tsx'
 import { ICONS } from './icons.generated.ts'
-import {
-  CONTROL_HEIGHT,
-  ICON_BUTTON,
-  ICON_SIZES,
-  art,
-  color,
-  fade,
-  radius,
-  stroke,
-} from '../tokens.ts'
+import { ICON_BUTTON, ICON_SIZES, art, color, fade, radius, stroke } from '../tokens.ts'
 
 /**
  * An icon of the set (`assets/design/icons/`), by the one meaning `manifest.json` gives its name:
@@ -71,8 +62,7 @@ export function Icon({
  * A secondary action as a glyph alone — close, undo, back, more, the steppers' minus and plus — so
  * it stays out of the way of what the screen is for. Said aloud by its `label`. A 44 square with a
  * line round it, flat, its glyph in chalk, or red for one that removes (docs/design/README.md,
- * "Controls"). `small` beside a line of meta — pinning, a transfer — is the glyph alone, at the
- * meta's size, its touch area made a full control around it. `busy` while what it did is still in
+ * "Controls"). `busy` while what it did is still in
  * flight, inert, so a second tap does not undo the first. `ink` on an area's colour: its glyph and
  * line in the floor's colour.
  */
@@ -80,7 +70,6 @@ export function IconButton({
   name,
   label,
   onPress,
-  size = 'regular',
   tone = 'default',
   ink = false,
   busy = false,
@@ -89,7 +78,6 @@ export function IconButton({
   readonly name: IconName
   readonly label: string
   readonly onPress: () => void
-  readonly size?: 'regular' | 'small'
   readonly tone?: keyof typeof TINT
   readonly ink?: boolean
   readonly busy?: boolean
@@ -102,24 +90,18 @@ export function IconButton({
       accessibilityState={{ disabled: busy, busy }}
       disabled={busy}
       onPress={onPress}
-      hitSlop={size === 'small' ? SMALL_SLOP : undefined}
       testID={testID}
       style={({ pressed }) => [
-        size === 'small' ? styles.small : styles.boxed,
+        styles.boxed,
         ink ? styles.inkLine : null,
         pressed ? (ink ? styles.inkPressed : styles.pressed) : null,
         busy ? styles.busy : null,
       ]}
     >
-      <Icon name={name} tone={ink ? 'ink' : tone} size={size} />
+      <Icon name={name} tone={ink ? 'ink' : tone} />
     </Pressable>
   )
 }
-
-/** A small glyph's box: its glyph and as much again; the slop makes it a full control to hit. */
-const SMALL_BOX = ICON_SIZES.small * 2
-const SMALL_REACH = (CONTROL_HEIGHT - SMALL_BOX) / 2
-const SMALL_SLOP = { top: SMALL_REACH, bottom: SMALL_REACH, left: SMALL_REACH, right: SMALL_REACH }
 
 const styles = StyleSheet.create({
   boxed: {
@@ -131,7 +113,6 @@ const styles = StyleSheet.create({
     borderWidth: stroke.hairline,
     borderColor: color.border,
   },
-  small: { width: SMALL_BOX, height: SMALL_BOX, alignItems: 'center', justifyContent: 'center' },
   pressed: { backgroundColor: color.surfaceRaised },
   inkLine: { borderColor: art.inkLine },
   inkPressed: { backgroundColor: art.inkWash },

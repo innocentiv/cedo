@@ -31,8 +31,6 @@ export interface RowProps {
   readonly chosen?: boolean | 'counted'
   /** Open beside its list, on a wide screen: its ground raised. */
   readonly current?: boolean
-  /** A rule under it, for a row not yet in a `List` (ADR-0034: the list draws the rules). */
-  readonly ruled?: boolean
   /**
    * Boxed on its own, padded all round: a step of the session's day (`plain`, or `ringed` in chalk
    * when it is the one in focus), or a set logged (`lined`).
@@ -58,7 +56,6 @@ export function Row({
   opens = false,
   chosen = false,
   current = false,
-  ruled = false,
   box,
   onPress,
   testID,
@@ -83,7 +80,6 @@ export function Row({
   )
   const look = [
     styles.row,
-    ruled ? styles.ruled : null,
     current ? styles.current : null,
     box === undefined ? null : [styles.box, BOX[box]],
   ]
@@ -149,7 +145,6 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: ROW_PADDING,
   },
-  ruled: { borderBottomWidth: stroke.hairline, borderBottomColor: color.border },
   /** The title and its lines take what the lead and trail leave, and wrap there: never wider. */
   text: { flex: 1, minWidth: 0 },
   box: {
