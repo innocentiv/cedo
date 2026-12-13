@@ -9,7 +9,7 @@ import {
   equipmentName,
   exerciseLoads,
   formatDay,
-  formatWorkedSets,
+  formatSets,
   personalBestsName,
   musclesByLoad,
 } from '@cedo/contract'
@@ -62,7 +62,7 @@ export function RecentHistory({
                 {history.sessions.map((entry) => (
                   <Row
                     key={entry.sessionId}
-                    title={formatWorkedSets(entry.sets, tracking, unit)}
+                    title={formatSets(entry.sets, tracking, unit)}
                     meta={[
                       formatDay(new Date(entry.performedAt)),
                       ...(entry.sets.some((s) => s.personalBest)

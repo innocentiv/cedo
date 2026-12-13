@@ -73,20 +73,6 @@ export function formatSets(
   return parts.join(' ')
 }
 
-/**
- * A past session's sets of one exercise, as its history says them: the working sets in one line —
- * `5, 5, 5, 5 × 105 kg` — the warm-ups left out, as the lift is judged by what was worked; every set
- * when there was no working one.
- */
-export function formatWorkedSets(
-  sets: readonly (Effort & { readonly isWarmup: boolean })[],
-  tracking: TrackingMode | null,
-  unit: WeightUnit,
-): string {
-  const working = sets.filter((s) => !s.isWarmup)
-  return formatSets(working.length === 0 ? sets : working, tracking, unit)
-}
-
 /** Reps and load. `count` stands where the reps go — several sets' counts, for `formatSets`. */
 function lift(
   { reps, weightG }: Effort,
