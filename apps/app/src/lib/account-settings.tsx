@@ -34,7 +34,12 @@ export function WeightUnitSetting(): React.JSX.Element {
   const unit = useWeightUnit()
   const { submit, error } = useSubmit()
   return (
-    <Setting title="Weights" meta={['How weights read and are typed']} testID="settings-weights">
+    <Setting
+      icon="weight-unit"
+      title="Weights"
+      meta={['How weights read and are typed']}
+      testID="settings-weights"
+    >
       <Choice
         options={UNIT_OPTIONS}
         value={unit}

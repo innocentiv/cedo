@@ -20,7 +20,7 @@ const UNITS: readonly ChoiceOption<WeightUnit>[] = [
 ]
 
 /**
- * /kit's settings: a card of them — one set where it reads, its glyph's place kept without one; one
+ * /kit's settings: a card of them — one set where it reads; one with no glyph, its place kept; one
  * that reads a value; a row that opens its own screen — a row of weights under their headings, and
  * something to copy exactly.
  */
@@ -29,9 +29,10 @@ export function KitSettingsParts({ onPress }: { readonly onPress: () => void }):
     <Stack gap="group">
       <Card list>
         <List>
-          <Setting title="Weights" meta={['How weights read and are typed']}>
+          <Setting icon="weight-unit" title="Weights" meta={['How weights read and are typed']}>
             <Choice options={UNITS} value="kg" onChange={onPress} testID="kit-unit" />
           </Setting>
+          <Setting title="Sign-up" meta={['Whether anyone who reaches your server can sign up']} />
           <Setting
             icon="server"
             title="Server"

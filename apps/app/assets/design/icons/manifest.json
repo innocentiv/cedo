@@ -148,6 +148,10 @@
     "meaning": "Bodyweight. A bathroom scale with its dial cut out."
   },
   {
+    "name": "weight-unit",
+    "meaning": "Weights: the unit weights read and are typed in, kilograms or pounds. A counterweight with a ring on top, its stamped plate cut out."
+  },
+  {
     "name": "streak",
     "meaning": "Streak: days in a row. A flame."
   },
