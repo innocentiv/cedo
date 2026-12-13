@@ -13,7 +13,8 @@ const DEEPEST = 6
  */
 const back = async (page: Page): Promise<void> => {
   const before = String(await page.evaluate('location.pathname'))
-  const backs = `[...document.querySelectorAll('[aria-label="Back"]')].filter((e) => e.offsetParent != null)`
+  // The button: an area's tile is labelled with its name, and one area is the back.
+  const backs = `[...document.querySelectorAll('[aria-label="Back"][role="button"]')].filter((e) => e.offsetParent != null)`
   await page.until(
     async () => Number(await page.evaluate(`${backs}.length`)),
     (shown) => shown > 0,
