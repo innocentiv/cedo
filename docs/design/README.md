@@ -148,7 +148,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `Stats` | `stats` (value, label, `icon`, `tone` best) | what something came to: a finished session's time, sets, bests |
 | `MuscleBars` | `bars` (the contract's `muscleBars`) | the muscles a session worked most, a bar each |
 | `SetRow` | `label`, `warmup`, `effort`, `rest`, `best`, `open` | a set of a finished session, opened to be fixed |
-| `MuscleShares` | `muscles`, `loads` | what an exercise works: the body map beside each muscle's share |
+| `MuscleShares` | `muscles`, `loads`, `bars` (the body over each muscle and its bar) | what an exercise works: the body map beside each muscle's share; on its page, with bars |
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |

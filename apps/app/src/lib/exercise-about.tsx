@@ -14,12 +14,11 @@ import {
   musclesByLoad,
 } from '@cedo/contract'
 import {
-  BodyMap,
   Card,
   Chip,
   List,
+  MuscleShares,
   Loaded,
-  Meter,
   ProgressTrend,
   Prose,
   type QueryLike,
@@ -96,23 +95,12 @@ export function About({ exercise }: { readonly exercise: Exercise }): React.JSX.
   return (
     <>
       <Card title="Muscles" aside="share of the load" testID="exercise-muscles">
-        <Stack align="center">
-          <BodyMap
-            loads={exerciseLoads(exercise.muscles)}
-            label={`Muscles ${exercise.name} works`}
-          />
-        </Stack>
-        {musclesByLoad(exercise.muscles).map((m) => (
-          <Stack key={m.name} gap="tight">
-            <Stack direction="row" gap="label">
-              <Stack grow>
-                <Text variant="rowTitle">{m.name}</Text>
-              </Stack>
-              <Text variant="rowTitle">{`${String(m.loadPct)}%`}</Text>
-            </Stack>
-            <Meter share={m.loadPct / 100} />
-          </Stack>
-        ))}
+        <MuscleShares
+          muscles={musclesByLoad(exercise.muscles)}
+          loads={exerciseLoads(exercise.muscles)}
+          label={`Muscles ${exercise.name} works`}
+          bars
+        />
       </Card>
 
       <Card title="Equipment" testID="exercise-equipment">

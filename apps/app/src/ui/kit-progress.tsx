@@ -1,6 +1,6 @@
 import { Card } from './layout/card.tsx'
 import { List, Row } from './rows/row.tsx'
-import { Meter } from './art/meter.tsx'
+import { MuscleShares } from './art/muscle-shares.tsx'
 import { MuscleLoadRow } from './rows/muscle-load-row.tsx'
 import { Stack } from './layout/stack.tsx'
 import { Text } from './text.tsx'
@@ -13,15 +13,15 @@ export function KitProgressParts({ onPress }: { readonly onPress: () => void }):
   return (
     <Stack gap="group">
       <Card title="Muscles" aside="share of the load" hint="What a headed card says it holds.">
-        <Stack gap="tight">
-          <Stack direction="row" gap="label">
-            <Stack grow>
-              <Text variant="rowTitle">Quads</Text>
-            </Stack>
-            <Text variant="rowTitle">45%</Text>
-          </Stack>
-          <Meter share={0.45} />
-        </Stack>
+        <MuscleShares
+          muscles={[
+            { name: 'Quads', loadPct: 60 },
+            { name: 'Glute max', loadPct: 40 },
+          ]}
+          loads={{ quadriceps: 1, gluteus_maximus: 0.66 }}
+          label="Muscles a squat works"
+          bars
+        />
       </Card>
       <Card title="Needs attention">
         <List spaced>

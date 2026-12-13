@@ -31,6 +31,7 @@ const exerciseForm = (page: Page, screen: FormScreen) => ({
   /** What the form says the exercise needs, as chosen so far. */
   equipmentSummary: async (): Promise<string> => (await page.text('equipment-summary')) ?? '',
   /** The running total the form shows under the muscles. */
+  /** The load total, as its number says it: "100%". */
   total: async (): Promise<string> => (await page.text('muscle-total')) ?? '',
   attachVideo: async (url: string): Promise<void> => {
     await page.fill('media-url', url)
@@ -113,7 +114,10 @@ const detailShown = async (page: Page): Promise<boolean> =>
 export const exercise = (page: Page) => ({
   /** Which group it is in, and transferring it to another. */
   placement: placement(page, 'exercise-transfer', 'toggle-favourite'),
-  /** Its progress, as the trend says it: the latest point in words, and a stall when there is one. */
+  /**
+   * Its progress, as the trend says it: the latest point in words, and a stall when there is one —
+   * what it is stalled at, beside the word Stalled.
+   */
   trend: async (): Promise<{
     first: string | null
     latest: string | null

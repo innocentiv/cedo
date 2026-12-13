@@ -14,6 +14,7 @@ import {
   Icon,
   List,
   Loaded,
+  Meta,
   RemoveButton,
   Row,
   Stack,
@@ -62,9 +63,14 @@ export function BodyweightCard({
                     <Text variant="display" testID={`${testID}-latest`}>
                       {parts.weight}
                     </Text>
-                    <Text variant="caption" tone="muted" testID={`${testID}-change`}>
-                      {parts.change === null ? parts.on : `${parts.on} · ${parts.change}`}
-                    </Text>
+                    <Meta
+                      pieces={[
+                        parts.on,
+                        ...(parts.change === null
+                          ? []
+                          : [{ text: parts.change, testID: `${testID}-change` }]),
+                      ]}
+                    />
                   </Stack>
                 </Stack>
               )}
@@ -189,7 +195,7 @@ function PastWeighIn({
   const unit = useWeightUnit()
   const readerId = useAuth().me?.user.id ?? ''
   const remove = useRemoveWeighIn(athleteId)
-  const { submit, error } = useSubmit()
+  const { submit, busy, error } = useSubmit()
   const { day, weight, by } = weighInParts(weighIn, unit, {
     readerId,
     athleteId: athleteId ?? readerId,
@@ -206,6 +212,8 @@ function PastWeighIn({
               <RemoveButton
                 label={`Remove ${day}`}
                 onRemove={() => {
+                  // Once: a second Remove while the first is on its way would ask to remove it twice.
+                  if (busy) return
                   void submit(async () => {
                     await remove.mutateAsync(weighIn.id)
                   })

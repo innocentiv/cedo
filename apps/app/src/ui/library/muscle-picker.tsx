@@ -63,7 +63,7 @@ export function MusclePicker({ value, onChange }: MusclePickerProps): React.JSX.
             <Text tone="muted">{`Shown as ${AREA_LABELS[area]}`}</Text>
           </Stack>
         )}
-        <Stack direction="row" align="baseline" gap="label" testID="muscle-total">
+        <Stack direction="row" align="baseline" gap="label">
           <Stack grow>
             <Text variant="caption" tone="muted">
               Load total
@@ -72,6 +72,7 @@ export function MusclePicker({ value, onChange }: MusclePickerProps): React.JSX.
           <Text
             variant="clock"
             tone={total === 100 ? 'default' : 'muted'}
+            testID="muscle-total"
           >{`${String(total)}%`}</Text>
           <Text variant="caption" tone="muted">
             of 100%

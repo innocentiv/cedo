@@ -191,7 +191,7 @@ on:
 | `Mark`, `WeekDay` | a set's mark — to do, next, done, a best, waiting — and a day of the week's strip |
 | `TimerButton` | the rest after a set: outlined, its glyph, the clock, +30 s at the far end, a chalk bar of what is still to run |
 | `Well` | something read inside a card or a sheet, sunk in the floor's colour: a workout's notes in the session's menu, a cue |
-| `Stats`, `MuscleBars`, `MuscleShares` | what something came to, side by side and ruled; the muscles most worked, a bar each; what an exercise works, the body beside each muscle's share |
+| `Stats`, `MuscleBars`, `MuscleShares` | what something came to, side by side and ruled; the muscles most worked, a bar each; what an exercise works, the body beside each muscle's share — or, `bars`, over each muscle and its bar, on the exercise's page |
 | `SetRow` | a set of a finished session: which it was, the effort large, its reserve, a best's trophy; ringed while open to be fixed |
 | `BodyMap` | the body, front and back, each muscle lit in chalk by its share of the work (`bodyLoads`) — `hero`, `card`, `row`; never in an area's colour |
 | `color`, `space`, `radius`, `type`, `font`, `CONTENT_MAX_WIDTH`, `WIDE_CONTENT_MAX_WIDTH`, `CONTROL_HEIGHT`, `ROW_HEIGHT`, `ICON_SIZE` | the only source of visual values |

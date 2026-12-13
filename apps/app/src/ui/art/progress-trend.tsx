@@ -9,6 +9,7 @@ import {
 } from '@cedo/contract'
 import { useWeightUnit } from '../../lib/weight-unit.ts'
 import { Stack } from '../layout/stack.tsx'
+import { Meta } from '../meta.tsx'
 import { Text } from '../text.tsx'
 import { color, radius, space } from '../tokens.ts'
 
@@ -42,9 +43,12 @@ export function ProgressTrend({
           </Text>
         </Stack>
         {stalled === null ? null : (
-          <Text variant="caption" testID={`${testID}-stalled`}>
-            {`Stalled · ${formatStall(stalled, tracking, unit)}`}
-          </Text>
+          <Meta
+            pieces={[
+              { text: 'Stalled', icon: 'stalled', tone: 'default' },
+              { text: formatStall(stalled, tracking, unit), testID: `${testID}-stalled` },
+            ]}
+          />
         )}
       </Stack>
       {points.length === 0 ? null : (

@@ -58,7 +58,7 @@ test(
       await form.name('Cable Face Pull')
       // The contract requires loads summing to 100; the form shows the running total.
       await form.load('deltoid_posterior', '100')
-      expect(await form.total()).toContain('100%')
+      expect(await form.total()).toBe('100%')
       // What it needs (#33): nothing said is undescribed, "nothing" a claim of its own, and an
       // item chosen ends it.
       expect(await form.equipmentSummary()).toContain('Not described yet')
@@ -541,7 +541,8 @@ test(
         ),
       ).toEqual([
         '82.4 kg',
-        `${formatCalendarDay(today)} · −0.6 kg since ${formatCalendarDay(yesterday)}`,
+        formatCalendarDay(today),
+        `−0.6 kg since ${formatCalendarDay(yesterday)}`,
         formatCalendarDay(today),
         '82.4 kg',
         formatCalendarDay(yesterday),
@@ -721,7 +722,7 @@ test(
       ])
       await form.choose('adductors')
       expect(await form.loadOf('quadriceps')).toBe('34')
-      expect(await form.total()).toContain('100%')
+      expect(await form.total()).toBe('100%')
     })
   },
   E2E_TIMEOUT_MS,
@@ -3194,7 +3195,7 @@ test(
       expect(await app.exercise.trend()).toEqual({
         first: '64 kg at first',
         latest: '70 kg now',
-        stalled: 'Stalled · 3 sessions at 5 × 60 kg',
+        stalled: '3 sessions at 5 × 60 kg',
       })
 
       await page.goto(`/exercises/${endurance.id}`)
@@ -3202,7 +3203,7 @@ test(
       expect(await app.exercise.trend()).toEqual({
         first: null,
         latest: null,
-        stalled: 'Stalled · 4 sessions at 15 × 10 kg',
+        stalled: '4 sessions at 15 × 10 kg',
       })
     })
   },
