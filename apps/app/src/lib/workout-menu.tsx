@@ -1,7 +1,7 @@
 import type { Workout } from '@cedo/contract'
 import { useFavouriteWorkout, useTransferWorkout } from '../api/queries.ts'
 import { ErrorNotice, FormError, Icon, Meta, Row, Sheet, Stack, Text, Well } from '../ui/index.ts'
-import { TransferChoice, groupCalled, usePinning, usePlace } from './ownership-line.tsx'
+import { TransferChoice, groupCalled, pinnedPiece, usePinning, usePlace } from './placement.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**
@@ -26,7 +26,7 @@ export function WorkoutPlace({ workout }: { readonly workout: Workout }): React.
                 testID: 'workout-transfer-owner',
               },
             ]),
-        ...(workout.isFavourite ? [{ text: 'Pinned', icon: 'pin' as const }] : []),
+        ...pinnedPiece(workout.isFavourite),
       ]}
     />
   )

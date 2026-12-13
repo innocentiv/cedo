@@ -1,11 +1,15 @@
 import { type GroupMembership, sayGroup } from '@cedo/contract'
-import { Button, ConfirmButton, Stack } from '../ui/index.ts'
+import { Button, ConfirmButton, type MetaPiece, Stack } from '../ui/index.ts'
 import { useGroups } from '../api/queries.ts'
 import { useSubmit } from './use-submit.ts'
 
 /** A group as a sentence names it: `your personal group`, `the starter library`, or its name. */
 export const groupCalled = (group: GroupMembership): string =>
   sayGroup(group, { personal: 'your personal group', library: 'the starter library' })
+
+/** Pinned, as a line about an exercise or a plan says it — or nothing, when it is not. */
+export const pinnedPiece = (pinned: boolean): MetaPiece[] =>
+  pinned ? [{ text: 'Pinned', icon: 'pin' }] : []
 
 /** Pinning it, as its page or its menu offers it: whether it is, and a tap to change that. */
 export interface Pinning {

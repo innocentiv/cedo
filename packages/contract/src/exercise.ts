@@ -65,6 +65,14 @@ export const TRACKING_MODES = [
 export const TrackingMode = z.enum(TRACKING_MODES)
 export type TrackingMode = z.output<typeof TrackingMode>
 
+/** How an exercise is measured, as its form offers it and its page says it. */
+export const TRACKING_LABELS: Readonly<Record<TrackingMode, string>> = {
+  weight_reps: 'Weight × reps',
+  bodyweight_reps: 'Bodyweight',
+  duration: 'Duration',
+  distance_duration: 'Distance',
+}
+
 /**
  * Two invariants, enforced here so the API, the MCP tools and the UI form all reject the same
  * input with the same message — rather than the database raising a primary-key violation that

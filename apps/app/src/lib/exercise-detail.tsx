@@ -20,7 +20,7 @@ import { DuplicateIntoMyGroup } from './duplicate-into-my-group.tsx'
 import { About, RecentHistory } from './exercise-about.tsx'
 import { ownSession } from './addresses.ts'
 import { ExerciseHead } from './exercise-head.tsx'
-import { usePinning } from './ownership-line.tsx'
+import { usePinning } from './placement.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**

@@ -14,6 +14,7 @@ import {
 } from '../../../src/ui/index.ts'
 import { useCreateWorkout, useWorkouts } from '../../../src/api/queries.ts'
 import { useGroupName } from '../../../src/lib/group-name.ts'
+import { pinnedPiece } from '../../../src/lib/placement.tsx'
 import { ALL, type ScopeChoice, ScopePicker } from '../../../src/lib/scope-picker.tsx'
 import { ShowMore } from '../../../src/lib/show-more.tsx'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
@@ -70,7 +71,7 @@ export default function WorkoutList(): React.JSX.Element {
                     meta={[
                       counted(workout.dayCount, 'day'),
                       ...(owner === undefined ? [] : [owner]),
-                      ...(workout.isFavourite ? [{ text: 'Pinned', icon: 'pin' as const }] : []),
+                      ...pinnedPiece(workout.isFavourite),
                     ]}
                     mix={areaMix(workout.muscleSets)}
                     onPress={() => {

@@ -9,6 +9,7 @@ import {
 import { apiUrl } from '../api/http.ts'
 import { ExerciseRow, type MetaPiece, VideoPlayer } from '../ui/index.ts'
 import { useGroupName } from './group-name.ts'
+import { pinnedPiece } from './placement.tsx'
 
 /** A path the API answered — an upload's, relative to it — or a URL, made one the app can load. */
 const loadable = (path: string | null): string | null => (path === null ? null : apiUrl(path))
@@ -39,7 +40,7 @@ export function ExerciseListRow({
   const owningGroup = useGroupName()(exercise.ownerGroupId)
   // Not doable: said when the list holds everything, and in a plan, where it is never hidden (#35).
   const notes: MetaPiece[] = [
-    ...(pinned ? [{ text: 'Pinned', icon: 'pin' as const, tone: 'default' as const }] : []),
+    ...pinnedPiece(pinned),
     ...(tag === undefined ? [] : [{ text: tag, tone: 'default' as const }]),
     ...(owningGroup === undefined
       ? []

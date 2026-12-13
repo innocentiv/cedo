@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AREA_LABELS, type Exercise, areaOfExercise } from '@cedo/contract'
+import { AREA_LABELS, type Exercise, TRACKING_LABELS, areaOfExercise } from '@cedo/contract'
 import {
   AreaTile,
   Button,
@@ -10,15 +10,14 @@ import {
   Stack,
   Text,
 } from '../ui/index.ts'
-import { TRACKING_LABELS } from './exercise-form.tsx'
-import { type Pinning, TransferChoice, groupCalled, usePlace } from './ownership-line.tsx'
+import { type Pinning, TransferChoice, groupCalled, pinnedPiece, usePlace } from './placement.tsx'
 import { useSubmit } from './use-submit.ts'
 
 /**
  * An exercise's head, as its page opens (#29): its area's tile, large, beside what it is — its
- * area, how it is measured, the group it is in, and pinned — then what can be done with it: its
- * first action (Edit, or a reader's own), its pin, and for who edits it Transfer, the groups it may
- * go to shown under the buttons, each asked twice.
+ * area, how it is measured, the group it is in, and pinned — then what can be done with it: Edit
+ * for who edits it (`action`; a reader's Duplicate is the page's, under the head), its pin, and
+ * for who edits it Transfer, the groups it may go to shown under the buttons, each asked twice.
  */
 export function ExerciseHead({
   exercise,
@@ -29,7 +28,7 @@ export function ExerciseHead({
   readonly exercise: Exercise
   readonly pin: Pinning
   readonly transfer: (toGroupId: string) => Promise<unknown>
-  /** Before the pin: Edit for who edits it. */
+  /** Before the pin: Edit for who edits it; nothing for a reader. */
   readonly action: React.ReactNode
 }): React.JSX.Element {
   const { groups, owner, targets } = usePlace(exercise.ownerGroupId, exercise.canEdit)
@@ -46,7 +45,7 @@ export function ExerciseHead({
             testID: 'exercise-transfer-owner',
           },
         ]),
-    ...(exercise.isFavourite ? [{ text: 'Pinned', icon: 'pin' as const }] : []),
+    ...pinnedPiece(exercise.isFavourite),
   ]
   return (
     <Stack gap="group">

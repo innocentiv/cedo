@@ -89,7 +89,7 @@ src/auth/                    session.ts and server.ts (+ their unit tests), auth
                              end is told)
 src/pwa/                     shell-cache.ts (+ its unit test), service-worker.ts, register.ts
 src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ its unit test), forms,
-                             pickers, ownership-line.tsx, duplicate-into-my-group.tsx, and each
+                             pickers, placement.tsx, duplicate-into-my-group.tsx, and each
                              screen's parts: the workout's (its menu, workout-menu.tsx; where an
                              entry opens, entry-place.tsx), Today's, Progress's, a workout's
                              outline, an exercise's (exercise-detail.tsx, exercise-about.tsx,

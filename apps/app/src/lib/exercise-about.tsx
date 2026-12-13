@@ -10,6 +10,7 @@ import {
   exerciseLoads,
   formatDay,
   formatWorkedSets,
+  personalBestsName,
   musclesByLoad,
 } from '@cedo/contract'
 import {
@@ -68,7 +69,7 @@ export function RecentHistory({
                       ...(entry.sets.some((s) => s.personalBest)
                         ? [
                             {
-                              text: 'Personal best',
+                              text: personalBestsName(1),
                               icon: 'personal-best' as const,
                               tone: 'best' as const,
                             },

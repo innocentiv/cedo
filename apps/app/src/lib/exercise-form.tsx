@@ -5,6 +5,7 @@ import {
   type ExerciseInput,
   type Media,
   type MuscleLoad,
+  TRACKING_LABELS,
   TRACKING_MODES,
   type TrackingMode,
   exerciseInputFrom,
@@ -22,14 +23,6 @@ import {
 import { MediaLinks } from './media-links.tsx'
 import { useGoBack } from './use-go-back.ts'
 import { useSubmit } from './use-submit.ts'
-
-/** How an exercise is measured, as its form offers it and its page says it. */
-export const TRACKING_LABELS: Readonly<Record<TrackingMode, string>> = {
-  weight_reps: 'Weight × reps',
-  bodyweight_reps: 'Bodyweight',
-  duration: 'Duration',
-  distance_duration: 'Distance',
-}
 
 const TRACKING_OPTIONS = TRACKING_MODES.map((value) => ({
   value,

@@ -13,7 +13,8 @@ import { SEGMENTED, color, radius, space, stroke } from '../tokens.ts'
 
 /**
  * The filters of one list, as one bar of segments inset in it — the look of a choice among
- * alternatives (`Choice`), each a filter here rather than an alternative — the width of the list: each in view, its value cut short in its own segment,
+ * alternatives (`Choice`), each a filter here rather than an alternative — the width of the list:
+ * each in view, its value cut short in its own segment,
  * never the bar cut at the screen's edge, as a line of pills scrolling sideways was. `onClear`,
  * given while any filter is off its default, puts them all back: small words on a line under the
  * bar, not a control beside it, so the bar keeps its width as a filter is set; the search typed
