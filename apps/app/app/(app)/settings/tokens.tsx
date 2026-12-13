@@ -3,17 +3,20 @@ import type { PersonalAccessToken } from '@cedo/contract'
 import {
   Button,
   Card,
-  ConfirmButton,
   Empty,
   Field,
   FormError,
+  Icon,
   Input,
-  ListRow,
+  List,
   Loaded,
   NavButton,
+  RemoveButton,
+  Row,
   Screen,
   Stack,
   Text,
+  Well,
 } from '../../../src/ui/index.ts'
 import { useCreateToken, useRevokeToken, useTokens } from '../../../src/api/queries.ts'
 import { useSubmit } from '../../../src/lib/use-submit.ts'
@@ -23,11 +26,13 @@ import { useGoBack } from '../../../src/lib/use-go-back.ts'
 function Secret({ token }: { readonly token: string }): React.JSX.Element {
   return (
     <Card testID="token-secret">
-      <Stack gap="tight">
-        <Text variant="label">Copy this now — it is never shown again.</Text>
-        <Text variant="mono" selectable>
-          {token}
-        </Text>
+      <Stack gap="label">
+        <Text variant="rowTitle">Copy this now: it is never shown again.</Text>
+        <Well>
+          <Text variant="code" selectable>
+            {token}
+          </Text>
+        </Well>
       </Stack>
     </Card>
   )
@@ -38,29 +43,32 @@ function TokenRow({ token }: { readonly token: PersonalAccessToken }): React.JSX
   const revoke = useRevokeToken()
   // Through `submit`, so a failed revoke SAYS so. Believing a credential is dead when it is still
   // live is the one mistake this screen must not let someone make.
-  const { submit, busy, error } = useSubmit()
+  const { submit, error } = useSubmit()
   return (
     <Stack gap="tight">
-      <ListRow
+      <Row
+        lead={<Icon name="tokens" size="inline" />}
         title={token.name}
-        subtitle={
+        meta={[
           token.lastUsedAt === null
             ? 'Never used'
-            : `Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`
+            : `Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`,
+        ]}
+        trail={
+          <RemoveButton
+            label={`Revoke ${token.name}`}
+            title="Revoke"
+            onRemove={() => {
+              void submit(async () => {
+                await revoke.mutateAsync(token.id)
+              })
+            }}
+            testID={`token-revoke-${token.id}`}
+          />
         }
         testID={`token-row-${token.id}`}
       />
-      <ConfirmButton
-        title="Revoke"
-        busy={busy}
-        error={error}
-        onConfirm={async () => {
-          await submit(async () => {
-            await revoke.mutateAsync(token.id)
-          })
-        }}
-        testID={`token-revoke-${token.id}`}
-      />
+      <FormError message={error} testID={`token-revoke-${token.id}-error`} />
     </Stack>
   )
 }
@@ -72,11 +80,13 @@ function TokenList({
 }): React.JSX.Element {
   if (tokens.length === 0) return <Empty title="No tokens yet" testID="tokens-empty" />
   return (
-    <Stack gap="label" testID="token-list">
-      {tokens.map((token) => (
-        <TokenRow key={token.id} token={token} />
-      ))}
-    </Stack>
+    <Card list>
+      <List testID="token-list">
+        {tokens.map((token) => (
+          <TokenRow key={token.id} token={token} />
+        ))}
+      </List>
+    </Card>
   )
 }
 
@@ -107,6 +117,7 @@ export default function Tokens(): React.JSX.Element {
         title="Connect your AI"
         href="/settings/connect"
         kind="secondary"
+        icon="connect-ai"
         testID="tokens-connect-ai"
       />
 
@@ -121,7 +132,7 @@ export default function Tokens(): React.JSX.Element {
           <Stack grow>
             <Input value={name} onChangeText={setName} placeholder="claude" testID="token-name" />
           </Stack>
-          <Button title="Create" onPress={add} busy={busy} testID="create-token" />
+          <Button title="Create" icon="add" onPress={add} busy={busy} testID="create-token" />
         </Stack>
       </Field>
 

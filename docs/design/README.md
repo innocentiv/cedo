@@ -128,7 +128,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | Part | Props that matter | Used by |
 | --- | --- | --- |
 | `Stack` | `direction`, `gap` (`tight` 2, `label` 8, `group` 12, `section` 24), `align`, `grow`, `busy` | every layout |
-| `Text` | `variant` (title 34/38, titleCompact 26/30, heading 20/26, rowTitle 16/21, label, fieldLabel 14/18, meta 14/20, body, caption, mono), `tone` | all text |
+| `Text` | `variant` (title 34/38, titleCompact 26/30, heading 20/26, rowTitle 16/21, label, fieldLabel 14/18, meta 14/20, body, caption, mono, code — Menlo, something to copy exactly), `tone` | all text |
 | `Button`, `NavButton` | `kind` (primary, secondary, destructive, ghost), `size` (compact 36, regular 48 — Log too, ADR-0033), `icon`, `value` (numerals at the far end: Log's `5 × 60 kg`) | every action with words |
 | `IconButton` | `name`, `label` (spoken), `tone` (danger), `ink` (on an area's colour), `size` (regular: the 44 square; small: borderless, in a line of meta — the pin, the transfer, the notes' edit, until their screens move them to a menu) | back, close, undo, remove, the stepper |
 | `TimerButton` | `clock`, `left` (the share still to run: its chalk bar), `adds` | the rest after a set |
@@ -179,7 +179,8 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 
 ## Type and copy
 
-- Barlow for text; Barlow Condensed for titles and every number, with tabular figures.
+- Barlow for text; Barlow Condensed for titles and every number, with tabular figures; Menlo for
+  something to copy exactly — a token, an address, a client's configuration.
 - Sentence case. No all-caps labels, no eyebrow labels above headings, and no "A · B · C" meta
   strings: meta is separate pieces laid out with space between them.
 - A button says what happens ("Log set", "Finish session"), and an action keeps the same word

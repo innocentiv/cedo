@@ -23,7 +23,7 @@ function Snippet({
   return (
     <Field label={label}>
       <Card testID={testID}>
-        <Text variant="mono" selectable>
+        <Text variant="code" selectable>
           {text}
         </Text>
       </Card>
@@ -55,15 +55,16 @@ export default function ConnectAi(): React.JSX.Element {
   return (
     <Screen onBack={goBack} title="Connect your AI" testID="connect-screen">
       <Text tone="muted">
-        Plan, review and adjust your training with your own AI assistant. It connects to this server
-        over MCP, with a token that lets it act as you — exactly your permissions.
+        Plan, review and adjust your training with your own AI assistant. It connects to your server
+        over MCP, with a token that lets it act as you, with exactly your permissions.
       </Text>
 
-      <Snippet label="This server's MCP address" text={address} testID="mcp-address" />
+      <Snippet label="Your server’s MCP address" text={address} testID="mcp-address" />
 
       {token === null ? (
         <Button
           title="Create a token for your AI"
+          icon="tokens"
           onPress={add}
           busy={busy}
           testID="connect-create-token"
@@ -85,6 +86,7 @@ export default function ConnectAi(): React.JSX.Element {
       <NavButton
         title="Setup for other clients"
         href={OTHER_CLIENTS_URL}
+        kind="secondary"
         testID="connect-other-clients"
       />
     </Screen>

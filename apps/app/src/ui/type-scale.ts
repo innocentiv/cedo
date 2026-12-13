@@ -14,6 +14,12 @@ export const font = {
   semibold: 'Barlow_600SemiBold',
   numeral: 'BarlowCondensed_600SemiBold',
   numeralBold: 'BarlowCondensed_700Bold',
+  /**
+   * What is pasted somewhere else — a token, an address, a client's configuration — where Barlow
+   * Condensed ran `--` into a dash. Menlo is on every Apple device the app runs on, web and native;
+   * elsewhere the browser's own face stands in. Not bundled: nothing here is read at a glance.
+   */
+  code: 'Menlo',
 } as const
 
 /**
@@ -53,6 +59,8 @@ export const type = {
   fieldLabel: { fontSize: 14, lineHeight: 18, fontFamily: font.semibold },
   caption: { fontSize: 13, lineHeight: 18, fontFamily: font.medium },
   mono: { fontSize: 17, lineHeight: 22, fontFamily: font.numeral, fontVariant: tabular },
+  /** Something to copy exactly: a token, an address, a client's configuration (`font.code`). */
+  code: { fontSize: 13, lineHeight: 19, fontFamily: font.code },
   /** A number typed in a field: a set's target, a count, an increment. */
   field: { fontSize: 22, lineHeight: 26, fontFamily: font.numeralBold, fontVariant: tabular },
   /** A tab of the dock, under its glyph. */
