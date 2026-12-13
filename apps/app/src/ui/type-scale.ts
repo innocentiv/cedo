@@ -61,11 +61,17 @@ export const type = {
   sideTab: { fontSize: 16, lineHeight: 20, fontFamily: font.semibold },
   /** A running clock on its own: how long the session in progress has run, on Today's card. */
   timer: { fontSize: 22, lineHeight: 24, fontFamily: font.numeralBold, fontVariant: tabular },
-  /** A set's mark on the workout: its number in a 32 disc. */
+  /**
+   * A number read at a glance in a row's face: a set's mark on the workout, its number in a 32 disc;
+   * a weigh-in's weight, a day's count of times, a muscle's sets, where a trend starts.
+   */
   mark: { fontSize: 16, lineHeight: 20, fontFamily: font.numeralBold, fontVariant: tabular },
   /** A day of the week's strip, `M 7`, over its mark. */
   dayMark: { fontSize: 12, lineHeight: 14, fontFamily: font.semibold },
-  /** A running clock where it is said beside its words: the sidebar's Resume. */
+  /**
+   * A number said beside its words, a step larger than a row's: a running clock — the sidebar's
+   * Resume — where a trend is now, a form's load total.
+   */
   clock: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold, fontVariant: tabular },
   /** An initial standing for someone: the account at the sidebar's foot. */
   initial: { fontSize: 18, lineHeight: 22, fontFamily: font.numeralBold },
