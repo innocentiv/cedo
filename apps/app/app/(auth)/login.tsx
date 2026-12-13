@@ -5,6 +5,7 @@ import {
   Field,
   FormError,
   FrontDoor,
+  Icon,
   Input,
   NavButton,
   Stack,
@@ -56,15 +57,27 @@ export default function Login(): React.JSX.Element {
         <Button title="Sign in" onPress={onSubmit} busy={busy} testID="login-submit" />
         {/* Offered unless the instance says it takes no new accounts (#71). */}
         {instance.data?.signUp === 'closed' ? null : (
-          <NavButton title="Create an account" href="/register" testID="to-register" />
+          <NavButton
+            title="Create an account"
+            href="/register"
+            kind="secondary"
+            testID="to-register"
+          />
         )}
         {/* One server at a time; changing it is done signed out, from here (#78). */}
         {server.base === null ? null : (
-          <Stack gap="tight" align="center">
+          <Stack direction="row" gap="label" align="center" justify="center">
+            <Icon name="server" size="small" tone="muted" />
             <Text variant="caption" tone="faint" testID="login-server">
               {hostOf(server.base)}
             </Text>
-            <NavButton title="Change server" href="/server" kind="ghost" testID="change-server" />
+            <NavButton
+              title="Change server"
+              href="/server"
+              kind="secondary"
+              size="compact"
+              testID="change-server"
+            />
           </Stack>
         )}
       </Stack>
