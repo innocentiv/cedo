@@ -256,11 +256,10 @@ the body map, every area has a glyph, and the icons are exactly the manifest's. 
 components. Every part of the kit is drawn on `/kit`, which a route test renders and the gallery
 photographs first.
 
-A restyle is read against what it replaced. `bun run gallery --out <dir>` keeps a gallery apart
-from the last one, and `--before <dir>` lays an earlier gallery's frames beside the new ones, state
-by state, in its `index.html`: the redesign keeps the gallery from before its first screen changed
-in `.artifacts/gallery-main/`, and ends each phase with one beside it, read frame by frame. It
-judges what changed; the journeys still say whether it works.
+A restyle is read against what it replaced. Before the first screen changes, keep a gallery apart:
+`bun run gallery --out <dir>`. After it, `--before <dir>` lays that gallery's frames beside the new
+ones, state by state, in its `index.html`, to be read frame by frame. It judges what changed; the
+journeys still say whether it works.
 
 Planned with the frontend (`docs/08-frontend.md`). Deliberately not behaviour tests: they check that
 every route renders, that nothing throws, and what it looks like. Every e2e test fails automatically

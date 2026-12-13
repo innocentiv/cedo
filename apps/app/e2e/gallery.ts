@@ -76,6 +76,8 @@ interface World {
   /** Sam, as their coach reads them (#30). */
   readonly athleteId: string
   readonly coach: Credentials
+  /** Someone just signed up: no plan yet. */
+  readonly newcomer: Credentials
 }
 
 interface Credentials {
@@ -346,6 +348,8 @@ async function seed(): Promise<World> {
   // A coach's club Sam belongs to and shares training with, with a plan of the coach's in it.
   const coachName = unique('dana')
   const coach = await signUp(coachName, 'Dana Okafor')
+  const newcomerName = unique('robin')
+  await signUp(newcomerName, 'Robin Vale')
   const club = await coach.api.groups.create({ name: 'Northside Barbell Club' })
   await coach.api.groups.addMember(club.id, { username, role: 'reader' })
   const coachPlan = await coach.api.workouts.create({ name: 'Squat Cycle — Peaking', notes: null })
@@ -407,6 +411,7 @@ async function seed(): Promise<World> {
     coachPlanId: coachPlan.id,
     athleteId: sam.id,
     coach: { username: coachName, password: `${coachName}-password` },
+    newcomer: { username: newcomerName, password: `${newcomerName}-password` },
   }
 }
 
@@ -774,6 +779,12 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   )
   await page.waitFor('exercise-trend', 15_000)
   await snap('22-athlete-exercise')
+
+  // Someone just signed up: no plan yet, and the way to make one.
+  await (await page.client()).auth.logout()
+  await signIn(page, world.newcomer)
+  await show(page, '/workouts', 'workouts-screen')
+  await snap('04c-workouts-empty')
 }
 
 /** The frames of `--before` that exist, by their name: the same state drawn before. */

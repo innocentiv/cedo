@@ -243,6 +243,7 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
 | `docs/08-frontend.md` | Expo router layout, UI primitives, the thinness rule |
 | `docs/09-deployment.md` | Compose, Caddy, env, backup |
 | `docs/10-testing.md` | The four test tiers and what belongs in each |
+| `docs/design/README.md` | How the app looks: colour, type, space, icons, and the kit's parts |
 | `docs/dependencies.md` | Every package installed, why, and where it comes from |
 | `docs/adr/` | Why each decision was made, and what was rejected |
 | `docs/playbooks/` | Step-by-step recipes — start here to add anything |

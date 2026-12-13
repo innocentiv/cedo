@@ -173,7 +173,9 @@ The library covers every muscle at least once, asserted by a test.
 
 Each muscle also counts in one **area** (`AREA_OF_MUSCLE`), and an exercise's area is the one its
 loads add up to most in (`areaOf`). The area is derived, never stored: a column would drift from
-the loads it is read from, and every reader would have to trust it. See ADR-0033.
+the loads it is read from, and every reader would have to trust it. The body map's loads are
+derived the same way (`bodyLoads`): each muscle's share of the work, its working sets weighted by
+how much of each exercise it takes, out of the most any muscle did. See ADR-0033.
 
 ### Media — kind plus payload
 
