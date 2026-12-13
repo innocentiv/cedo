@@ -37,17 +37,22 @@ import { WrittenNotes } from './written-notes.tsx'
  */
 export function FinishedSummary({
   session,
+  dated = true,
 }: {
   readonly session: SessionDetail
+  /** Its day over its numbers — but where the page says it already: an athlete's, under their name. */
+  readonly dated?: boolean
 }): React.JSX.Element {
   const summary = sessionSummary(session)
   const bests = summary.personalBests.length
   return (
     <Stack gap="section" testID="session-finished">
       <Stack gap="label">
-        <Text variant="label" tone="muted">
-          {formatDay(new Date(session.startedAt))}
-        </Text>
+        {dated ? (
+          <Text variant="label" tone="muted">
+            {formatDay(new Date(session.startedAt))}
+          </Text>
+        ) : null}
         <Stats
           stats={[
             {

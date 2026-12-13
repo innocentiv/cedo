@@ -287,7 +287,9 @@ arrives, so its rest starts again then (#67).
 A composite that reads through a query hook is not presentational, so it lives in `src/lib/`
 instead: the exercise picker, and `ExerciseHead` — an exercise's head: its area's tile beside its
 area, how it is measured, which group it is in and whether it is pinned, then Edit, Pin and
-Transfer as buttons, the transfer's choice opening under them. A plan says where it is under its name and
+Transfer as buttons, the transfer's choice opening under them; its first part, what the exercise
+is (`ExerciseIdentity`), heads an athlete's history of it too, with whose it is in place of the
+group. A plan says where it is under its name and
 keeps the pin and the transfer in its menu (`PlanMenu`); both take the same choice of groups
 (`TransferChoice`). Where it may go is the server's `canTransferInto`, not a rule
 of its own; a plan the target group could not read is refused by the server, which says why. And

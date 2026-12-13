@@ -14,6 +14,32 @@ import { type Pinning, TransferChoice, groupCalled, pinnedPiece, usePlace } from
 import { useSubmit } from './use-submit.ts'
 
 /**
+ * What an exercise is, at the top of its page: its area's tile, large, beside its area, how it is
+ * measured, and a line for each of `pieces` — the group it is in and pinned, or whose history it is.
+ */
+export function ExerciseIdentity({
+  exercise,
+  pieces,
+}: {
+  readonly exercise: Exercise
+  readonly pieces: readonly MetaPiece[]
+}): React.JSX.Element {
+  const area = areaOfExercise(exercise)
+  return (
+    <Stack direction="row" align="center" gap="group">
+      <AreaTile area={area} size="page" />
+      <Stack grow gap="tight">
+        {area === null ? null : <Text variant="rowTitle">{AREA_LABELS[area]}</Text>}
+        <Meta pieces={[TRACKING_LABELS[exercise.tracking]]} />
+        {pieces.map((piece, at) => (
+          <Meta key={String(at)} pieces={[piece]} />
+        ))}
+      </Stack>
+    </Stack>
+  )
+}
+
+/**
  * An exercise's head, as its page opens (#29): its area's tile, large, beside what it is — its
  * area, how it is measured, the group it is in, and pinned — then what can be done with it: Edit
  * for who edits it (`action`; a reader's Duplicate is the page's, under the head), its pin, and
@@ -34,7 +60,6 @@ export function ExerciseHead({
   const { groups, owner, targets } = usePlace(exercise.ownerGroupId, exercise.canEdit)
   const { submit, busy, error } = useSubmit()
   const [choosing, setChoosing] = useState(false)
-  const area = areaOfExercise(exercise)
   const place: MetaPiece[] = [
     ...(owner === undefined
       ? []
@@ -49,16 +74,7 @@ export function ExerciseHead({
   ]
   return (
     <Stack gap="group">
-      <Stack direction="row" align="center" gap="group">
-        <AreaTile area={area} size="page" />
-        <Stack grow gap="tight">
-          {area === null ? null : <Text variant="rowTitle">{AREA_LABELS[area]}</Text>}
-          <Meta pieces={[TRACKING_LABELS[exercise.tracking]]} />
-          {place.map((piece, at) => (
-            <Meta key={String(at)} pieces={[piece]} />
-          ))}
-        </Stack>
-      </Stack>
+      <ExerciseIdentity exercise={exercise} pieces={place} />
       {groups.error === null ? null : (
         <ErrorNotice
           message={groups.error.message}
