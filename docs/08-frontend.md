@@ -70,7 +70,7 @@ src/ui/layout/               screen, header, stack, columns, card, well, area-bl
                              sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
 src/ui/controls/             button, nav-button, confirm- and remove-button, chips, choice,
-                             segmented, input, number-input, use-focus, growing- and
+                             input, number-input, use-focus, growing- and
                              dimension-input, done-bar, stepper, timer-button, filters,
                              video-player
 src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options,
@@ -178,7 +178,7 @@ on:
 | `BrandMark`, `BrandHeading`, `FrontDoor` | the mark (#61) — a yellow plate opened into a c by a wedge of shadow; a title with the mark beside it, centred on its capitals — the sidebar's head; the way in — signing in, registering — the mark large, the name, a line of what cedo is, the form beneath in one narrow column |
 | `Meter` | how much against the most — a muscle's sets — chalk, or red where it declined |
 | `RemoveButton` | removing a day or an entry from a plan edited in place: the minus, asked twice |
-| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop; `floor` when it holds cards as a page does — an exercise over the library |
+| `Sheet` | something looked at without leaving where you are — a session's menu, how to do an exercise. From the bottom on a phone, in the middle on a desktop; `floor` when it holds cards as a page does — an exercise over the library (not drawn on `/kit`: a sheet is over a screen, not in one) |
 | `Icon`, `IconButton`, `ICON_NAMES` | a secondary action as a glyph alone — back, menu, close, undo, how to, pin, transfer — named aloud by its label; each glyph one meaning, the one `assets/design/icons/manifest.json` gives it, never borrowed for another (docs/design/README.md); boxed — 44 square, a line round it, the glyph in chalk, or red for `tone="danger"` — or `small`, borderless, beside a line of text, its touch area still a full control; `busy`, inert, while what it did is in flight |
 | `Screen` `onBack`, `action` | `onBack` makes a screen pushed onto its tab: `PushedHeader`, Back beside a smaller title — it has no dock on a phone, and an installed app no browser Back. Without it, a tab's top screen: `TopHeader`. `action` is the header's own buttons at its right — Today's Settings on a phone. A screen with no dock under it keeps the home indicator's inset clear (`useBottomInset`) |
 | `Screen` `ownHeading` | a heading of the screen's own in place of its title and Back — a workout's name, edited where it is read — laid out where a title is: pinned over both columns on a desktop |
@@ -211,7 +211,8 @@ Each one joins the barrel, exported from its file again, when a screen first nee
 
 Composites are here rather than in a screen, because each is used from more than one place or
 would otherwise be copied: `MusclePicker` (on a card: the body lit as muscles are chosen, the area it
-will be shown as, the total, a `MuscleLoadRow` a chosen muscle, then every muscle by name), `EquipmentPicker` (what an exercise needs, by group,
+will be shown as, the total, a `MuscleLoadRow` a chosen muscle — its name, its load in percent, the
+minus taking it off — then every muscle by name), `EquipmentPicker` (what an exercise needs, by group,
 or nothing — none chosen is undescribed, #33), `EntryEditor` (one plan entry's fields, opened from its
 line in a workout's outline, #26), and the
 workout's (#24) — `FocusHeading` and `SetMarks` (the exercise in focus, atop the session's `AreaBlock`
@@ -283,9 +284,9 @@ of the device cannot send the focus back to a set already done. The server dates
 arrives, so its rest starts again then (#67).
 
 A composite that reads through a query hook is not presentational, so it lives in `src/lib/`
-instead: the exercise picker, and `OwnershipLine` — one quiet line under an exercise's name:
-which group it is in, then its pin and Transfer to group as glyphs (pin, transfer), both rarely
-used, the transfer's choice opening under the line. A plan says where it is under its name and
+instead: the exercise picker, and `ExerciseHead` — an exercise's head: its area's tile beside its
+area, how it is measured, which group it is in and whether it is pinned, then Edit, Pin and
+Transfer as buttons, the transfer's choice opening under them. A plan says where it is under its name and
 keeps the pin and the transfer in its menu (`PlanMenu`); both take the same choice of groups
 (`TransferChoice`). Where it may go is the server's `canTransferInto`, not a rule
 of its own; a plan the target group could not read is refused by the server, which says why. And

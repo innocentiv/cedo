@@ -97,8 +97,9 @@ export function Review({
       }
       side={
         <Stack gap="section">
-          {/* Said once, by the main column, if the review cannot be read. */}
-          {query.data === undefined ? null : <Days review={query.data} />}
+          <Loaded query={query} testID={`${testID}-days`}>
+            {(review) => <Days review={review} />}
+          </Loaded>
           {aside}
         </Stack>
       }
