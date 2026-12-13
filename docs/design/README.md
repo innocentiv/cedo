@@ -1,9 +1,9 @@
 # The design
 
 This is how cedo looks, and the rules that keep it looking like one app. The rules were settled on
-the design canvas in December 2026. The plan that brings the app to them is
-[the design refresh plan](../ux/2026-12-design-refresh-plan.md). Until that plan is done, the app
-and these rules differ, and `docs/08-frontend.md`, "The look", still describes the app as built.
+the design canvas in December 2026. [The design refresh plan](../ux/2026-12-design-refresh-plan.md) brought the app to them, screen by
+screen; `docs/08-frontend.md`, "The look", points here. To change the design, follow
+[the playbook](../playbooks/change-the-design.md).
 
 ## Where things are
 

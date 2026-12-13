@@ -800,54 +800,27 @@ never writes it. As built (#30):
 
 ### The look
 
-The gym's own vernacular, the colour code of calibrated plates — red, blue, yellow, green, white —
-used **only for state, and one meaning each everywhere** — save the mark (below), a yellow plate
-drawn only where the product's name is, never as a control:
+The design is [docs/design/README.md](design/README.md): its colours, type, space and icons, and
+the kit's parts, each drawn on `/kit` before a screen uses it. Why it is so: colour says one thing
+each, and an exercise is shown by its body area
+([ADR-0033](adr/0033-colour-and-the-body-area.md)); space belongs to the parent, and only the kit
+styles ([ADR-0034](adr/0034-space-belongs-to-the-parent.md)); its art is SVG compiled to path data
+([ADR-0035](adr/0035-design-assets-compiled.md)). To change any of it, follow
+[the playbook](playbooks/change-the-design.md).
 
-| Plate | Means, and only means |
-| --- | --- |
-| yellow | act now — the next set, the action to take, the session waiting for you |
-| green | a personal best |
-| red | careful — something went wrong, or a change cannot be taken back |
-
-Blue and white went with the redesign (ADR-0033): the rest is an outlined control with a chalk bar,
-and a warm-up is its icon. A body area's colour is the other colour on a screen, and only fills
-what an area's colour may.
-
-Everything else is chalk on a charcoal ground — a selection too: a chosen segment or chip and the tab you
-are on are chalk, never yellow, so nothing chosen is taken for the next thing to do. Weight and reps are set large in Barlow
-Condensed with tabular figures, everything else in Barlow — bundled with the app, so a self-hosted
-instance asks nothing of a third party and the installed app works offline. Fewer boxes: hierarchy
-from type and space, a card only around something acted on as one. Where a set is logged, nothing
-is smaller than 48, as everywhere (ADR-0033). Dark only, still.
-
-**Space says what belongs together** (#24 review — "it is not clear which element is connected with
-which"), and **it belongs to the parent** (ADR-0034). Four gaps, no others: `section` between the
-parts of a screen — the set just logged, the exercise in focus, the day, the session's sets;
-`group` between the items of one; `label` between a label and what it labels; `tight` between a
-title and its meta. A part has no margin: the `Stack` holding it says the gap. One left edge: every
-line of text on a screen starts on it — a row pads only above and below — and the row open beside
-its list has its ground raised past that edge rather than pushing its text in. A number shown large has its
-unit after it on the same line, smaller and quieter — "102.5 kg" — in its own well, with − and +
-under it; the weight's well beside the reps', as the session mock draws them.
-
-**A secondary action is a glyph** — back, the menu, close, undo, remove, how to, the arrow back to a
-session, the pin and the transfer moving something to another group — the design's set
-(`assets/design/icons/`, compiled by ADR-0035), each glyph one meaning, and always named aloud
-(`IconButton`'s `label`). Undo is an arrow turning back, never a circle, which reads as reload;
-removing something from what is being edited is the minus. What cannot be taken back — deleting a
-workout, leaving a group — keeps its words and is asked twice (`ConfirmButton`); at a row's end it is
-asked twice where it stands (`RemoveButton`), a member's the minus and a token's its word, Revoke,
-busy until the server has answered. Its touch area is a
-full control: boxed, 44 square, where it stands alone; borderless and small in a line of text. What
-the screen is for keeps its words: Log set 2, Finish session, Add exercise. Every value is in `src/ui/tokens.ts`; the primitives are the
-only thing that reads them.
+In short: chalk on a charcoal ground; yellow only to act now, green only for a personal best, red
+only for care, and an area's colour only on its tile, a mix and the session's block. A choice made
+is chalk, never yellow, so nothing chosen is taken for the next thing to do. Barlow for what is
+read, Barlow Condensed for titles and numbers, Menlo for what is copied. Four gaps, set by the
+parent; one left edge for every line of text on a screen. A secondary action is a glyph of the set,
+named aloud; what cannot be taken back keeps its words and is asked twice. Nothing tapped is under
+44, and nothing where a set is logged under 48. Dark only, still.
 
 **The mark** (#61) is a yellow plate face on, its steel insert at the hub, with a wedge of shadow
 across its right side that opens it into the c of cedo — chosen over a barbell, the five plates edge
 on, and a bare letter for reading at 16px as well as at 128. Its yellow is the product's name, not a
-state: `brand` in the tokens, apart from `color.accent`. It stands large where you come in, on a
-desktop's sidebar beside the name, and on a phone beside Today's date — nowhere else.
+state: `brand` in the tokens, apart from `color.accent`. It stands large where you come in and
+beside the name on a desktop's sidebar — nowhere else: a top-level header has no logo.
 
 ## The API client
 
@@ -1174,10 +1147,12 @@ bunx expo start --dev-client                       # Metro, whose /api proxy rea
 3. In flight mode, log a set: it shows as not sent yet. Leave flight mode: it is sent.
 4. An exercise's image shows. Its video's picture, and Watch the video below it, open the video
    outside the app.
-5. Settings → Connect your AI shows this server's MCP address.
+5. Settings → Connect your AI shows your server's MCP address, and the server's row its version.
 6. Nothing sits under the clock or the home indicator. On sign-in, Password can be reached with the
    keyboard up. A weight or reps field's number pad has Done above it, and Done brings Log back
    into sight.
+7. The dock sits above the home indicator, nothing scrolling under it; its start button resumes the
+   session in progress, and Settings opens from Today's header.
 
 ## Seeing what you built
 

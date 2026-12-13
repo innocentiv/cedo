@@ -251,6 +251,7 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
 | --- | --- |
 | `docs/playbooks/add-entity.md` | A new entity, contract to screen. Start here. |
 | `docs/playbooks/add-screen.md` | A new UI route |
+| `docs/playbooks/change-the-design.md` | An icon, an area, a token, a kit part, a new screen's mock |
 | `docs/playbooks/add-mcp-tool.md` | A new MCP tool |
 | `docs/playbooks/add-progression-rule.md` | A new progression kind |
 | `docs/playbooks/diagnose-slow-instance.md` | "It is slow on my NAS" |
