@@ -4,7 +4,6 @@ import {
   describeProgression,
   formatWeight,
   effortPieces,
-  joinMeta,
   hasTarget,
   restTitle,
   ruleSentence,
@@ -47,7 +46,7 @@ export function EntryRead({
   const names = setNames(entry.sets)
   const lines = entry.sets.map((set, at) => ({
     name: names[at] ?? '',
-    said: joinMeta(effortPieces(setTargetOf(set), tracking, unit)),
+    said: effortPieces(setTargetOf(set), tracking, unit).join(', '),
   }))
   return (
     <Stack gap="section" testID={testID}>
@@ -93,7 +92,7 @@ export function EntryRead({
             entry.supersetGroup === null ? null : `superset ${entry.supersetGroup}`,
           ]
             .filter((part) => part !== null)
-            .join(' · ')}
+            .join(', ')}
         </Text>
       </Section>
       {entry.cue === null || entry.cue === '' ? null : (

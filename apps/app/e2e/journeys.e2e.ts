@@ -434,7 +434,7 @@ test(
           async () => await app.notes.read('athlete'),
           (n) => n.length === 1,
         ),
-      ).toEqual([expect.stringMatching(/^Robin Vale · .+ \/ I hate lunges$/u)])
+      ).toEqual([expect.stringMatching(/^Robin Vale \/ .+ \/ I hate lunges$/u)])
       expect(await app.notes.offers('athlete', 0)).toEqual({ edit: false, remove: false })
 
       // The coach's own, newest first: theirs to reword and remove.
@@ -443,7 +443,7 @@ test(
         async () => await app.notes.read('athlete'),
         (n) => n.length === 2,
       )
-      expect(read[0]).toMatch(/^You · .+ \/ Left shoulder: no overhead pressing$/u)
+      expect(read[0]).toMatch(/^You \/ .+ \/ Left shoulder: no overhead pressing$/u)
       expect(await app.notes.offers('athlete', 0)).toEqual({ edit: true, remove: true })
       await app.notes.reword('athlete', 0, 'Left shoulder: no overhead pressing until December')
       expect(
@@ -478,7 +478,7 @@ test(
           async () => await app.notes.read('progress'),
           (n) => n.length === 1,
         ),
-      ).toEqual([expect.stringMatching(/^You · .+ \/ Away 10–17 November$/u)])
+      ).toEqual([expect.stringMatching(/^You \/ .+ \/ Away 10–17 November$/u)])
       await app.notes.remove('progress', 0)
       expect(
         await page.until(
@@ -3565,10 +3565,10 @@ test(
 
       await app.planEditor.open(coached.id)
       expect(await app.planEditor.entry(0, 0).restSaid()).toBe(
-        'Rest 1:30 when it ends the round · superset A',
+        'Rest 1:30 when it ends the round, superset A',
       )
       expect(await app.planEditor.entry(0, 1).restSaid()).toBe(
-        'Rest 1:30 after the round · superset A',
+        'Rest 1:30 after the round, superset A',
       )
     })
   },

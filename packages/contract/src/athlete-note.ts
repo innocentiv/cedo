@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { RecordAuthorship } from './athlete-record.ts'
 import { Id, NonEmptyString, Timestamp } from './primitives.ts'
 import { formatDay } from './week.ts'
+import { joinMeta } from './meta.ts'
 import { PROSE_WORDS } from './prose.ts'
 
 /**
@@ -40,10 +41,13 @@ export const noteAuthor = (note: AthleteNote, readerId: string): string => {
   return note.author.id === readerId ? 'You' : note.author.displayName
 }
 
-/** `Sam · Mon 12 Oct`, and `· edited Wed 14 Oct` once changed: who wrote it, and when. */
-export const noteByline = (note: AthleteNote, readerId: string): string => {
-  const written = `${noteAuthor(note, readerId)} · ${formatDay(new Date(note.writtenAt))}`
-  return note.editedAt === null
-    ? written
-    : `${written} · edited ${formatDay(new Date(note.editedAt))}`
-}
+/** Who wrote it, and when: `Sam`, `Mon 12 Oct`, and `edited Wed 14 Oct` once changed. */
+export const notePieces = (note: AthleteNote, readerId: string): string[] => [
+  noteAuthor(note, readerId),
+  formatDay(new Date(note.writtenAt)),
+  ...(note.editedAt === null ? [] : [`edited ${formatDay(new Date(note.editedAt))}`]),
+]
+
+/** Its pieces on one line, as a tool's text says them: `Sam · Mon 12 Oct · edited Wed 14 Oct`. */
+export const noteByline = (note: AthleteNote, readerId: string): string =>
+  joinMeta(notePieces(note, readerId))

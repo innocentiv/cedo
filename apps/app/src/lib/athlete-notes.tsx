@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type AthleteNote, noteByline } from '@cedo/contract'
+import { type AthleteNote, notePieces } from '@cedo/contract'
 import {
   Button,
   Card,
@@ -7,6 +7,7 @@ import {
   FormError,
   Input,
   Loaded,
+  Meta,
   Prose,
   Stack,
   Text,
@@ -107,9 +108,7 @@ function Note({
   const { submit, busy, error } = useSubmit()
   return (
     <Stack gap="tight" testID={testID}>
-      <Text variant="caption" tone="muted">
-        {noteByline(note, readerId)}
-      </Text>
+      <Meta pieces={notePieces(note, readerId)} />
       {editing ? (
         <Reword
           note={note}

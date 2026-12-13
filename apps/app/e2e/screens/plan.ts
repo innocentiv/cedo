@@ -173,7 +173,7 @@ const planEntry = (page: Page, day: number, index: number) => {
       await open()
       return await page.exists(`${id}-rule`)
     },
-    /** Its rest, read only, where it falls (#48): `Rest 1:30 after the round · superset A`. */
+    /** Its rest, read only, where it falls (#48): `Rest 1:30 after the round, superset A`. */
     restSaid: async (): Promise<string | null> => {
       await open()
       return await page.text(`${id}-rest-said`)
