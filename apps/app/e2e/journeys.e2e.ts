@@ -528,9 +528,9 @@ test(
       expect(
         await page.until(
           async () => await app.athletes.about(),
-          (about) => about.endsWith(age),
+          (about) => about.at(-1) === age,
         ),
-      ).toBe(`@${athlete.user.username} · through Squad · ${age}`)
+      ).toEqual([`@${athlete.user.username}`, 'through Squad', age])
 
       // Today's, taken by the coach: the latest, its change since yesterday, and the coach's own.
       await app.bodyweight.take('athlete', '82.4')

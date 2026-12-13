@@ -21,6 +21,7 @@ export function Columns({
   main,
   side,
   narrow = 'side',
+  stacked = false,
   testID,
 }: {
   readonly main: React.ReactNode
@@ -31,9 +32,11 @@ export function Columns({
    * column, and the narrow one.
    */
   readonly narrow?: Narrow | undefined
+  /** One column whatever the width: in a pane, already beside its list, two would be too narrow. */
+  readonly stacked?: boolean
   readonly testID?: string | undefined
 }): React.JSX.Element {
-  const desk = useSideBySide()
+  const desk = useSideBySide() && !stacked
   return (
     <Stack direction={desk ? 'row' : 'column'} align="stretch" gap="section" testID={testID}>
       <View style={[styles.column, desk ? WIDTHS[narrow].main : null]}>{main}</View>

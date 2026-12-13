@@ -9,11 +9,8 @@ export function AthleteEquipmentCard({ id }: { readonly id: string }): React.JSX
   return (
     <Loaded query={useAthleteEquipment(id)} testID="athlete-equipment">
       {(equipment) => (
-        <Card testID="athlete-equipment">
+        <Card title="Equipment" testID="athlete-equipment">
           <Stack gap="tight">
-            <Text variant="label" tone="muted">
-              Equipment
-            </Text>
             {ownedLines(equipment, unit, {
               unsaid: 'Not described yet.',
               nothing: 'No equipment at all.',

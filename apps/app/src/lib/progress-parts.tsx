@@ -71,16 +71,20 @@ export function Review({
   query,
   period,
   aside,
+  stacked = false,
   testID,
 }: {
   readonly query: QueryLike<TrainingReview>
   /** Over the review: the period it covers, chosen. */
   readonly period: React.ReactNode
   readonly aside?: React.ReactNode
+  /** One column on a desktop too: an athlete's, in the pane beside the athletes. */
+  readonly stacked?: boolean
   readonly testID: string
 }): React.JSX.Element {
   return (
     <Columns
+      stacked={stacked}
       main={
         <Stack gap="section">
           {period}
