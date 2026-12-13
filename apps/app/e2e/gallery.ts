@@ -822,11 +822,16 @@ for (const [name, layout] of layouts) {
   console.log(`${name} (${layout})`)
   try {
     await withApp(
-      `${outName}/${name}/00-login`,
+      // Not named for a frame: the harness saves the page it ends on under this name, which was
+      // /kit's, over the login screen's own photograph.
+      `${outName}/${name}/front-door`,
       async (page) => {
         await page.goto('/login')
         await page.waitFor('login-screen')
         await photograph(page, name, '00-login')
+        await page.goto('/register')
+        await page.waitFor('register-screen')
+        await photograph(page, name, '00b-register')
         // The kit's parts, read against docs/design/mocks/design-kit.html.
         await page.goto('/kit')
         await page.waitFor('kit-screen')
