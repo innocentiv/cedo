@@ -755,6 +755,10 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await show(page, `/athletes/${world.athleteId}`, athlete)
   await page.waitFor('athlete-training-now', 15_000)
   await snap('20-athlete')
+  // The session they are in, as their coach reads it while they train: the sets so far.
+  await page.click('[data-testid="athlete-training-now"]')
+  await page.waitFor('athlete-session-screen', 15_000)
+  await snap('20b-athlete-training-now')
   await show(page, `/athletes/${world.athleteId}/sessions/${sessionId}`, 'athlete-session-screen')
   await snap('21-athlete-session')
   await show(

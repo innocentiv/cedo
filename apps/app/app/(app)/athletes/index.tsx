@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { sharedThroughNames } from '@cedo/contract'
 import {
   Avatar,
   Card,
@@ -49,7 +50,7 @@ export default function Athletes(): React.JSX.Element {
                     title={athlete.user.displayName}
                     meta={[
                       `@${athlete.user.username}`,
-                      { text: athlete.groups.map((g) => g.name).join(', '), icon: 'groups' },
+                      { text: sharedThroughNames(athlete), icon: 'groups' },
                     ]}
                     // A row opening a pane beside it has no chevron: the pane is the answer.
                     opens={!desk}

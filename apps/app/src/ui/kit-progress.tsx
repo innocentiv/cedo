@@ -1,4 +1,5 @@
 import { Card } from './layout/card.tsx'
+import { Columns } from './layout/columns.tsx'
 import { List, Row } from './rows/row.tsx'
 import { MuscleShares } from './art/muscle-shares.tsx'
 import { MuscleLoadRow } from './rows/muscle-load-row.tsx'
@@ -7,7 +8,8 @@ import { Text } from './text.tsx'
 
 /**
  * The exercise's and progress's parts on `/kit` (app/kit.tsx), apart so the route keeps to its
- * length: a headed card, a list of groups, a muscle's load on the form.
+ * length: a headed card, a list of groups, a muscle's load on the form, and two columns — side by
+ * side, and stacked.
  */
 export function KitProgressParts({ onPress }: { readonly onPress: () => void }): React.JSX.Element {
   return (
@@ -40,6 +42,15 @@ export function KitProgressParts({ onPress }: { readonly onPress: () => void }):
         load={{ muscle: 'hamstrings', loadPct: 40 }}
         onLoad={onPress}
         onRemove={onPress}
+      />
+      <Columns
+        main={<Card>The main column</Card>}
+        side={<Card>Its side, beside it from 1024</Card>}
+      />
+      <Columns
+        stacked
+        main={<Card>Stacked: one column</Card>}
+        side={<Card>whatever the width — in a pane</Card>}
       />
     </Stack>
   )

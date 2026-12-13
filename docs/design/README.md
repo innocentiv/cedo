@@ -143,6 +143,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `WeekDay` | `day` (the contract's `WeekDay`) | the week's strip, a mark per day |
 | `Card` | `title`, `aside`, `hint` (its heading), `list`, `onPress`, `refused` (ringed in red: a plan the server would refuse) | a surface acted on as one; `PlanCard`, a plan in the list, its name, its meta and its areas' mix |
 | `Section` | `title`, `line`, `action` | the parts of a screen |
+| `Columns` | `main`, `side`, `narrow`, `stacked` (one column whatever the width) | two columns that are a part of a page: the review; an athlete's, stacked in the pane |
 | `Sheet` | `title`, `lead` (a tile before it), `floor` (it holds cards; a sheet is over a screen, so `/kit` draws none), `onClose` | menus, how-to, filters, an exercise over the library |
 | `Well` | — | something read inside a card or sheet: a workout's notes (`Prose` `well`), a cue |
 | `Stats` | `stats` (value, label, `icon`, `tone` best) | what something came to: a finished session's time, sets, bests |

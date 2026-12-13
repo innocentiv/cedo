@@ -172,7 +172,7 @@ describe('the top set', () => {
   })
 })
 
-/** A session's sets of one exercise, in one line, as logged: its history's row. */
+/** A session's sets of one exercise, in one line, as logged: its history's row, and Last time. */
 describe('formatSets', () => {
   const set = (reps: number | null, weightG: number | null, durationS: number | null = null) => ({
     reps,

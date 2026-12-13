@@ -1,6 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { type Athlete, ageLine, bodyLoads, sessionMeta, sessionName } from '@cedo/contract'
+import {
+  type Athlete,
+  ageLine,
+  bodyLoads,
+  sessionMeta,
+  sessionName,
+  sharedThroughNames,
+} from '@cedo/contract'
 import {
   BodyMap,
   Card,
@@ -30,8 +37,9 @@ import { PagedHistory } from './history.tsx'
  * An athlete's training, read by their coach (#30): the session they are in now, their Progress as
  * they read it themselves, and their history by week — read-only, nothing on it to press that would
  * change it. Their notes and weigh-ins are the exception: a coach writes those too (#41, #42). A
- * screen of its own on a phone; on a desktop, the pane beside the athletes, in one column. Read again each time the coach comes back to
- * it, never polled. See docs/08-frontend.md, "The coach's view".
+ * screen of its own on a phone; on a desktop, the pane beside the athletes, in one column. Read
+ * again each time the coach comes back to it, never polled. See docs/08-frontend.md, "The coach's
+ * view".
  */
 export function AthleteView({
   id,
@@ -127,11 +135,11 @@ function useReadAgainOnReturn(id: string): void {
  */
 const sharedThrough = (athlete: Athlete, age: number | null): MetaPiece[] => [
   `@${athlete.user.username}`,
-  { text: `through ${athlete.groups.map((g) => g.name).join(', ')}`, icon: 'groups' },
+  { text: `through ${sharedThroughNames(athlete)}`, icon: 'groups' },
   ...(age === null ? [] : [{ text: ageLine(age), icon: 'year-of-birth' as const }]),
 ]
 
-/** The session they are in, if they are: a card that opens their sets so far, what it worked lit. */
+/** The session they are in, if they are: a card that opens its sets so far, what it worked lit. */
 function TrainingNow({ id }: { readonly id: string }): React.JSX.Element {
   const router = useRouter()
   return (

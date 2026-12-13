@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router'
 import { Loaded, Screen, Stack } from '../../../../../src/ui/index.ts'
 import { useExercise } from '../../../../../src/api/queries.ts'
-import { useAthleteExerciseHistory, useAthletes } from '../../../../../src/api/athlete-queries.ts'
+import { useAthlete, useAthleteExerciseHistory } from '../../../../../src/api/athlete-queries.ts'
 import { athleteSession } from '../../../../../src/lib/addresses.ts'
 import { RecentHistory } from '../../../../../src/lib/exercise-about.tsx'
 import { ExerciseIdentity } from '../../../../../src/lib/exercise-head.tsx'
@@ -19,7 +19,7 @@ export default function AthleteExercise(): React.JSX.Element {
   }>()
   const goBack = useGoBack(`/athletes/${id}`)
   const history = useAthleteExerciseHistory(id, exerciseId)
-  const athlete = useAthletes().data?.find((a) => a.user.id === id)
+  const athlete = useAthlete(id)
   return (
     <Loaded query={useExercise(exerciseId)} testID="athlete-exercise">
       {(data) => (

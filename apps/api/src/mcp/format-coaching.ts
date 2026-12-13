@@ -10,6 +10,7 @@ import {
   effortPieces,
   formatWeight,
   joinMeta,
+  sharedThroughNames,
 } from '@cedo/contract'
 
 /**
@@ -19,7 +20,7 @@ import {
 
 /** `Sam Lee (@sam) · via Squad, Team · <id>` — the id is what every coaching tool takes. */
 const athleteLine = (athlete: Athlete): string =>
-  `${athlete.user.displayName} (@${athlete.user.username}) · via ${athlete.groups.map((g) => g.name).join(', ')} · ${athlete.user.id}`
+  `${athlete.user.displayName} (@${athlete.user.username}) · via ${sharedThroughNames(athlete)} · ${athlete.user.id}`
 
 export const athleteLines = (athletes: readonly Athlete[]): string =>
   athletes.length === 0
