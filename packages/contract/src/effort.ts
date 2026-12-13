@@ -46,31 +46,42 @@ export function formatEffort(
 }
 
 /**
- * Several sets of one exercise in one line, as they were done: `8, 8, 7 × 60 kg` when every set has
- * reps and only the reps differ, set by set otherwise — `8 × 60 kg, 6 × 65 kg`, `1:00, 0:45`. What
- * "last time" reads as beside a logger.
+ * Several sets of one exercise in one line, as they were done: each run of sets that differ only in
+ * their reps said once, their counts before its weight — `8, 8, 7 × 60 kg`; `5 × 40 kg, 5, 5, 5 ×
+ * 105 kg`, warm-ups and all — and a set with no reps on its own: `1:00, 0:45`.
  */
 export function formatSets(
   sets: readonly Effort[],
   tracking: TrackingMode | null,
   unit: WeightUnit,
 ): string {
-  const [first] = sets
-  if (first === undefined) return '—'
+  if (sets.length === 0) return '—'
   // Added to bodyweight, nothing is nothing however it was logged — 0, or not at all.
   const load = (s: Effort) => (tracking === 'bodyweight_reps' ? (s.weightG ?? 0) : s.weightG)
-  const sameButReps = sets.every(
-    (s) =>
-      s.reps !== null &&
-      load(s) === load(first) &&
-      s.durationS === first.durationS &&
-      s.distanceMm === first.distanceMm,
-  )
-  if (!sameButReps) return sets.map((s) => formatEffort(s, tracking, unit)).join(', ')
-  // The first set's line, every set's count where its own would be: `8, 8, 7 × 60 kg`.
-  const counts = sets.map((s) => s.reps).join(', ')
-  const parts = [lift(first, tracking, unit, counts), travel(first)].filter((p) => p !== null)
-  return parts.join(' ')
+  const sameButReps = (a: Effort, b: Effort) =>
+    a.reps !== null &&
+    b.reps !== null &&
+    load(a) === load(b) &&
+    a.durationS === b.durationS &&
+    a.distanceMm === b.distanceMm
+  const runs: Effort[][] = []
+  for (const set of sets) {
+    const run = runs.at(-1)
+    const head = run?.[0]
+    if (run !== undefined && head !== undefined && sameButReps(head, set)) run.push(set)
+    else runs.push([set])
+  }
+  return runs
+    .map((run) => {
+      const [head] = run
+      if (head === undefined || run.length === 1 || head.reps === null) {
+        return run.map((s) => formatEffort(s, tracking, unit)).join(', ')
+      }
+      // The run's first line, every set's count where its own would be: `8, 8, 7 × 60 kg`.
+      const counts = run.map((s) => s.reps).join(', ')
+      return [lift(head, tracking, unit, counts), travel(head)].filter((p) => p !== null).join(' ')
+    })
+    .join(', ')
 }
 
 /** Reps and load. `count` stands where the reps go — several sets' counts, for `formatSets`. */

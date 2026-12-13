@@ -137,9 +137,7 @@ describe('what the logger asks of an entry of the day', () => {
     )
     expect(asks(onBench([])).last).toBeNull()
     const last = [at(6, 90), at(8, 80), at(7, 80)]
-    expect(asks(onBench([], { ...asked, last })).last).toBe(
-      'Last time 6 × 90 kg, 8 × 80 kg, 7 × 80 kg',
-    )
+    expect(asks(onBench([], { ...asked, last })).last).toBe('Last time 6 × 90 kg, 8, 7 × 80 kg')
   })
 
   test('with nothing from the server, nothing beside it', () => {
