@@ -5,7 +5,7 @@
  */
 export { Button } from './controls/button.tsx'
 export { FrontDoor } from './art/brand.tsx'
-export { Card, ListRow } from './layout/card.tsx'
+export { Card } from './layout/card.tsx'
 export { List, Row } from './rows/row.tsx'
 export { Setting } from './rows/setting.tsx'
 export { Meta, type MetaPiece } from './meta.tsx'

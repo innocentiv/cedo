@@ -6,7 +6,7 @@ import {
   uploadLimits,
   uploadRefusal,
 } from '@cedo/contract'
-import { Button, FormError, IconButton, Input, ListRow, Stack, Text } from '../ui/index.ts'
+import { Button, FormError, IconButton, Input, List, Row, Stack, Text } from '../ui/index.ts'
 import { apiUrl } from '../api/http.ts'
 import { useCreateMediaLink, useUploadMedia } from '../api/queries.ts'
 import { pickImage } from './pick-image.ts'
@@ -48,24 +48,28 @@ export function MediaLinks({ value, onChange }: MediaLinksProps): React.JSX.Elem
 
   return (
     <Stack gap="label" testID="media-links">
-      {value.map((media) => (
-        <ListRow
-          key={media.id}
-          title={media.title === '' ? apiUrl(media.url) : media.title}
-          subtitle={MEDIA_KIND_LABELS[media.kind]}
-          accessory={
-            <IconButton
-              name="remove"
-              label="Remove it"
-              onPress={() => {
-                onChange(value.filter((m) => m.id !== media.id))
-              }}
-              testID={`media-remove-${media.id}`}
+      {value.length === 0 ? null : (
+        <List>
+          {value.map((media) => (
+            <Row
+              key={media.id}
+              title={media.title === '' ? apiUrl(media.url) : media.title}
+              meta={[MEDIA_KIND_LABELS[media.kind]]}
+              trail={
+                <IconButton
+                  name="remove"
+                  label="Remove it"
+                  onPress={() => {
+                    onChange(value.filter((m) => m.id !== media.id))
+                  }}
+                  testID={`media-remove-${media.id}`}
+                />
+              }
+              testID={`media-row-${media.id}`}
             />
-          }
-          testID={`media-row-${media.id}`}
-        />
-      ))}
+          ))}
+        </List>
+      )}
 
       <Stack direction="row" gap="label" align="center">
         <Stack grow>

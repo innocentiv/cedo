@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Row } from '../rows/row.tsx'
 import { Stack } from './stack.tsx'
 import { Text } from '../text.tsx'
 import { color, radius, space, stroke } from '../tokens.ts'
@@ -76,53 +75,6 @@ export function Card({
     >
       {body}
     </Pressable>
-  )
-}
-
-export interface ListRowProps {
-  readonly title: string
-  readonly subtitle?: string | undefined
-  /** Short right-hand value — a weight, a count, a date. Never a sentence. */
-  readonly trailing?: string | undefined
-  readonly onPress?: (() => void) | undefined
-  readonly accessory?: React.ReactNode | undefined
-  /** The row whose detail is open beside the list, or above it (#26). */
-  readonly selected?: boolean | undefined
-  readonly testID?: string | undefined
-}
-
-/**
- * A row of a list not yet laid out as its screen's mock draws it: `Row`, its subtitle the meta,
- * ruled under. Each screen's phase of the redesign moves its rows to `Row` in a `List`.
- */
-export function ListRow({
-  title,
-  subtitle,
-  trailing,
-  onPress,
-  accessory,
-  selected = false,
-  testID,
-}: ListRowProps): React.JSX.Element {
-  return (
-    <Row
-      title={title}
-      meta={subtitle === undefined ? undefined : [subtitle]}
-      trail={
-        <>
-          {trailing === undefined ? null : (
-            <Text variant="mono" tone="muted">
-              {trailing}
-            </Text>
-          )}
-          {accessory}
-        </>
-      }
-      current={selected}
-      ruled
-      onPress={onPress}
-      testID={testID}
-    />
   )
 }
 
