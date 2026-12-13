@@ -72,7 +72,13 @@ export function KitSettingsParts({ onPress }: { readonly onPress: () => void }):
           <DimensionInput dimension="weight" label={null} value={2000} onChange={onPress} />
         </Stack>
         <Stack grow>
-          <DimensionInput dimension="weight" label={null} value={40_000} onChange={onPress} />
+          <DimensionInput
+            dimension="weight"
+            label={null}
+            value={null}
+            placeholder="No cap"
+            onChange={onPress}
+          />
         </Stack>
       </Stack>
       <Well>
