@@ -134,11 +134,11 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `TimerButton` | `clock`, `left` (the share still to run: its chalk bar), `adds` | the rest after a set |
 | `AreaBlock` | `area` (null: the card's neutral ground) | the session's block: its header in ink, the exercise in focus |
 | `Mark` | `look` (todo, next, done, best, waiting), `warmup` (its icon), `ink` | a set's mark |
-| `ConfirmButton` | `kind` (destructive; primary for the one final step — Finish session), `icon`, `size` | every delete and remove |
+| `ConfirmButton` | `kind` (destructive; primary for the one final step — Finish session), `icon`, `size` | every delete and leave that does not stand at a row's end |
 | `RemoveButton` | `label`, `title` (said in place of the minus: Revoke) | a removal at a row's end, asked twice there: a plan's day or entry, a weigh-in, a member, a token |
 | `Choice` → `Segmented` / `Select` | `options`, `value`, `numeric` | a single choice: reps in reserve, a rule, a unit |
 | `Chip` | `selected`, `onPress` (none: a tag, read), `icon` (before the label while not chosen: a shortcut's plus) | multi-select: muscles, equipment; what an exercise needs |
-| `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error`; a number's `unitInside`, the unit in its box after it (`40 kg`), where a set's name labels the pair; a count's `unit` (a muscle's `40 %`); a `DimensionInput`'s `label` `null` under a column's heading, its `placeholder` what empty means (No cap) | forms; every typed number in `type.field`, the display face |
+| `Field`, `Input`, `NumberInput`, `DimensionInput` | `label`, `hint`, `error`; a number's `unitInside`, the unit in its box after it (`40 kg`), where a set's name labels the pair; a count's `unit` (a muscle's `40 %`); a `DimensionInput`'s `label` `null` under a column's heading, its `placeholder` what empty means (No cap), `said` its name aloud | forms; every typed number in `type.field`, the display face |
 | `MuscleLoadRow` | `name`, `load`, `onLoad`, `onRemove` | a chosen muscle on the exercise form: its name, its load in percent, the minus |
 | `Row`, `List`, `Meta` | `lead`, `title`, `meta` (pieces, each with its own `testID` when a driver reads it), `trail`, `note` (a line of its own: a session's bests, an entry's rule and next target), `opens`, `chosen` (`counted`: the trail says it, a picker's order), `current`, `box` (plain, ringed in chalk, lined: a row boxed on its own); `List`'s `spaced` (groups, a group's gap about each rule) | every list; the text takes what the lead and trail leave and wraps there; `ListRow`, `ExerciseRow` (its area's tile, its muscles and the small body map, a picker's + or count) and `OptionRow` are rows built on it; boxed, the session's day and its sets |
 | `Setting` | `icon` (its place kept without one), `title`, `meta`, `trail` (a value read: the server's version), `children` (what sets it, under its name) | Settings' cards, beside the rows that open a screen of their own |
@@ -155,7 +155,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |
-| `Avatar` | `name` | someone before their name: the account at the sidebar's foot, an athlete's row |
+| `Avatar` | `name` | someone, or a group, before their name: the account at the sidebar's foot, an athlete's row, a group's and its members' |
 | `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size`; an `Icon`'s `said`, where the glyph alone says it | the art (ADR-0033, ADR-0035) |
 
 ## Navigation

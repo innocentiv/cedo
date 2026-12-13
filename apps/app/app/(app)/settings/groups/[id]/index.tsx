@@ -165,8 +165,8 @@ function MemberRow({
             {removable ? (
               <RemoveButton
                 label={`Remove ${displayName}`}
-                onRemove={() => {
-                  void submit(async () => {
+                onRemove={async () => {
+                  await submit(async () => {
                     await remove.mutateAsync(member.user.id)
                   })
                 }}

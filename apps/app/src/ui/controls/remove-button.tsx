@@ -4,10 +4,12 @@ import { IconButton } from '../art/icon.tsx'
 import { Stack } from '../layout/stack.tsx'
 
 /**
- * Removing something from a plan edited in place (#26): the minus, asked twice — a day or an entry is
- * saved as soon as it is gone, and its id with it, so there is no taking it back. The first tap
- * turns the minus into Remove beside Cancel; the second removes. `ConfirmButton`'s rule, as a glyph —
- * or, given a `title`, as a small button of its own at a row's end: a token's Revoke.
+ * Removing something at a row's end, asked twice where it stands: a day or an entry of a plan edited
+ * in place (#26), saved as soon as it is gone and its id with it; a weigh-in; a group's member; a
+ * token. The first tap turns the minus — or, given a `title`, a small button saying it: a token's
+ * Revoke — into the same words beside Cancel; the second removes. `ConfirmButton`'s rule, in a row.
+ * A removal sent to the server keeps asking, busy, until it settles: one shown again at once could be
+ * sent twice, and a token read as revoked while it still works.
  */
 export function RemoveButton({
   label,
@@ -19,10 +21,11 @@ export function RemoveButton({
   readonly label: string
   /** Said on it in place of the minus, where the glyph would not say it: "Revoke". */
   readonly title?: string | undefined
-  readonly onRemove: () => void
+  readonly onRemove: () => void | Promise<void>
   readonly testID: string
 }): React.JSX.Element {
   const [asking, setAsking] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const ask = () => {
     setAsking(true)
   }
@@ -38,6 +41,7 @@ export function RemoveButton({
         title="Cancel"
         kind="ghost"
         size="compact"
+        disabled={removing}
         onPress={() => {
           setAsking(false)
         }}
@@ -47,9 +51,13 @@ export function RemoveButton({
         title={title ?? 'Remove'}
         kind="destructive"
         size="compact"
+        busy={removing}
         onPress={() => {
-          setAsking(false)
-          onRemove()
+          setRemoving(true)
+          void Promise.resolve(onRemove()).finally(() => {
+            setRemoving(false)
+            setAsking(false)
+          })
         }}
         testID={`${testID}-confirm`}
       />

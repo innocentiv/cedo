@@ -74,8 +74,8 @@ src/ui/controls/             button, nav-button, confirm- and remove-button, chi
                              dimension-input, done-bar, stepper, timer-button, filters,
                              video-player
 src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options,
-                             muscle-load-row; set-row (a finished session's set), stats; setting (a setting in a
-                             card of them)
+                             muscle-load-row; set-row (a finished session's set), stats; setting
+                             (a setting in a card of them)
 src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
   library/                   of their own: the logger, the entry editor, the pickers
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
@@ -156,9 +156,9 @@ on:
 | `Button`, `NavButton` | actions, and actions that navigate — in the app, or out of it to an absolute URL. `kind` is `primary` (the one thing a screen is for: yellow), `secondary` (a line round it), `destructive` (the same, in red) or `ghost` (words alone); `size` is `compact` or `regular` — Log is 48 like every control (ADR-0033); `value` puts numerals at its far end |
 | `TopHeader`, `PushedHeader` | a screen's head, drawn by `Screen` from its `title`, `action` and `onBack`: a tab's top screen has its title large and its buttons at the right, no back; a screen pushed onto it has Back and its title smaller |
 | `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
-| `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
+| `ConfirmButton` | every action that cannot be taken back — delete, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap; one at a row's end — revoking a token, removing a member — is a `RemoveButton` |
 | `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge, the latest bar in chalk; drawn on the history's card |
-| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51). A `DimensionInput`'s `label` is `null` where a column's heading says it: an item's weights under From, Step and To; its `placeholder` says what empty means, "No cap" |
+| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51). A `DimensionInput`'s `label` is `null` where a column's heading says it: an item's weights under From, Step and To; its `placeholder` says what empty means, "No cap", and `said` names it aloud, "Dumbbells, from kg" |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
 | `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list; `box` boxes one on its own — a step of the session's day, ringed in chalk while in focus, or a set logged, lined. `List` draws the rules between rows — `spaced` when each is a group of its own, what needs attention by kind; `Meta` is a line of separate pieces, never joined with " · " |
@@ -187,7 +187,7 @@ on:
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
 | `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side; `stacked`, one column whatever the width — an athlete's review, in the pane already beside the athletes. A screen whose body is the two columns uses `Screen` `columns` instead |
 | `Thumbnail` | a picture of a movement: a video's thumbnail, an uploaded image |
-| `Avatar` | someone, before their name: their initial in a disc — who is signed in, an athlete in a list |
+| `Avatar` | someone, or a group, before their name: its initial in a disc — who is signed in, an athlete in a list, a group and its members |
 | `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
 | `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
 | `AreaBlock` | the session's block: its header and the exercise in focus on the area's colour, in ink — the card's neutral ground when nothing is in focus. On a phone it bleeds to the edges and scrolls with the page |
@@ -835,8 +835,10 @@ under it; the weight's well beside the reps', as the session mock draws them.
 session, the pin and the transfer moving something to another group — the design's set
 (`assets/design/icons/`, compiled by ADR-0035), each glyph one meaning, and always named aloud
 (`IconButton`'s `label`). Undo is an arrow turning back, never a circle, which reads as reload;
-removing something from what is being edited is the minus. What cannot be taken back — deleting a workout, revoking a
-token, removing a member — keeps its words and is asked twice (`ConfirmButton`). Its touch area is a
+removing something from what is being edited is the minus. What cannot be taken back — deleting a
+workout, leaving a group — keeps its words and is asked twice (`ConfirmButton`); at a row's end it is
+asked twice where it stands (`RemoveButton`), a member's the minus and a token's its word, Revoke,
+busy until the server has answered. Its touch area is a
 full control: boxed, 44 square, where it stands alone; borderless and small in a line of text. What
 the screen is for keeps its words: Log set 2, Finish session, Add exercise. Every value is in `src/ui/tokens.ts`; the primitives are the
 only thing that reads them.

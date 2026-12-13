@@ -24,6 +24,8 @@ export interface DimensionInputProps {
   readonly unitInside?: boolean | undefined
   /** What an empty field means, in it: "No cap" for a heaviest weight not given. */
   readonly placeholder?: string | undefined
+  /** Its name said aloud with no label over it: "Dumbbells, from kg", under its column's heading. */
+  readonly said?: string | undefined
   readonly testID?: string | undefined
 }
 
@@ -41,6 +43,7 @@ export function DimensionInput({
   size,
   unitInside = false,
   placeholder,
+  said,
   testID,
 }: DimensionInputProps): React.JSX.Element {
   // Weight in the person's own unit; every other dimension is the same for everyone.
@@ -68,6 +71,7 @@ export function DimensionInput({
       }}
       typing={field}
       placeholder={placeholder}
+      said={said}
       size={size}
       // Shown large, or in its box, the unit is said on the number's line; otherwise it labels it.
       unit={inline ? caption : undefined}

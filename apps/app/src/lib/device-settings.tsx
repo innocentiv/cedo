@@ -1,7 +1,6 @@
 import { VERSION } from '@cedo/contract'
 import { Choice, type ChoiceOption, FormError, Setting, Text } from '../ui/index.ts'
 import { useInstance } from '../api/queries.ts'
-import { useAuth } from '../auth/auth-provider.tsx'
 import { type VersionNotice, hostOf, versionNotice } from '../auth/server.ts'
 import {
   type AlertKind,
@@ -61,15 +60,13 @@ export function RestAlertSetting(): React.JSX.Element {
 }
 
 /**
- * On native, which server — shown where the app keeps one, `server.base`; read here only; changing it is done signed out, from the sign-in
- * screen — and this app's version beside the server's (#78). A difference is said, never refused
- * (ADR-0032), naming the side to update. The web app is its server's own, so never shows it.
+ * On native, which server, `base` — read here only; changing it is done signed out, from the
+ * sign-in screen — and this app's version beside the server's (#78). A difference is said, never
+ * refused (ADR-0032), naming the side to update. The web app keeps no server, its page being its
+ * server's own, so Settings shows this only where `server.base` is one.
  */
-export function ServerSetting(): React.JSX.Element | null {
-  const { server } = useAuth()
+export function ServerSetting({ base }: { readonly base: string }): React.JSX.Element {
   const instance = useInstance()
-  // The web app keeps no server: its page is its server's own.
-  if (server.base === null) return null
   const notice = instance.data === undefined ? null : versionNotice(VERSION, instance.data.version)
   // In agreement, the version is a value at the row's end; a difference is said under it.
   if (!instance.isError && notice === null) {
@@ -77,7 +74,7 @@ export function ServerSetting(): React.JSX.Element | null {
       <Setting
         icon="server"
         title="Server"
-        meta={[hostOf(server.base)]}
+        meta={[hostOf(base)]}
         trail={
           <Text variant="rowTitle" tone="muted" testID="settings-version">
             {`cedo ${VERSION}`}
@@ -88,7 +85,7 @@ export function ServerSetting(): React.JSX.Element | null {
     )
   }
   return (
-    <Setting icon="server" title="Server" meta={[hostOf(server.base)]} testID="settings-server">
+    <Setting icon="server" title="Server" meta={[hostOf(base)]} testID="settings-server">
       <Text testID="settings-version">
         {notice === null
           ? `This app is cedo ${VERSION}. Your server did not say which it is: update the older one.`

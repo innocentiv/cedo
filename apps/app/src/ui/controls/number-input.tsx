@@ -54,6 +54,8 @@ export interface TypedNumberProps {
    * pair of fields rather than each its unit.
    */
   readonly unit?: string | undefined
+  /** Its name said aloud, where no label over it says it: "Dumbbells, from kg". */
+  readonly said?: string | undefined
   readonly testID?: string | undefined
 }
 
@@ -65,6 +67,7 @@ export function TypedNumber({
   placeholder,
   size = 'regular',
   unit,
+  said,
   testID,
 }: TypedNumberProps): React.JSX.Element {
   const [edit, setEdit] = useState(() => fieldShowing(value))
@@ -89,6 +92,7 @@ export function TypedNumber({
       <TextInput
         ref={ref}
         testID={testID}
+        aria-label={said}
         value={shown}
         {...onDoneBar(doneBarId)}
         onFocus={focus.onFocus}

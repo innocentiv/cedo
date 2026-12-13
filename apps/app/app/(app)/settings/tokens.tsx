@@ -58,8 +58,8 @@ function TokenRow({ token }: { readonly token: PersonalAccessToken }): React.JSX
           <RemoveButton
             label={`Revoke ${token.name}`}
             title="Revoke"
-            onRemove={() => {
-              void submit(async () => {
+            onRemove={async () => {
+              await submit(async () => {
                 await revoke.mutateAsync(token.id)
               })
             }}

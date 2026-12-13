@@ -213,11 +213,13 @@ function Weights({
   readonly weights: TypedWeights
   readonly onChange: (weights: TypedWeights) => void
 }): React.JSX.Element {
-  const field = (key: keyof TypedWeights, placeholder?: string) => (
+  const unit = fieldFor('weight', useWeightUnit()).unit()
+  const field = (key: keyof TypedWeights, column: string, placeholder?: string) => (
     <Stack grow>
       <DimensionInput
         dimension="weight"
         label={null}
+        said={`${name}, ${column} ${unit}`}
         placeholder={placeholder}
         value={weights[key]}
         onChange={(value) => {
@@ -232,9 +234,9 @@ function Weights({
       <Stack grow>
         <Text>{name}</Text>
       </Stack>
-      {field('minG')}
-      {field('stepG')}
-      {field('maxG', 'No cap')}
+      {field('minG', 'from')}
+      {field('stepG', 'step')}
+      {field('maxG', 'to', 'No cap')}
     </Stack>
   )
 }

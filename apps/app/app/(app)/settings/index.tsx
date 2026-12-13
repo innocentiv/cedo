@@ -61,7 +61,7 @@ export default function Settings(): React.JSX.Element {
         {aboutServer ? (
           <Card list>
             <List>
-              {server.base === null ? null : <ServerSetting />}
+              {server.base === null ? null : <ServerSetting base={server.base} />}
               {me?.curator === true ? <SignUpSetting /> : null}
             </List>
           </Card>
