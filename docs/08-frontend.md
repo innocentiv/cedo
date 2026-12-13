@@ -373,7 +373,8 @@ dumbbells, from 21 typed to 22 or 20 — stopping at their lightest and heaviest
 pre-filled with is the server's (`GET /sessions/:id/targets`): under a rule, the athlete's target —
 their latest step if it was taken against the prescription and rule as they stand, else the
 prescription (ADR-0026); on a manual entry, the plan's numbers for that
-set, with last time's set beside it; a warm-up, its own line's weight scaled by the working target,
+set, with last time's working sets beside it, a run at one weight said once (`Last time 6 × 90 kg,
+8, 7 × 80 kg`, the contract's `formatSets`); a warm-up, its own line's weight scaled by the working target,
 worked out as it is asked. Each is asked as it can be loaded (`setsOf`), and the target says when it
 sits at "your heaviest" — under a heavier plan, or trained up to it — or was raised to "your
 lightest". Beside it the logger says what moved it or held it,
@@ -671,6 +672,9 @@ As built (#27):
   thumbnail, as Vimeo's, a plain panel to tap. The player is not loaded until then; the thumbnail
   is, from the provider's image host (YouTube's), wherever a row or a page shows it. Off the web, or
   for a link no player shows, Watch the video opens it.
+- **An exercise's history** is a card, a session to a row: its sets on one line, warm-ups
+  included, a run of sets at one weight said once — `5 × 40 kg, 5 × 60 kg, 5, 5, 4 × 105 kg`
+  (`formatSets`) — and its day under them. An athlete's history of an exercise reads the same.
 
 ### Progress, and the tabs
 
