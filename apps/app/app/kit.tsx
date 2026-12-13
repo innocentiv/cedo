@@ -31,6 +31,7 @@ import {
 } from '../src/ui/index.ts'
 import { KitPlanParts } from '../src/ui/kit-plan.tsx'
 import { KitProgressParts } from '../src/ui/kit-progress.tsx'
+import { KitSettingsParts } from '../src/ui/kit-settings.tsx'
 
 /**
  * `/kit`: the design kit drawn by the app's own parts (docs/design/mocks/design-kit.html), in every
@@ -113,6 +114,12 @@ export default function Kit(): React.JSX.Element {
         </KitSection>
         <KitSection title="Progress" line="A headed card, groups in a list, a muscle's load">
           <KitProgressParts onPress={NOTHING} />
+        </KitSection>
+        <KitSection
+          title="Settings"
+          line="A card of settings, each set where it reads; weights in columns"
+        >
+          <KitSettingsParts onPress={NOTHING} />
         </KitSection>
         <Section title="Icons">
           <Stack direction="row" gap="group" wrap>
@@ -257,6 +264,7 @@ function Controls(): React.JSX.Element {
         <Chip label="Quads" selected onPress={NOTHING} testID="kit-chip-on" />
         <Chip label="Hamstrings" selected={false} onPress={NOTHING} testID="kit-chip-off" />
         <Chip label="Barbell" selected={false} />
+        <Chip label="A full gym" icon="add" selected={false} onPress={NOTHING} />
       </Stack>
       <Field label="Name" hint="As it reads in your plan">
         <Input value="Lower A" onChangeText={NOTHING} testID="kit-input" />

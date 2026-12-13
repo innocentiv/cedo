@@ -4,11 +4,11 @@ import { nav } from './nav.ts'
 
 /** Settings → Equipment (#34): what you have to train with, and how its weights go. */
 export const equipment = (page: Page) => ({
-  /** What the Settings tab says of it, under its title: undescribed, or how many items. */
+  /** What the Settings tab says of it, at its row's end: undescribed, or how many items. */
   said: async (): Promise<string[]> => {
     await nav(page).tab('settings')
     await page.waitFor('settings-equipment')
-    return (await linesOf(page, 'settings-equipment')).slice(1)
+    return await linesOf(page, 'settings-equipment')
   },
   /** From the Settings tab, as someone would. */
   open: async (): Promise<void> => {

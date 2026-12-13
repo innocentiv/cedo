@@ -74,7 +74,8 @@ src/ui/controls/             button, nav-button, confirm- and remove-button, chi
                              dimension-input, done-bar, stepper, timer-button, filters,
                              video-player
 src/ui/rows/                 row (Row and List), and the rows built on it: exercise-row, options,
-                             muscle-load-row; set-row (a finished session's set), stats
+                             muscle-load-row; set-row (a finished session's set), stats; setting (a setting in a
+                             card of them)
 src/ui/session/ plan/        the parts of one area of the app, composed of the above, styling nothing
   library/                   of their own: the logger, the entry editor, the pickers
 src/api/                     transport.ts, client.ts, http.ts, errors.ts, query-client.ts, queries.ts,
@@ -95,8 +96,8 @@ src/lib/                     use-submit.ts, plan-draft.ts and plan-sync.ts (+ it
                              outline, an exercise's (exercise-detail.tsx, exercise-about.tsx,
                              exercise-media.tsx), the shell's (shell-start.tsx: what the start
                              button does; shell-place.ts: where the dock and the sidebar show;
-                             sidebar.tsx: its head and foot), Settings' device-only sections
-                             (device-settings.tsx), an
+                             sidebar.tsx: its head and foot), Settings' sections: the account's
+                             (account-settings.tsx) and the device's (device-settings.tsx), an
                              athlete's, read by their coach (athlete.tsx); chime.ts and
                              chime-tone.ts (+ its unit test: the rest's end's sound),
                              rest-alert-kind.ts and rest-alert.ts (+ their
@@ -157,10 +158,11 @@ on:
 | `ShellFrame`, `Dock`, `DockTab`, `Sidebar`, `SideTab`, `Unshown`, `StartButton` | the shell — used only by `app/(app)/_layout.tsx` and the sidebar's head and foot |
 | `ConfirmButton` | every action that cannot be taken back — delete, revoke, remove, leave — and every transfer to another group, which others feel at once. Asked twice, in the app's own UI, never a browser dialog; a refusal shows beside it. Removing a set from a session in progress is not one: it is logged again in a tap |
 | `ProgressTrend` | an exercise's progress: a bar per session from the contract's `trendOf` — the estimated max of a weight lift, the top set otherwise — and the server's stall as a badge, the latest bar in chalk; drawn on the history's card |
-| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51) |
+| `Field`, `Input`, `NumberInput`, `DimensionInput`, `CompactField` | forms. `NumberInput` is a count; a measured quantity is a `DimensionInput`. `Input`'s `look` sets a name edited where it reads — a workout's title, a day's heading — with no box. `multiline` grows with its text to twelve lines, then scrolls; `wraps` is one line that wraps, for a cue, and takes no newline (`GrowingInput`, #51). A `DimensionInput`'s `label` is `null` where a column's heading says it: an item's weights under From, Step and To |
 | `Folded` | long text kept to its first lines, measured as laid out, with Show all only when something is hidden (#51) |
 | `Prose`, `InlineProse` | long text drawn as the contract's `prose` reads it — bold, italic, headings, lists, tables, links; anything else as written, and nothing runs (ADR-0028). `InlineProse` is one line — a cue — with bold, italic and links only |
 | `Row`, `List`, `Meta` | the one row every list uses: a lead — a tile, never text — a title, its meta, a trail, and a chevron when it opens another screen or a check when it is chosen; `current` raises the one open beside its list; `box` boxes one on its own — a step of the session's day, ringed in chalk while in focus, or a set logged, lined. `List` draws the rules between rows — `spaced` when each is a group of its own, what needs attention by kind; `Meta` is a line of separate pieces, never joined with " · " |
+| `Setting` | a setting in a card of them, on Settings: its glyph — its place kept without one, so every name in the card keeps one edge — its name and what it does, a value read at its end (the server's version), and what sets it under its name: a choice, a field |
 | `Card`, `ListRow` | a surface on the floor — `title` heads it (with an `aside` at its end, a `hint` under it); `list` when it holds a `List`, its rows edge to edge; `ListRow` is a `Row` ruled under, for the lists each screen's phase of the redesign has not yet moved to `List` |
 | `Section` | a part of a screen: its heading, a muted line under it, an action at the heading's end |
 | `Choice` | one choice among alternatives, as `Segmented` or `Select` by what its options need — the screen never decides which |
@@ -168,7 +170,7 @@ on:
 | `Select` | one choice whose options do not fit one line: a vertical list, one row selected, as a native select — the day an entry moves to, once a plan has more days than a line holds. Which of the two a choice gets is decided by its options, not by the screen |
 | `FilterRow`, `FilterSheet`, `FilterTrigger` | how a list is narrowed (#52): every filter one trigger — a glyph for what it narrows, its value cut short to fit — a segment of one bar as wide as the list, each as wide as what it says and a share of the rest, inset in the bar as a `Choice`'s segments are, chalk with ink while it narrows the list, with Clear filters — small words under the bar's end, no outline — putting them all back, so the bar keeps its width as a filter is set. `FilterSheet` is a filter whole: its trigger, and the sheet of its own it opens, closed by choosing |
 | `OptionRow`, `OptionGrid`, `OptionSection` | a filter's sheet: a few choices one per line, each with a word if it needs one (`OptionRow`); many in cells of one width, so many to a line (`OptionGrid`); a headed part of either (`OptionSection`) |
-| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips. Without `onPress`, a tag read, not chosen: what an exercise needs |
+| `Chip` | one choice of a set, on or off, any number on — multi-select only: what the muscle and equipment pickers and the equipment checklist are built of. A chip looks like one of many that can be on, so one choice among alternatives is never chips. Without `onPress`, a tag read, not chosen: what an exercise needs; an `icon` before the label of one that adds, a shortcut's plus |
 | `Empty`, `Spinner`, `ErrorNotice`, `FormError` | the four states that are not "content"; `Empty` `card`, a heading and its detail on a card: no plan yet |
 | `Loaded` | failed / not-yet / here, around any query. A screen never writes that ternary |
 | `ErrorBoundary` | the last line of defence |
@@ -739,13 +741,15 @@ address, `/exercises/:id`, opens the library with it open, either way.
 
 ### Your equipment
 
-**Settings → Equipment** (#34, `EquipmentForm`): what you have to train with, a checklist by group,
+**Settings → Equipment** (#34, `EquipmentForm`): what you have to train with, a card of chips by group,
 with shortcuts that tick several at once (a cable column, an adjustable bench, a full gym). An item
-that holds the load, ticked, opens its weights — from, step, to, in your unit — starting where the
+that holds the load, ticked, opens its weights under a rule in its card — a row of three under From,
+Step and To, in your unit — starting where the
 contract says (`defaultWeights`: a bar from the bar), and a second pulley from the first's. The
 checklist edits a draft whose weights may be half-typed; Save refuses weights half typed
 (`unfinishedWeights`), saves weights left wholly empty as not known (`equipmentInputFrom`), and
-replaces the whole list. The Settings row says whether it is described yet (`equipmentCount`).
+replaces the whole list. The Settings row says at its end whether it is described yet
+(`equipmentCount`).
 
 **Doable** (#35): until you have said what you have, the library and the picker offer everything
 and the library asks you to say (`EquipmentPrompt`); after, they offer what you can do, with a

@@ -1,5 +1,5 @@
 import { VERSION } from '@cedo/contract'
-import { Choice, type ChoiceOption, FormError, ListRow, Stack, Text } from '../ui/index.ts'
+import { Choice, type ChoiceOption, FormError, Setting, Text } from '../ui/index.ts'
 import { useInstance } from '../api/queries.ts'
 import { useAuth } from '../auth/auth-provider.tsx'
 import { type VersionNotice, hostOf, versionNotice } from '../auth/server.ts'
@@ -32,35 +32,36 @@ const ALERT_OPTIONS: readonly ChoiceOption<AlertKind>[] = [
 ]
 
 /**
- * How this phone tells a rest's end with cedo closed (#39): kept on the phone, which alone knows
- * what iOS allows it. The native app's only — a home-screen web app cannot be told anything closed.
+ * Whether this device has a rest alert to set: the native app's only — a home-screen web app is
+ * told nothing with cedo closed, so has nothing to choose, nor any device to ask.
  */
-export function RestAlertSetting(): React.JSX.Element | null {
-  // A web app is told nothing closed: there is nothing to choose, nor any device to ask.
-  return tellsWhileClosed ? <RestAlertChoice /> : null
-}
+export const offersRestAlert = tellsWhileClosed
 
-function RestAlertChoice(): React.JSX.Element {
+/**
+ * How this phone tells a rest's end with cedo closed (#39): kept on the phone, which alone knows
+ * what iOS allows it. Shown where `offersRestAlert`.
+ */
+export function RestAlertSetting(): React.JSX.Element {
   const chosen = useAlertKind()
   const { choose, refused } = useChooseAlertKind()
   return (
-    <Stack gap="label">
-      <ListRow
-        title="Rest over"
-        subtitle="How this phone tells you, with cedo closed"
-        testID="settings-rest-alert"
-      />
+    <Setting
+      icon="rest-alert"
+      title="Rest over"
+      meta={['How this phone tells you, with cedo closed']}
+      testID="settings-rest-alert"
+    >
       <Choice options={ALERT_OPTIONS} value={chosen} onChange={choose} testID="rest-alert-kind" />
       <Text variant="caption" tone="muted" testID="rest-alert-said">
         {ALERT_SAID[chosen]}
       </Text>
       <FormError message={refused} testID="rest-alert-error" />
-    </Stack>
+    </Setting>
   )
 }
 
 /**
- * On native, which server — read here only; changing it is done signed out, from the sign-in
+ * On native, which server — shown where the app keeps one, `server.base`; read here only; changing it is done signed out, from the sign-in
  * screen — and this app's version beside the server's (#78). A difference is said, never refused
  * (ADR-0032), naming the side to update. The web app is its server's own, so never shows it.
  */
@@ -70,17 +71,30 @@ export function ServerSetting(): React.JSX.Element | null {
   // The web app keeps no server: its page is its server's own.
   if (server.base === null) return null
   const notice = instance.data === undefined ? null : versionNotice(VERSION, instance.data.version)
+  // In agreement, the version is a value at the row's end; a difference is said under it.
+  if (!instance.isError && notice === null) {
+    return (
+      <Setting
+        icon="server"
+        title="Server"
+        meta={[hostOf(server.base)]}
+        trail={
+          <Text variant="rowTitle" tone="muted" testID="settings-version">
+            {`cedo ${VERSION}`}
+          </Text>
+        }
+        testID="settings-server"
+      />
+    )
+  }
   return (
-    <Stack gap="label">
-      <ListRow title="Server" subtitle={hostOf(server.base)} testID="settings-server" />
-      <Text tone={notice === null ? 'faint' : 'default'} testID="settings-version">
-        {instance.isError
+    <Setting icon="server" title="Server" meta={[hostOf(server.base)]} testID="settings-server">
+      <Text testID="settings-version">
+        {notice === null
           ? `This app is cedo ${VERSION}. Your server did not say which it is: update the older one.`
-          : notice === null
-            ? `cedo ${VERSION}`
-            : versionSaid(notice)}
+          : versionSaid(notice)}
       </Text>
-    </Stack>
+    </Setting>
   )
 }
 

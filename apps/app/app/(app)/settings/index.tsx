@@ -1,129 +1,75 @@
-import { useState } from 'react'
-import { type SignUp, type WeightUnit, equipmentCount } from '@cedo/contract'
-import {
-  Button,
-  type ChoiceOption,
-  Choice,
-  FormError,
-  ListRow,
-  NavButton,
-  NumberInput,
-  Screen,
-  Stack,
-  Text,
-} from '../../../src/ui/index.ts'
-import { useGroups, useInstance, useSetSignUp } from '../../../src/api/queries.ts'
+import { useRouter } from 'expo-router'
+import { equipmentCount } from '@cedo/contract'
+import { Button, Card, Icon, List, Row, Screen, Stack, Text } from '../../../src/ui/index.ts'
+import { useGroups } from '../../../src/api/queries.ts'
 import { useEquipment } from '../../../src/api/equipment-queries.ts'
 import { useAuth } from '../../../src/auth/auth-provider.tsx'
 import { useGoBackOnPhone } from '../../../src/lib/use-go-back.ts'
-import { useSubmit } from '../../../src/lib/use-submit.ts'
-import { useWeightUnit } from '../../../src/lib/weight-unit.ts'
-import { RestAlertSetting, ServerSetting } from '../../../src/lib/device-settings.tsx'
+import { BirthYear, SignUpSetting, WeightUnitSetting } from '../../../src/lib/account-settings.tsx'
+import {
+  RestAlertSetting,
+  ServerSetting,
+  offersRestAlert,
+} from '../../../src/lib/device-settings.tsx'
 
-const UNIT_OPTIONS: readonly ChoiceOption<WeightUnit>[] = [
-  { value: 'kg', label: 'Kilograms' },
-  { value: 'lb', label: 'Pounds' },
-]
-
-const SIGN_UP_OPTIONS: readonly ChoiceOption<SignUp>[] = [
-  { value: 'open', label: 'Open' },
-  { value: 'closed', label: 'Closed' },
-]
-
+/**
+ * Settings, in cards by what they are about: you, what you train with and who with, your AI, and
+ * the server. A setting is set where it reads; one with a screen of its own opens it.
+ */
 export default function Settings(): React.JSX.Element {
-  const { me, signOut, updateAccount } = useAuth()
-  const groups = useGroups()
-  const equipment = useEquipment()
-  const { submit, error } = useSubmit()
-  const unit = useWeightUnit()
+  const { me, signOut, server } = useAuth()
   // Reached from Today's header on a phone, so pushed: back to it. A tab of the sidebar elsewhere.
   const goBack = useGoBackOnPhone('/today')
+  // The web app is its server's own, so says nothing of it; only the curator opens sign-up. A
+  // setting that is not offered is left out of its card, never drawn as nothing between two rules.
+  const aboutServer = server.base !== null || me?.curator === true
 
   return (
     <Screen title="Settings" onBack={goBack} testID="settings-screen">
       <Stack gap="group">
-        <Text tone="muted">{me === null ? '' : `Signed in as ${me.user.displayName}`}</Text>
-
-        <Stack gap="label">
-          <ListRow
-            title="Weights"
-            subtitle="How weights read and are typed"
-            testID="settings-weights"
-          />
-          <Choice
-            options={UNIT_OPTIONS}
-            value={unit}
-            onChange={(chosen) => {
-              void submit(async () => {
-                await updateAccount({ weightUnit: chosen })
-              })
-            }}
-            testID="weight-unit"
-          />
-          <FormError message={error} testID="weight-unit-error" />
-        </Stack>
-
-        <RestAlertSetting />
-
-        <BirthYear />
-
-        <Stack gap="label">
-          <ListRow
-            title="Equipment"
-            subtitle={equipment.data === undefined ? undefined : equipmentCount(equipment.data)}
-            testID="settings-equipment"
-          />
-          <NavButton
-            title="Your equipment"
-            href="/settings/equipment"
-            kind="secondary"
-            testID="manage-equipment"
-          />
-        </Stack>
-
-        <Stack gap="label">
-          <ListRow
-            title="Groups"
-            // The groups read, not the sign-in's snapshot of them: creating or leaving one
-            // refreshes this, and nothing refreshes that.
-            subtitle={groups.data === undefined ? undefined : `${groups.data.length} you belong to`}
-            testID="settings-groups"
-          />
-          <NavButton
-            title="Manage groups"
-            href="/settings/groups"
-            kind="secondary"
-            testID="manage-groups"
-          />
-        </Stack>
-
-        <Stack gap="label">
-          <ListRow
-            title="Access tokens"
-            subtitle="For MCP clients, so an AI can act as you"
-            testID="settings-tokens"
-          />
-          <NavButton
-            title="Connect your AI"
-            href="/settings/connect"
-            kind="secondary"
-            testID="connect-ai"
-          />
-          <NavButton
-            title="Manage tokens"
-            href="/settings/tokens"
-            kind="secondary"
-            testID="manage-tokens"
-          />
-        </Stack>
-
-        {me?.curator === true ? <SignUpSetting /> : null}
-
-        <ServerSetting />
-
+        {me === null ? null : (
+          <Text tone="muted">
+            Signed in as <Text variant="rowTitle">{me.user.displayName}</Text>
+          </Text>
+        )}
+        <Card list>
+          <List>
+            <WeightUnitSetting />
+            {offersRestAlert ? <RestAlertSetting /> : null}
+            <BirthYear />
+          </List>
+        </Card>
+        <Places />
+        <Card list>
+          <List>
+            <Opens
+              icon="connect-ai"
+              title="Connect your AI"
+              meta="Over MCP, with a token of yours"
+              href="/settings/connect"
+              testID="connect-ai"
+            />
+            <Opens
+              icon="tokens"
+              title="Access tokens"
+              meta="For MCP clients, so an AI can act as you"
+              href="/settings/tokens"
+              testID="manage-tokens"
+            />
+          </List>
+        </Card>
+        {aboutServer ? (
+          <Card list>
+            <List>
+              {server.base === null ? null : <ServerSetting />}
+              {me?.curator === true ? <SignUpSetting /> : null}
+            </List>
+          </Card>
+        ) : null}
         <Button
           title="Sign out"
           kind="destructive"
+          icon="sign-out"
           onPress={() => {
             void signOut()
           }}
@@ -134,69 +80,78 @@ export default function Settings(): React.JSX.Element {
   )
 }
 
-/**
- * The curator's switch (#71): open sign-up while testers register, then close it. Shown only to the
- * curator, as `Me.curator` says; the server refuses anyone else.
- */
-function SignUpSetting(): React.JSX.Element {
-  const instance = useInstance()
-  const setSignUp = useSetSignUp()
-  const { submit, error } = useSubmit()
+/** A row that opens a screen of settings, its glyph before it and what it holds at its end. */
+function Opens({
+  icon,
+  title,
+  meta,
+  value,
+  href,
+  testID,
+}: {
+  readonly icon: React.ComponentProps<typeof Icon>['name']
+  readonly title: string
+  readonly meta?: string
+  readonly value?: React.ReactNode
+  readonly href:
+    | '/settings/equipment'
+    | '/settings/groups'
+    | '/settings/connect'
+    | '/settings/tokens'
+  readonly testID: string
+}): React.JSX.Element {
+  const router = useRouter()
   return (
-    <Stack gap="label">
-      <ListRow
-        title="Sign-up"
-        subtitle="Whether anyone who reaches this instance can create an account"
-        testID="settings-sign-up"
-      />
-      {instance.data === undefined ? null : (
-        <Choice
-          options={SIGN_UP_OPTIONS}
-          value={instance.data.signUp}
-          onChange={(chosen) => {
-            void submit(async () => {
-              await setSignUp.mutateAsync(chosen)
-            })
-          }}
-          testID="sign-up"
-        />
-      )}
-      <FormError message={error} testID="sign-up-error" />
-    </Stack>
+    <Row
+      lead={<Icon name={icon} size="inline" />}
+      title={title}
+      meta={meta === undefined ? undefined : [meta]}
+      trail={value}
+      opens
+      onPress={() => {
+        router.push(href)
+      }}
+      testID={testID}
+    />
   )
 }
 
-/** The year they were born (#42), kept for whoever plans their training — empty to forget it. */
-function BirthYear(): React.JSX.Element {
-  const { me, updateAccount } = useAuth()
-  const saved = me?.user.birthYear ?? null
-  const [year, setYear] = useState(saved)
-  const { submit, busy, error } = useSubmit()
+/** What you train with, and who with: each a screen of its own, what it holds said beside it. */
+function Places(): React.JSX.Element {
+  const groups = useGroups()
+  const equipment = useEquipment()
   return (
-    <Stack gap="label">
-      <ListRow
-        title="Year of birth"
-        subtitle="So whoever plans your training knows your age"
-        testID="settings-birth-year"
-      />
-      <Stack direction="row" gap="label" align="center">
-        <Stack grow>
-          <NumberInput value={year} onChange={setYear} placeholder="1990" testID="birth-year" />
-        </Stack>
-        <Button
-          title="Save"
-          kind="secondary"
-          disabled={year === saved}
-          busy={busy}
-          onPress={() => {
-            void submit(async () => {
-              await updateAccount({ birthYear: year })
-            })
-          }}
-          testID="birth-year-save"
+    <Card list>
+      <List>
+        <Opens
+          icon="equipment"
+          title="Equipment"
+          value={
+            equipment.data === undefined ? null : (
+              <Text tone="muted" testID="settings-equipment">
+                {equipmentCount(equipment.data)}
+              </Text>
+            )
+          }
+          href="/settings/equipment"
+          testID="manage-equipment"
         />
-      </Stack>
-      <FormError message={error} testID="birth-year-error" />
-    </Stack>
+        <Opens
+          icon="groups"
+          title="Groups"
+          // The groups read, not the sign-in's snapshot of them: creating or leaving one
+          // refreshes this, and nothing refreshes that.
+          value={
+            groups.data === undefined ? null : (
+              <Text tone="muted" testID="settings-groups">
+                {`${groups.data.length} you belong to`}
+              </Text>
+            )
+          }
+          href="/settings/groups"
+          testID="manage-groups"
+        />
+      </List>
+    </Card>
   )
 }

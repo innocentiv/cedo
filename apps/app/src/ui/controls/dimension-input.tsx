@@ -11,8 +11,11 @@ export interface DimensionInputProps {
   /** In base units — grams, millimetres, seconds — as stored everywhere. Null means empty. */
   readonly value: number | null
   readonly onChange: (value: number | null) => void
-  /** Defaults to the dimension's unit. A progression increment says "Add kg". */
-  readonly label?: string | undefined
+  /**
+   * Defaults to the dimension's unit. A progression increment says "Add kg". `null` for none, where
+   * a column's heading says it: an item's weights, a row of three under From, Step and To.
+   */
+  readonly label?: string | null | undefined
   readonly size?: 'regular' | 'large' | undefined
   /**
    * The unit in the field's box, after the number, not over it: a set's targets, where the set's
@@ -68,7 +71,7 @@ export function DimensionInput({
     />
   )
   return (
-    <CompactField label={inline ? null : caption}>
+    <CompactField label={inline || label === null ? null : caption}>
       {input}
       {canAssist ? (
         <Choice

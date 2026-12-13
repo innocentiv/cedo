@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Icon } from '../art/icon.tsx'
+import { Icon, type IconName } from '../art/icon.tsx'
 import { CHIP_GAP, COMPACT_HEIGHT, color, radius, space, stroke } from '../tokens.ts'
 import { Text } from '../text.tsx'
 
@@ -12,11 +12,14 @@ import { Text } from '../text.tsx'
 export function Chip({
   label,
   selected,
+  icon,
   onPress,
   testID,
 }: {
   readonly label: string
   readonly selected: boolean
+  /** Before its label while not chosen: what a tap does, where it adds — a shortcut's plus. */
+  readonly icon?: IconName | undefined
   readonly onPress?: (() => void) | undefined
   readonly testID?: string | undefined
 }): React.JSX.Element {
@@ -44,7 +47,11 @@ export function Chip({
         pressed && !selected ? styles.pressed : null,
       ]}
     >
-      {selected ? <Icon name="check" size="small" tone="ink" /> : null}
+      {selected ? (
+        <Icon name="check" size="small" tone="ink" />
+      ) : icon === undefined ? null : (
+        <Icon name={icon} size="small" />
+      )}
       {text}
     </Pressable>
   )

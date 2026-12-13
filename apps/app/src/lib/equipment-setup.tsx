@@ -16,7 +16,17 @@ import {
   unfinishedWeights,
   withShortcut,
 } from '@cedo/contract'
-import { Button, Chip, DimensionInput, FormError, Screen, Stack, Text } from '../ui/index.ts'
+import {
+  Button,
+  Card,
+  Chip,
+  DimensionInput,
+  FormError,
+  List,
+  Screen,
+  Stack,
+  Text,
+} from '../ui/index.ts'
 import { useSaveEquipment } from '../api/equipment-queries.ts'
 import { useGoBack } from './use-go-back.ts'
 import { useSubmit } from './use-submit.ts'
@@ -101,23 +111,29 @@ function Shortcuts({
   readonly onTick: (items: readonly EquipmentSlug[]) => void
 }): React.JSX.Element {
   return (
-    <Stack direction="row" gap="tight" wrap>
-      {EQUIPMENT_SHORTCUTS.map((shortcut, at) => (
-        <Chip
-          key={shortcut.name}
-          label={`+ ${shortcut.name}`}
-          selected={false}
-          onPress={() => {
-            onTick(shortcut.items)
-          }}
-          testID={`equipment-shortcut-${String(at)}`}
-        />
-      ))}
+    <Stack gap="label">
+      <Text variant="label" tone="muted">
+        Tick several at once
+      </Text>
+      <Stack direction="row" gap="label" wrap>
+        {EQUIPMENT_SHORTCUTS.map((shortcut, at) => (
+          <Chip
+            key={shortcut.name}
+            label={shortcut.name}
+            icon="add"
+            selected={false}
+            onPress={() => {
+              onTick(shortcut.items)
+            }}
+            testID={`equipment-shortcut-${String(at)}`}
+          />
+        ))}
+      </Stack>
     </Stack>
   )
 }
 
-/** One group's items, and under them the weights of those ticked that hold the load. */
+/** One group's items, a card of them, and under a rule the weights of those ticked that hold the load. */
 function Group({
   group,
   items,
@@ -132,33 +148,54 @@ function Group({
   const inGroup = EQUIPMENT.filter((e) => e.group === group)
   const weighted = items.filter((i) => isWeighted(i.slug) && inGroup.some((e) => e.slug === i.slug))
   return (
-    <Stack gap="label" testID={`equipment-group-${group}`}>
-      <Text variant="label" tone="muted">
-        {EQUIPMENT_GROUP_LABELS[group]}
-      </Text>
-      <Stack direction="row" gap="tight" wrap>
-        {inGroup.map((item) => (
-          <Chip
-            key={item.slug}
-            label={item.name}
-            selected={items.some((i) => i.slug === item.slug)}
-            onPress={() => {
-              onToggle(item.slug)
-            }}
-            testID={`have-${item.slug}`}
-          />
-        ))}
-      </Stack>
-      {weighted.map((item) => (
-        <Weights
-          key={item.slug}
-          name={equipmentName(item.slug)}
-          slug={item.slug}
-          weights={item.weights ?? { stepG: null, minG: null, maxG: null }}
-          onChange={(weights) => {
-            onWeights(item.slug, weights)
-          }}
-        />
+    <Card title={EQUIPMENT_GROUP_LABELS[group]} testID={`equipment-group-${group}`}>
+      <List spaced>
+        <Stack direction="row" gap="label" wrap>
+          {inGroup.map((item) => (
+            <Chip
+              key={item.slug}
+              label={item.name}
+              selected={items.some((i) => i.slug === item.slug)}
+              onPress={() => {
+                onToggle(item.slug)
+              }}
+              testID={`have-${item.slug}`}
+            />
+          ))}
+        </Stack>
+        {weighted.length === 0 ? null : (
+          <Stack gap="label">
+            <WeightsHeading />
+            {weighted.map((item) => (
+              <Weights
+                key={item.slug}
+                name={equipmentName(item.slug)}
+                slug={item.slug}
+                weights={item.weights ?? { stepG: null, minG: null, maxG: null }}
+                onChange={(weights) => {
+                  onWeights(item.slug, weights)
+                }}
+              />
+            ))}
+          </Stack>
+        )}
+      </List>
+    </Card>
+  )
+}
+
+/** Over the weights' columns, once: what each says, in the person's unit. */
+function WeightsHeading(): React.JSX.Element {
+  const unit = fieldFor('weight', useWeightUnit()).unit()
+  return (
+    <Stack direction="row" gap="label">
+      <Stack grow />
+      {['From', 'Step', 'To'].map((label) => (
+        <Stack key={label} grow>
+          <Text variant="label" tone="muted" align="center">
+            {`${label} ${unit}`}
+          </Text>
+        </Stack>
       ))}
     </Stack>
   )
@@ -176,12 +213,11 @@ function Weights({
   readonly weights: TypedWeights
   readonly onChange: (weights: TypedWeights) => void
 }): React.JSX.Element {
-  const unit = fieldFor('weight', useWeightUnit()).unit()
-  const field = (key: keyof TypedWeights, label: string) => (
+  const field = (key: keyof TypedWeights) => (
     <Stack grow>
       <DimensionInput
         dimension="weight"
-        label={`${label} ${unit}`}
+        label={null}
         value={weights[key]}
         onChange={(value) => {
           onChange({ ...weights, [key]: value })
@@ -191,13 +227,13 @@ function Weights({
     </Stack>
   )
   return (
-    <Stack gap="tight" testID={`weights-${slug}`}>
-      <Text variant="caption">{name}</Text>
-      <Stack direction="row" gap="label">
-        {field('minG', 'From')}
-        {field('stepG', 'Step')}
-        {field('maxG', 'To')}
+    <Stack direction="row" gap="label" align="center" testID={`weights-${slug}`}>
+      <Stack grow>
+        <Text>{name}</Text>
       </Stack>
+      {field('minG')}
+      {field('stepG')}
+      {field('maxG')}
     </Stack>
   )
 }
