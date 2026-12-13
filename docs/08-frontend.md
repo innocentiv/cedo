@@ -65,7 +65,7 @@ src/ui/art/                  the design's art, compiled from assets/design/ (*.g
                              what draws it: art.tsx, icon.tsx, area-tile.tsx, area-mix.tsx,
                              body-map.tsx, muscle-bars.tsx, muscle-shares.tsx, mark.tsx,
                              week-day.tsx, brand.tsx, thumbnail.tsx, meter.tsx (how much against the
-                             most), progress-trend.tsx (an exercise's bars)
+                             most), progress-trend.tsx (an exercise's bars), avatar.tsx
 src/ui/layout/               screen, header, stack, columns, card, well, area-block, section, sheet, the shell (shell, dock,
                              sidebar), and the states
                              that are not content: loaded, feedback, error-boundary
@@ -185,6 +185,7 @@ on:
 | `Screen` `columns` | a screen whose whole body is two columns — `{ main, side, narrow? }`, or `{ main, pane, narrow?, chosen? }`: on a desktop side by side under the title, each its own scroll, so a pane stays beside whatever the other is scrolled to (#50); on a phone the main then the side in one scroll, but never a pane — a phone opens what it holds elsewhere, a screen of its own or a sheet, so a screen does not branch on the layout to leave it out. Either `null`: the main alone. `chosen` is what the pane shows when it is one thing chosen — another opens at the pane's top. `children` still render: the sheets the screen opens |
 | `Columns` | two columns that are a part of a page, not the whole of it — a review, with more above and below it: one column on a phone, side by side on a desktop, both in the page's one scroll. The side the narrow one, or the main when it is a list leading to the side. A screen whose body is the two columns uses `Screen` `columns` instead |
 | `Thumbnail` | a picture of a movement: a video's thumbnail, an uploaded image |
+| `Avatar` | someone, before their name: their initial in a disc — who is signed in, an athlete in a list |
 | `AreaTile` | an exercise's identity: its body area's glyph in ink on the area's colour, sized for where it is drawn — `page`, `card`, `row`, `chip` (ADR-0033) |
 | `AreaMix`, `AreaLegend` | what a day or a plan trains, by body area: a bar of the contract's `areaMix`, and its legend of dots, names and shares |
 | `AreaBlock` | the session's block: its header and the exercise in focus on the area's colour, in ink — the card's neutral ground when nothing is in focus. On a phone it bleeds to the edges and scrolls with the page |

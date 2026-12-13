@@ -152,6 +152,7 @@ screen uses it. Only these style (ADR-0034); `test/ui-style.test.ts` holds it.
 | `TopHeader`, `PushedHeader` | `title`, `action`; `onBack` | a tab's top screen; a screen pushed onto it |
 | `Dock`, `DockTab`, `StartButton` | `shown`, `start`; `label`, `icon`, `isFocused`; `label`, `clock`, `shape` (dock, wide) | the phone's shell |
 | `Sidebar`, `SideTab`, `SidebarName`, `SidebarAccount` | `head`, `start`, `foot`, `shown` | the shell from 768 up |
+| `Avatar` | `name` | someone before their name: the account at the sidebar's foot, an athlete's row |
 | `AreaTile`, `AreaMix`, `BodyMap`, `Icon` | `area` / `shares` / `loads`, `size`; an `Icon`'s `said`, where the glyph alone says it | the art (ADR-0033, ADR-0035) |
 
 ## Navigation

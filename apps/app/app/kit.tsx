@@ -3,6 +3,7 @@ import {
   AreaLegend,
   AreaMix,
   AreaTile,
+  Avatar,
   BodyMap,
   Button,
   Card,
@@ -203,6 +204,13 @@ function Rows(): React.JSX.Element {
               '18 sets',
               { text: '3 personal bests', icon: 'personal-best', tone: 'best' },
             ]}
+            opens
+            onPress={NOTHING}
+          />
+          <Row
+            lead={<Avatar name="Sam Rivera" />}
+            title="Sam Rivera"
+            meta={['@sam', { text: 'Northside Barbell Club', icon: 'groups' }]}
             opens
             onPress={NOTHING}
           />

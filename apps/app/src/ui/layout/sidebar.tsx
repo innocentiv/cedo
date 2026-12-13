@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BrandHeading } from '../art/brand.tsx'
+import { Avatar } from '../art/avatar.tsx'
 import { Icon } from '../art/icon.tsx'
 import { Text } from '../text.tsx'
-import { AVATAR, SIDEBAR, color, gap, radius, space, stroke } from '../tokens.ts'
+import { SIDEBAR, color, gap, radius, space, stroke } from '../tokens.ts'
 import type { TabProps } from './shell.tsx'
 
 /**
@@ -104,9 +105,7 @@ export function SidebarAccount({
         testID="sidebar-account"
         style={styles.who}
       >
-        <View style={styles.avatar}>
-          <Text variant="initial">{name.charAt(0).toUpperCase()}</Text>
-        </View>
+        <Avatar name={name} />
         <View style={styles.names}>
           <Text variant="label" numberOfLines={1}>
             {name}
@@ -144,14 +143,6 @@ const styles = StyleSheet.create({
   account: { gap: gap.group },
   rule: { height: stroke.hairline, backgroundColor: color.border },
   who: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.sm },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   names: { flex: 1, minWidth: 0 },
   unshown: { display: 'none' },
 })
