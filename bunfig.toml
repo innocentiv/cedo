@@ -8,7 +8,10 @@ exact = true
 # standing one. See docs/02-conventions.md, "Dependencies".
 # Seven days, in seconds.
 minimumReleaseAge = 604800
-minimumReleaseAgeExcludes = []
+# elysia rc.13, and the memoirist it pins, were taken at five and six days old on 2026-12-30, by
+# the owner's decision: rc.12 fixed guards that could be skipped. Both come out on 2027-01-01, when
+# they are a week old.
+minimumReleaseAgeExcludes = ["elysia@2.0.0-rc.13", "memoirist@1.2.5"]
 
 [test]
 # No coverageThreshold: under one, a run below it exits 1 with no message while its summary says
