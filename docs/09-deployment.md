@@ -46,7 +46,7 @@ Each line does something the others do not:
   (`build:` in `docker-compose.yml`, no published `image:`), so only the Postgres image would be
   pulled. Rebuilding is what delivers new code, migrations and library entries.
 - `up --build` without `--pull` rebuilds on the base images already cached, so the floating tags
-  (`oven/bun:1.4-alpine`, `caddy:2-alpine`) would never deliver their security patches. `build
+  (`oven/bun:1.5-alpine`, `caddy:2-alpine`) would never deliver their security patches. `build
   --pull` re-resolves them.
 - A Postgres **minor** release is a restart; a **major** one (18 → 19) is a dump and restore, and
   is a deliberate change to the image tag, never something `pull` does on its own.
@@ -229,8 +229,8 @@ the frontend's Expo tree, which is hundreds of megabytes it has no use for.
 
 | Image | Base | Size |
 | --- | --- | --- |
-| `cedo-api` | `oven/bun:1.4-alpine` | ~152 MB |
-| `cedo-web` | `caddy:2-alpine` | ~63 MB |
+| `cedo-api` | `oven/bun:1.5-alpine` | ~219 MB |
+| `cedo-web` | `caddy:2-alpine` | ~66 MB |
 
 One trap worth knowing: Bun workspaces put a `node_modules` symlink directory **inside each member**
 as well as in the root store. Copying only `/app/node_modules` produced a container that started and

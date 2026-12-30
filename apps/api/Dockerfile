@@ -3,7 +3,7 @@
 # The API. Built from the repository ROOT, because it depends on `packages/contract` through the
 # Bun workspace — the two are one install. See docs/09-deployment.md.
 
-FROM oven/bun:1.4-alpine AS deps
+FROM oven/bun:1.5-alpine AS deps
 WORKDIR /app
 # Only the manifests, so a source-only change does not reinstall anything.
 COPY package.json bun.lock bunfig.toml ./
@@ -15,7 +15,7 @@ COPY apps/app/package.json apps/app/
 # megabytes the API has no use for.
 RUN bun install --frozen-lockfile --production --filter '@cedo/api' --filter '@cedo/contract'
 
-FROM oven/bun:1.4-alpine AS runtime
+FROM oven/bun:1.5-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 

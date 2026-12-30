@@ -49,7 +49,7 @@ offline use. Details are in [docs/09-deployment.md](docs/09-deployment.md#instal
 
 | | Why | Check |
 | --- | --- | --- |
-| **[Bun](https://bun.sh) 1.4+** | runtime, package manager, test runner, bundler | `bun --version` |
+| **[Bun](https://bun.sh) 1.5+** | runtime, package manager, test runner, bundler | `bun --version` |
 | **Docker** with compose v2 | Postgres, nothing else | `docker compose version` |
 | **git** | cloning, and fetching the agent skills | `git --version` |
 

@@ -3,7 +3,7 @@
 # The web app: a static export served by Caddy, which also proxies /api. Built from the repository
 # ROOT — it depends on `packages/contract` through the Bun workspace. See docs/09-deployment.md.
 
-FROM oven/bun:1.4-alpine AS build
+FROM oven/bun:1.5-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 COPY packages/contract/package.json packages/contract/
