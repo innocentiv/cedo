@@ -13,6 +13,7 @@
  * The same script whoever runs it, a contributor or an agent, so no two setups drift. The
  * `.claude/skills/setup` skill only runs it and helps when a step fails.
  */
+import { childEnv } from './child-env.ts'
 import { type SkillInstall, installsFromLock, skillsAddCommand } from './skills-lock.ts'
 
 interface Step {
@@ -32,19 +33,12 @@ function fail(what: string, hint: string, code = 1): never {
   process.exit(code)
 }
 
-/**
- * Bun loaded `.env` into this process, so a child handed all of it would inherit
- * NODE_ENV=development as if the shell had exported it, and a `bun test` would keep it. Each child
- * loads `.env` itself; it gets everything else.
- */
-const { NODE_ENV: _loadedFromDotEnv, ...inherited } = process.env
-
 async function run(step: Step): Promise<void> {
   console.log(`\n▸ ${step.title}`)
   const child = Bun.spawn([...step.command], {
     stdout: 'inherit',
     stderr: 'inherit',
-    env: { ...inherited, ...step.env },
+    env: { ...childEnv, ...step.env },
   })
   const code = await child.exited
   if (code !== 0) fail(`${step.title} failed (exit ${code})`, step.hint, code)

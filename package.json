@@ -13,8 +13,8 @@
     "release": "bun run scripts/release.ts",
     "dev:api": "bun --watch apps/api/src/index.ts",
     "dev:app": "cd apps/app && ./node_modules/.bin/expo start --web",
-    "check": "bun run scripts/check.ts",
-    "gate": "bun run check && bun run e2e && bun run perf",
+    "check": "bun run --no-orphans scripts/check.ts",
+    "check:all": "bun run check && bun run e2e && bun run perf",
     "test": "bun test --parallel --coverage --coverage-reporter=lcov --coverage-dir=.artifacts/coverage && bun run scripts/coverage.ts",
     "test:changed": "bun test --changed",
     "db:up": "docker compose up -d --wait db && docker compose -f docker-compose.test.yml up -d --wait",
@@ -44,7 +44,7 @@
     "deadcode": "knip && knip --production --include files,dependencies || (echo 'Dead code, listed above. An unused export: drop its export, or delete it if nothing uses it. An unused file or dependency: delete it, or give knip.jsonc the entry it cannot see, with the reason. See docs/10-testing.md, Guards over the whole repository.' >&2 && exit 1)",
     "docs:links": "bun run scripts/check-doc-links.ts",
     "build:app": "cd apps/app && bun run export",
-    "check:ci": "bun run scripts/check.ts --ci"
+    "check:ci": "bun run --no-orphans scripts/check.ts --ci"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

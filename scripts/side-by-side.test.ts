@@ -31,6 +31,14 @@ test('a part killed by a signal has failed', async () => {
   expect(failed).toEqual(['killed'])
 })
 
+test('what a part tells is said though it passed: a test skipped is not missed', async () => {
+  const { said } = await run({
+    ...part('tests', `console.error(' 12 pass\\n 3 skip\\nnoise'); console.log('covered')`),
+    tells: /^ *\d+ (?:pass|skip)$/u,
+  })
+  expect(said).toMatch(/^✓ tests [\d,]+ ms {2}12 pass, 3 skip, covered$/u)
+})
+
 test('one that passed is a line, with the last thing it said', async () => {
   const { failed, said } = await run(
     part('passes', `console.log('noise'); console.log('12 files')`),

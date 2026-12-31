@@ -19,7 +19,12 @@ test('outside the suite, a password and the decoy are hashed at full cost', asyn
     stdout: 'pipe',
     stderr: 'pipe',
   })
-  const [code, stdout] = await Promise.all([child.exited, new Response(child.stdout).text()])
+  const [code, stdout, stderr] = await Promise.all([
+    child.exited,
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+  ])
+  expect(stderr).toBe('')
   const hashes = stdout.trim().split('\n')
   expect(hashes.map((hash) => hash.slice(0, FULL_COST.length))).toEqual([FULL_COST, FULL_COST])
   expect(code).toBe(0)

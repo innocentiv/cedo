@@ -84,7 +84,7 @@ Treat everything here as public: the code, its history, issues and comments. Two
 | --- | --- |
 | `bun run setup` | Fresh clone → a passing gate: dependencies, `.env`, databases, agent skills. Safe to re-run. |
 | `bun run check` | The gate. Run after every feature. Its parts run side by side; each is a script of its own to run while fixing it. |
-| `bun run gate` | Everything: `check`, then `e2e`, then `perf`. Before handing a branch over. |
+| `bun run check:all` | Everything: `check`, then `e2e`, then `perf`. Before handing a branch over. |
 | `bun run test:changed` | Inner loop — only tests affected by your diff. |
 | `bun run deadcode` | knip: unused exports, files and dependencies. Part of the gate. |
 | `bun run db:reset` | Empty volume → migrate → seed, in one command. |
@@ -184,10 +184,10 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
   evaluated in the page. And a journey drives screens, never elements: test ids live in
   `e2e/screens/`, and `journeys.test.ts` fails on one named in a journey.
 - **A journey that fails one run in twenty has found something.** Four did when journeys first ran
-  side by side: two were the app's (a sound closed while starting, a button that moved as a save
-  landed), and none was fixed by waiting longer. Prove the mechanism — hold an answer back, measure
-  the button — since hammering one journey sixty times passed with the race still in it. A
-  busy machine finds them; a quiet one hides them.
+  side by side. Each had a cause to fix, and none needed a longer timeout: two were the app's (a
+  sound closed while starting, a button that moved as a save landed). Prove the mechanism, by holding
+  an answer back or measuring the button: one journey hammered sixty times passed with its race still
+  in it. A busy machine finds them; a quiet one hides them.
 - **A server timestamp read by the device's clock is skewed.** Postgres here runs in Docker's VM,
   whose clock ran ahead of the browser's: a 5-second rest first counted down from 0:06. Anything
   timed from `logged_at` clamps where it can — `restLeft` never exceeds the rest — and a server
