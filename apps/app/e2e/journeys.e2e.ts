@@ -3679,7 +3679,8 @@ test(
   E2E_TIMEOUT_MS,
 )
 
-test(
+// Alone: while sign-up is closed, no other journey can register.
+test.serial(
   'a curator closes sign-up from Settings, and the front door stops offering an account (#71)',
   async () => {
     await withApp('sign-up-closed', async (page) => {
@@ -3699,7 +3700,7 @@ test(
         await app.auth.stopsOfferingSignUp()
         await page.screenshot('sign-up-closed-login')
       } finally {
-        // The e2e database is the whole run's: every other journey registers, and none expects
+        // The e2e database is the whole run's: the journeys after it register, and none expects
         // another curator in the library.
         await mine.instance.update({ signUp: 'open' })
         await makeCurator(curator, false)

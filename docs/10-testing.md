@@ -278,6 +278,15 @@ than a cap (`Quiet` in `e2e/harness.ts`). Before leaving a page it waits for wha
 reads, since navigating aborts it and the shim reports it as a failed request. Those waits were
 sleeps of 700, 250 and 120 ms, and 563 of the suite's 610 seconds.
 
+**Eight journeys run at once**, in one process against one API: each signs up people of its own, and
+almost all of its time is waiting. What a journey may not do beside others is change the instance
+itself. The one that closes sign-up is `test.serial`, and `e2e/journeys.test.ts` fails on another
+that is not. More than eight at once is no faster, and slow enough that waits run out.
+
+A journey that fails one run in twenty has found something: read what was on screen before reaching
+for a longer wait. Running side by side found three, all there before: a sound closed while it was
+starting, a button that moved as a save landed, and a site sharing its port with another program.
+
 A journey drives the app through **screen drivers** (`apps/app/e2e/screens/`, gathered by
 `screens(page)`): a driver per screen, grouped by area, each owning that screen's test ids and
 waits, so a journey says what a person does — `app.session.entry(0).log()` — and asserts what they
