@@ -186,8 +186,8 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
 - **A journey that fails one run in twenty has found something.** Four did when journeys first ran
   side by side: two were the app's (a sound closed while starting, a button that moved as a save
   landed), and none was fixed by waiting longer. Prove the mechanism — hold an answer back, measure
-  the button — since hammering one journey sixty times passed with the race still in it. And give a
-  click a busy machine: what a test does in the gap between two reads is where they hide.
+  the button — since hammering one journey sixty times passed with the race still in it. A
+  busy machine finds them; a quiet one hides them.
 - **A server timestamp read by the device's clock is skewed.** Postgres here runs in Docker's VM,
   whose clock ran ahead of the browser's: a 5-second rest first counted down from 0:06. Anything
   timed from `logged_at` clamps where it can — `restLeft` never exceeds the rest — and a server

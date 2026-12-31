@@ -297,8 +297,9 @@ itself. The one that closes sign-up is `test.serial`, and `e2e/journeys.test.ts`
 that is not. More than eight at once is no faster, and slow enough that waits run out.
 
 A journey that fails one run in twenty has found something: read what was on screen before reaching
-for a longer wait. Running side by side found three, all there before: a sound closed while it was
-starting, a button that moved as a save landed, and a site sharing its port with another program.
+for a longer wait. Running side by side found four, all there before: a sound closed while it was
+starting, a button that moved as a save landed, a site sharing its port with another program, and a
+credential revoked while the page was still reading with it.
 
 A journey drives the app through **screen drivers** (`apps/app/e2e/screens/`, gathered by
 `screens(page)`): a driver per screen, grouped by area, each owning that screen's test ids and
