@@ -165,6 +165,17 @@ async function replanned(p: Plan, weightG: number, progression: unknown = DOUBLE
 }
 
 /** Resets are derived, never written (ADR-0026): an edit leaves every step where it is. */
+/** A set can be failed outright, and then it is what held the rule: the hold must be able to say so. */
+test('a set of no reps holds the target, and what is asked next can still be read', async () => {
+  const p = await planned()
+  await trained(p, 0)
+  expect(await shown(p)).toMatchObject({
+    target: { reps: 8, weightG: 55_000 },
+    held: { reason: 'targets', set: 1, did: { reps: 0 }, asked: { reps: 8 } },
+  })
+  expect(await asked(p)).toMatchObject({ held: { did: { reps: 0 } } })
+})
+
 describe('a plan edit restarts a target — reversibly', () => {
   test('a typo fixed before anyone trains loses nothing', async () => {
     const p = await planned()

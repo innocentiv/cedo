@@ -1,5 +1,14 @@
 import { z } from 'zod'
-import { TargetDistanceMm, TargetDurationS, TargetReps, TargetWeightG } from './measurement.ts'
+import {
+  LoggedDistanceMm,
+  LoggedDurationS,
+  LoggedReps,
+  LoggedWeightG,
+  TargetDistanceMm,
+  TargetDurationS,
+  TargetReps,
+  TargetWeightG,
+} from './measurement.ts'
 import { Reserve } from './rpe.ts'
 import { PLAN_WORDS } from './plan-words.ts'
 
@@ -121,6 +130,18 @@ export const NO_TARGET: SetTarget = {
 }
 
 /**
+ * What a set did, as a hold names it: a target's dimensions, but of what was LOGGED, which may be
+ * zero — a set that got no reps is still a set that happened, and the likeliest one to hold a rule.
+ */
+const SetDid = z.object({
+  reps: LoggedReps.nullable(),
+  weightG: LoggedWeightG.nullable(),
+  reserve: Reserve.nullable(),
+  durationS: LoggedDurationS.nullable(),
+  distanceMm: LoggedDistanceMm.nullable(),
+})
+
+/**
  * Why a rule held a prescription (#45) — the glossary's "Held" — named by the working set that held
  * it (ADR-0026), counted from 1, so it reads as the logger says it ("held: set 3 did 7 of 10"):
  * short of its `targets`, the first set that was, with what it `did` (null: not done) and what it
@@ -133,7 +154,7 @@ export const Held = z.discriminatedUnion('reason', [
   z.object({
     reason: z.literal('targets'),
     set: z.int().positive(),
-    did: SetTarget.nullable(),
+    did: SetDid.nullable(),
     asked: SetTarget,
   }),
   z.object({
