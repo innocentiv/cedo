@@ -16,6 +16,9 @@ import { join } from 'node:path'
  * Injected into the served HTML rather than shipped in the app bundle: there is no
  * `addInitScript` hook, and injecting after navigation with `evaluate` would miss everything thrown
  * during the initial render — the errors most worth catching. See docs/adr/0017.
+ *
+ * It also counts the requests in flight, which is how the harness knows a page has settled
+ * (`settled` in harness.ts).
  */
 const CAPTURE_SHIM = `<script>
 (function () {
@@ -33,8 +36,13 @@ const CAPTURE_SHIM = `<script>
     console.error('[rejection]', describe(e.reason));
   });
   var fetchOriginal = window.fetch;
+  window.__inFlight = 0;
+  function landed() { window.__inFlight -= 1; }
   window.fetch = function () {
-    return fetchOriginal.apply(this, arguments).catch(function (err) {
+    window.__inFlight += 1;
+    var answer = fetchOriginal.apply(this, arguments);
+    answer.then(landed, landed);
+    return answer.catch(function (err) {
       console.error('[network]', String(err && err.message ? err.message : err));
       throw err;
     });

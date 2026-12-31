@@ -186,6 +186,66 @@ export async function makeCurator(username: string, curates = true): Promise<voi
 /** How long a wait may take before it fails, unless it says otherwise. */
 const WAIT_MS = 8000
 
+/** Between two reads of a wait: often enough that a wait costs what it waits for. */
+const POLL_MS = 25
+
+/**
+ * How long a page is given to go quiet, and how long quiet has to last: no request in flight for
+ * `quietMs`, which covers the render after an answer and the request that render makes. It goes on
+ * after `capMs` whatever is still in flight, since a journey may be holding an answer back; what it
+ * asserts next has its own wait.
+ *
+ * These were fixed sleeps of the caps, and 92% of the suite's ten minutes. Each is still the
+ * longest it can take, so a slow machine waits as it did.
+ */
+interface Quiet {
+  readonly quietMs: number
+  readonly capMs: number
+}
+/** The router hydrates and the first queries resolve; there is no load event for that. */
+const AFTER_NAVIGATING: Quiet = { quietMs: 100, capMs: 700 }
+const AFTER_A_CLICK: Quiet = { quietMs: 50, capMs: 250 }
+/**
+ * Leaving a page aborts what it is still reading, and the shim rightly reports each as a failed
+ * request. Not a sleep that got shorter: nothing waited here, and a slow sign-up failed on it.
+ */
+const BEFORE_LEAVING: Quiet = { quietMs: 25, capMs: 3000 }
+
+/** Resolves in the page once it is quiet (`Quiet`), counted by the shim in `server.ts`. */
+const settled = ({ quietMs, capMs }: Quiet): string => `new Promise((done) => {
+  const start = performance.now()
+  let busy = start
+  const look = () => {
+    const now = performance.now()
+    if (window.__inFlight > 0) busy = now
+    if (now - busy >= ${quietMs} || now - start >= ${capMs}) done(true)
+    else setTimeout(look, 8)
+  }
+  look()
+})`
+
+/**
+ * Scrolls to an element, and resolves once it has stopped moving: in the same place on three looks
+ * running, or after a second. A sheet sliding in carries its buttons with it.
+ */
+const revealed = (css: string): string => `new Promise((done) => {
+  const target = document.querySelector(${JSON.stringify(css)})
+  if (target === null) return done(false)
+  target.scrollIntoView({ block: 'center' })
+  const start = performance.now()
+  let last = ''
+  let still = 0
+  const look = () => {
+    const { x, y, width, height } = target.getBoundingClientRect()
+    const at = [x, y, width, height].join()
+    still = at === last ? still + 1 : 0
+    last = at
+    if (still >= 2 || performance.now() - start >= 1000) done(true)
+    else setTimeout(look, 8)
+  }
+  look()
+})`
+
 /** A wait that ran out — told apart so a caller rewraps only that, never an error from the read. */
 class WaitTimeout extends Error {}
 
@@ -218,7 +278,7 @@ async function until<T>(
       throw new WaitTimeout(`Still waiting after ${withinMs}ms; last saw ${JSON.stringify(value)}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- polling: each read must follow the last.
-    await Bun.sleep(100)
+    await Bun.sleep(POLL_MS)
   }
 }
 
@@ -374,22 +434,26 @@ function makePage(view: Bun.WebView, site: StaticServer, errors: string[]): Page
    * rather than on anything about the app.
    */
   const reveal = async (css: string): Promise<void> => {
-    await view.evaluate(
-      `document.querySelector(${quote(css)})?.scrollIntoView({ block: 'center' })`,
-    )
-    await Bun.sleep(120)
+    await view.evaluate(revealed(css))
   }
+
+  const settle = async (quiet: Quiet): Promise<void> => {
+    await view.evaluate(settled(quiet))
+  }
+
+  let opened = false
 
   const page: Page = {
     goto: async (path) => {
+      if (opened) await settle(BEFORE_LEAVING)
+      opened = true
       await view.navigate(`${siteUrl}${path}`)
-      // The router hydrates and the first queries resolve; there is no load event for that.
-      await Bun.sleep(700)
+      await settle(AFTER_NAVIGATING)
     },
     click: async (css) => {
       await reveal(css)
       await view.click(css)
-      await Bun.sleep(250)
+      await settle(AFTER_A_CLICK)
     },
     type: async (text) => {
       await view.type(text)

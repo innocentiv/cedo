@@ -272,6 +272,12 @@ the test process with the app's own client: `page.client()` to act as the page's
 finished when it returns. Never a `fetch` evaluated inside the page: untyped, ids spliced into
 strings, and easily fired without being awaited.
 
+The harness never sleeps a fixed time either. After opening a page or clicking, it waits until the
+page is **quiet**: no request in flight for a moment, counted by the capture shim, and never longer
+than a cap (`Quiet` in `e2e/harness.ts`). Before leaving a page it waits for what that page still
+reads, since navigating aborts it and the shim reports it as a failed request. Those waits were
+sleeps of 700, 250 and 120 ms, and 563 of the suite's 610 seconds.
+
 A journey drives the app through **screen drivers** (`apps/app/e2e/screens/`, gathered by
 `screens(page)`): a driver per screen, grouped by area, each owning that screen's test ids and
 waits, so a journey says what a person does — `app.session.entry(0).log()` — and asserts what they

@@ -61,6 +61,26 @@ test(
 )
 
 test(
+  'leaving a page waits for what it is still reading',
+  async () => {
+    // Navigating aborts a request in flight, and the shim reports it: a run failed for nothing the
+    // app did. The answer is held well past the quiet asked for, so only the count can say wait.
+    await withApp('harness-leaves-quietly', async (page) => {
+      await page.goto('/login')
+      let left: Promise<void> | undefined
+      await page.holdingNextAnswer(/health/u, async () => {
+        await page.evaluate(`void fetch('/api/health').then((r) => r.text())`)
+        left = page.goto('/register')
+        await Bun.sleep(400)
+      })
+      await left
+      expect(page.errors).toEqual([])
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
   'a read that fails fails the run, though the screen only shows a notice',
   async () => {
     // A screen renders a failed query as an inline notice, and TanStack Query logs nothing, so the
