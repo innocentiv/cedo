@@ -1502,6 +1502,60 @@ test(
   E2E_TIMEOUT_MS,
 )
 
+test(
+  'a backup is brought into another account, once its person has seen what it adds',
+  async () => {
+    await withApp('your-import', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('from'))
+      await trainedOnce(page)
+      const theirs = await page.client()
+      await theirs.workouts.create({ name: 'Autumn block', notes: null })
+      await theirs.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+      await theirs.auth.updateMe({ weightUnit: 'lb' })
+      await app.settings.openData()
+      await app.settings.tapExport('backup')
+      const [file] = await app.settings.savedFiles(1)
+      const backup = file?.text ?? ''
+      await app.settings.signOut()
+
+      await app.auth.register(unique('to'))
+      await app.settings.openData()
+      await app.settings.openImport()
+      expect(await app.settings.chooseBackup('Date,Workout')).toBe(
+        'That file is not a cedo backup.',
+      )
+      expect(await app.settings.chooseBackup(backup)).toBeNull()
+      const all = ['1 session', '1 workout', '1 exercise', '1 weigh-in', 'Your weight unit']
+      expect(await app.settings.importSays()).toMatchObject({ adds: all, keeps: [] })
+      await page.screenshot('your-import-preview')
+      await app.settings.importOnly('workouts', ['1 workout', '1 exercise'])
+      await app.settings.importOnly('everything', all)
+
+      await app.settings.cancelImport()
+      const mine = await page.client()
+      expect((await mine.workouts.list()).items).toEqual([])
+
+      await app.settings.chooseBackup(backup)
+      await app.settings.confirmImport()
+      expect((await app.settings.importSays()).adds).toEqual(all)
+      await page.screenshot('your-import-done')
+      expect((await mine.workouts.list()).items.map((w) => w.name)).toEqual(['Autumn block'])
+      expect((await mine.sessions.list()).items).toHaveLength(1)
+
+      // And once more changes nothing: it is all here.
+      await app.settings.chooseBackup(backup)
+      expect(await app.settings.importSays()).toMatchObject({
+        nothing: true,
+        adds: [],
+        keeps: ['1 session', '1 workout', '1 exercise', '1 weigh-in'],
+      })
+      await page.screenshot('your-import-nothing')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
 /**
  * An iPhone's home-screen app has no downloads, and shares a file only straight from a tap — which
  * the one that asked the server for it no longer is. So the file is made first, then saved.

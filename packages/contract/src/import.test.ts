@@ -3,9 +3,12 @@ import { BACKUP_VERSION } from './backup.ts'
 import v1 from './fixtures/backup-v1.json'
 import {
   type ImportSummary,
+  backupFromText,
+  backupTooLarge,
   damaged,
   importAdds,
   importKeeps,
+  importMadeOn,
   importWarnings,
   readBackup,
 } from './import.ts'
@@ -56,7 +59,27 @@ describe('a file is read', () => {
   })
 })
 
+describe('a chosen file is sent', () => {
+  test('unless it is larger than the API takes', () => {
+    expect(backupTooLarge(12 * 1024 * 1024)).toBeNull()
+    expect(backupTooLarge(12 * 1024 * 1024 + 1)).toBe(
+      'That file is too large to import: a backup can be up to 12 MB.',
+    )
+  })
+
+  test('unless it is not JSON: what else is wrong is the server’s to say', () => {
+    expect(backupFromText('{"hello":1}')).toEqual({ backup: { hello: 1 } })
+    expect(backupFromText('Date,Workout')).toEqual({ refused: 'That file is not a cedo backup.' })
+  })
+})
+
 describe('an import is said', () => {
+  test('by the day its backup was made', () => {
+    expect(importMadeOn({ ...NOTHING, madeAt: '2026-10-12T12:00:00.000Z' })).toBe(
+      'Made on Monday 12 October 2026',
+    )
+  })
+
   test('as what it adds, a line each, and nothing when it adds nothing', () => {
     expect(importAdds(NOTHING)).toEqual([])
     expect(
@@ -70,14 +93,14 @@ describe('an import is said', () => {
   })
 
   test('with what is there already', () => {
-    expect(importKeeps(NOTHING)).toBeNull()
+    expect(importKeeps(NOTHING)).toEqual([])
     expect(
       importKeeps({
         ...NOTHING,
         sessions: { added: 12, there: 3 },
         workouts: { added: 0, there: 1 },
       }),
-    ).toBe('3 sessions, 1 workout')
+    ).toEqual(['3 sessions', '1 workout'])
   })
 
   test('with what to know first', () => {

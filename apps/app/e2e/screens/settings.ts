@@ -49,7 +49,71 @@ const ON_A_HOME_SCREEN = `(() => {
 /** A card of "Your data": an export, or the backup. */
 type FileCard = ExportKind | 'backup'
 
+/**
+ * The next file chooser answers with this file. A WebView has none to drive, and answers one with
+ * `cancel` at once, so the input is handed its file in place of opening it.
+ */
+const pickNext = (name: string, text: string): string => `(() => {
+  const { click } = HTMLInputElement.prototype
+  HTMLInputElement.prototype.click = function () {
+    if (this.type !== 'file') { click.call(this); return }
+    HTMLInputElement.prototype.click = click
+    const picked = new DataTransfer()
+    picked.items.add(new File([${JSON.stringify(text)}], ${JSON.stringify(name)}, { type: 'application/json' }))
+    Object.defineProperty(this, 'files', { value: picked.files })
+    this.dispatchEvent(new Event('change'))
+  }
+})()`
+
+/** The lines of a card's part, or none when it is not shown. */
+const linesOf = async (page: Page, testID: string): Promise<readonly string[]> =>
+  (await page.evaluate(
+    `(document.querySelector('[data-testid="${testID}"]')?.innerText ?? '').split('\\n').map((s) => s.trim()).filter(Boolean)`,
+  )) as readonly string[]
+
 export const settings = (page: Page) => ({
+  /** From "Your data" to the import. */
+  openImport: async (): Promise<void> => {
+    await page.click('[data-testid="import-backup"]')
+    await page.waitFor('import-screen')
+  },
+  /** Chooses a file to import; answers with why it was refused, or null once it is previewed. */
+  chooseBackup: async (text: string, name = 'cedo-backup.json'): Promise<string | null> => {
+    await page.evaluate(pickNext(name, text))
+    await page.click('[data-testid="import-choose"]')
+    // The one before it goes as this one is read, so what is shown next is this one's.
+    await page.until(
+      async () => (await page.exists('import-preview')) || (await page.exists('import-error')),
+      (answered) => answered,
+    )
+    return (await page.exists('import-error')) ? await page.text('import-error') : null
+  },
+  /** What the card says an import would add, or added, and what is here already. */
+  importSays: async () => ({
+    adds: await linesOf(page, 'import-adds'),
+    keeps: await linesOf(page, 'import-keeps'),
+    warning: await page.exists('import-warning'),
+    nothing: await page.exists('import-nothing'),
+  }),
+  /** Everything or the workouts alone, and waits for what that would add. */
+  importOnly: async (contents: BackupContents, adds: readonly string[]): Promise<void> => {
+    await page.click(`[data-testid="import-choice-${contents}"]`)
+    await page.until(
+      async () => (await linesOf(page, 'import-adds')).join(),
+      (said) => said === adds.join(),
+    )
+  },
+  cancelImport: async (): Promise<void> => {
+    await page.click('[data-testid="import-cancel"]')
+    await page.until(
+      async () => await page.exists('import-preview'),
+      (shown) => !shown,
+    )
+  },
+  confirmImport: async (): Promise<void> => {
+    await page.click('[data-testid="import-confirm"]')
+    await page.waitFor('import-done')
+  },
   /** From the Settings tab to "Your data", its saved files caught — as a home-screen app's, if told. */
   openData: async ({ onAHomeScreen = false } = {}): Promise<void> => {
     await nav(page).tab('settings')

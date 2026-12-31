@@ -6,7 +6,16 @@ import {
   EXPORT_FORMAT_LABELS,
 } from '@cedo/contract'
 import { type MakeFile, useBackupFile, useExportFile } from '../../../src/api/exports.ts'
-import { Button, Card, Choice, FormError, Screen, Stack, Text } from '../../../src/ui/index.ts'
+import {
+  Button,
+  Card,
+  Choice,
+  FormError,
+  NavButton,
+  Screen,
+  Stack,
+  Text,
+} from '../../../src/ui/index.ts'
 import { useExport } from '../../../src/lib/use-export.ts'
 import { useGoBack } from '../../../src/lib/use-go-back.ts'
 
@@ -106,6 +115,17 @@ export default function YourData(): React.JSX.Element {
         action="Make a backup"
         holds={HOLDS}
       />
+      <Card
+        title="Import"
+        hint="Bring a backup into this account. It adds what you do not have, and shows you first."
+      >
+        <NavButton
+          title="Import a backup"
+          kind="secondary"
+          href="/settings/import"
+          testID="import-backup"
+        />
+      </Card>
     </Screen>
   )
 }

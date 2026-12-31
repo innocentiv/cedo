@@ -57,13 +57,13 @@ import {
   page,
 } from '@cedo/contract'
 import type { QueryInput, SendRequest } from './transport.ts'
+import { imports } from './import-client.ts'
 import { instance } from './instance-client.ts'
 
 /**
- * Every call the app can make (the instance's in `instance-client.ts`, which keeps this file under
- * its line limit), named after the route it hits and typed by the contract schema the API validates
- * against. Adding a method without a contract schema is not possible — the response
- * parser needs one, which is the point. See docs/adr/0015-no-eden-treaty.md.
+ * Every call the app can make, named after the route it hits and typed by the contract schema the
+ * API validates against: a method without one cannot be added, as the response parser needs it (see
+ * docs/adr/0015-no-eden-treaty.md). The instance's and an import's have files of their own.
  *
  * Built over a `SendRequest` rather than holding one, so the same table serves two adapters: the app's
  * own session (`api` in `http.ts`), and the e2e harness acting as any user it signs up — from the
@@ -280,6 +280,7 @@ export function createApi(request: SendRequest) {
   const v = verbs(request)
   return {
     auth: auth(v),
+    imports: imports(v),
     instance: instance(v),
     exercises: exercises(v),
     workouts: workouts(v),

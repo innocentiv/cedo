@@ -44,6 +44,8 @@ const LAYOUTS: Readonly<Record<string, Layout>> = {
   narrow: 'narrow',
 }
 const MAX_FRAMES = 6
+/** A whole backup of invented training: the contract's own fixture. */
+const BACKUP = join(import.meta.dir, '../../../packages/contract/src/fixtures/backup-v1.json')
 
 const args = Bun.argv.slice(2)
 /** The value after a flag, or nothing when it is not given. */
@@ -730,6 +732,11 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await settings(page).tapExport('training-log')
   await settings(page).exportSays('training-log', 'Save the file')
   await snap('17d-your-data-ready')
+  // Someone else's backup, seen for what it would add and put away.
+  await show(page, '/settings/import', 'import-screen')
+  await snap('17e-import')
+  await settings(page).chooseBackup(await Bun.file(BACKUP).text())
+  await snap('17f-import-preview')
 
   // A warm-up just logged has no rest after it: Undo beside Log, until the next set (#63).
   await logWarmup(page, world, sessionId)

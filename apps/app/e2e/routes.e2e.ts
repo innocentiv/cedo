@@ -34,6 +34,7 @@ const ROUTES: readonly (readonly [string, string])[] = [
   ['/settings/tokens', 'tokens-screen'],
   ['/settings/connect', 'connect-screen'],
   ['/settings/data', 'data-screen'],
+  ['/settings/import', 'import-screen'],
 ]
 
 // Started here rather than lazily inside the first test, so migrating and seeding is not charged

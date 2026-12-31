@@ -1,6 +1,6 @@
 # 0036 — Exports are for reading; a backup is what is imported, and importing only adds
 
-**Status:** Accepted (2026-12-31). The two exports and the backup are built; the import is not yet.
+**Status:** Accepted (2026-12-31). Built.
 
 ## Context
 

@@ -768,6 +768,14 @@ opens the share sheet only straight from a tap (`savesOnATap`).
 A third card makes a **backup**: everything, or the workouts alone. It says under the choice what the
 file holds and what it does not, before it is made. All three are one `FileCard` over `useExport`.
 
+**Import a backup** (`/settings/import`) is a screen of its own, so what a backup would add is all there
+is to read. `pickFile` (`src/lib/pick-file.ts`) opens the browser's chooser, straight from the tap, or
+the system's natively. `useImport` (`src/lib/use-import.ts`) sends the file to be previewed, again for
+the workouts alone when that is chosen, and then to be imported. The words for what it adds, keeps
+and warns of are the contract's (`import.ts`). Only a file too large or not JSON is refused on the
+device; the rest is the server's to say, whose version may be later than the app's. Once imported,
+every read of anything a backup carries is refreshed, and the account when it was given a setting.
+
 ### The coach's view
 
 A coach is an editor of a group an athlete shares their training with (ADR-0021), and reads it —

@@ -63,7 +63,7 @@ export default function Settings(): React.JSX.Element {
             <Opens
               icon="export"
               title="Your data"
-              meta="Your training log as a spreadsheet"
+              meta="Spreadsheets, and backups to import"
               href="/settings/data"
               testID="your-data"
             />

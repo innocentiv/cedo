@@ -59,7 +59,7 @@ version published in the last week, are in `docs/02-conventions.md`, "Dependenci
 | `expo-constants` | app | A peer of `expo-router`. | [expo/expo](https://github.com/expo/expo) |
 | `expo-crypto` | app | Random values for a set's idempotency key; React Native has no `crypto` of its own (`src/lib/record-set.ts`). | [expo/expo](https://github.com/expo/expo) |
 | `expo-dev-client` | app | The iOS development build (#77). | [expo/expo](https://github.com/expo/expo) |
-| `expo-file-system` | app | Writes an exported file where the phone's share sheet can read it (`src/lib/save-file.ts`). | [expo/expo](https://github.com/expo/expo) |
+| `expo-file-system` | app | Writes an exported file where the phone's share sheet can read it (`src/lib/save-file.ts`), and opens a backup to import (`src/lib/pick-file.ts`). | [expo/expo](https://github.com/expo/expo) |
 | `expo-font` | app | Loads the two faces before the first screen draws. | [expo/expo](https://github.com/expo/expo) |
 | `expo-haptics` | app | A rest's end felt as well as heard (`src/lib/chime.ts`). | [expo/expo](https://github.com/expo/expo) |
 | `expo-image-picker` | app | A photo for an exercise (`src/lib/pick-image.ts`). | [expo/expo](https://github.com/expo/expo) |

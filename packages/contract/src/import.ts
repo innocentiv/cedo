@@ -1,12 +1,39 @@
 import { z } from 'zod'
 import { NOTES_PER_ATHLETE } from './athlete-note.ts'
 import { BACKUP_FORMAT, BACKUP_VERSION, Backup, BackupContents, LeftOut } from './backup.ts'
-import { counted } from './week.ts'
+import { counted, formatLongDay } from './week.ts'
+
+const BYTES_PER_MB = 1024 * 1024
+const NOT_A_BACKUP = 'That file is not a cedo backup.'
 
 /**
  * An import (GLOSSARY.md; ADR-0036): a backup brought into an account, its own or another. It only
  * adds, and it is previewed by the code that makes it, so what is promised is what is done.
  */
+
+/** As large a backup as the API takes, in bytes: its request limit, less what goes round the file. */
+const MAX_BACKUP_BYTES = 12 * BYTES_PER_MB
+
+/** Why a file cannot be sent at all, asked before it is read; null when it can. */
+export const backupTooLarge = (bytes: number): string | null =>
+  bytes > MAX_BACKUP_BYTES
+    ? `That file is too large to import: a backup can be up to ${String(MAX_BACKUP_BYTES / BYTES_PER_MB)} MB.`
+    : null
+
+/**
+ * A chosen file's text as an `ImportRequest`'s `backup`. Only whether it is JSON at all is said here:
+ * the rest is the server's to say, whose version may be later than the app's.
+ */
+export function backupFromText(
+  text: string,
+): { readonly backup: unknown } | { readonly refused: string } {
+  try {
+    const backup: unknown = JSON.parse(text)
+    return { backup }
+  } catch {
+    return { refused: NOT_A_BACKUP }
+  }
+}
 
 /**
  * `POST /import/preview`, and `POST /import` with the same body. The file goes as it is: whether it
@@ -25,7 +52,7 @@ export function readBackup(
   file: unknown,
 ): { readonly backup: Backup } | { readonly refused: string } {
   const head = Head.safeParse(file)
-  if (!head.success) return { refused: 'That file is not a cedo backup.' }
+  if (!head.success) return { refused: NOT_A_BACKUP }
   if (head.data.version > BACKUP_VERSION)
     return { refused: 'That backup was made by a newer cedo. Update this server, then import it.' }
   const read = Backup.safeParse(file)
@@ -85,12 +112,16 @@ export const importAdds = (summary: ImportSummary): string[] => [
   ...summary.settings.map((setting) => SETTING_WORDS[setting]),
 ]
 
-/** What is here already and stays as it is: `3 sessions, 1 workout`. Null when nothing is. */
-export function importKeeps(summary: ImportSummary): string | null {
-  const kept = TALLIES.flatMap(([kind, one]) =>
+/** What is here already and stays as it is: `3 sessions`, `1 workout`. */
+export const importKeeps = (summary: ImportSummary): string[] =>
+  TALLIES.flatMap(([kind, one]) =>
     summary[kind].there === 0 ? [] : [counted(summary[kind].there, one)],
   )
-  return kept.length === 0 ? null : kept.join(', ')
+
+/** Which backup it is: `Made on Monday 12 October 2026`, in the reader's time. */
+export function importMadeOn({ madeAt }: ImportSummary): string {
+  const at = new Date(madeAt)
+  return `Made on ${formatLongDay(at)} ${String(at.getFullYear())}`
 }
 
 /** What to know before importing, a sentence each. */
