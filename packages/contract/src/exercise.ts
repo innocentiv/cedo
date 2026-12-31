@@ -134,6 +134,9 @@ const exerciseFields = {
 
 const ExerciseFields = z.strictObject(exerciseFields)
 
+/** An exercise as it is described, without the media of the instance it is on: a backup's. */
+export const ExerciseDefinition = ExerciseFields.omit({ mediaIds: true })
+
 export const ExerciseCreate = ExerciseFields.superRefine((value, ctx) => {
   checkMuscles(value.muscles, ctx)
   checkMediaIds(value.mediaIds, ctx)

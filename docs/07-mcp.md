@@ -412,8 +412,8 @@ at every plan save; that is the price of a save that can drop half a plan.
 
 ### Nothing is exported
 
-The exports (ADR-0036) have no tool, the one exception to a route having its twin. They are files for
-a person's spreadsheet; an AI reads the same training through `training_review` and
+The exports and the backup (ADR-0036) have no tool, the one exception to a route having its twin. They
+are files for a person to keep; an AI reads the same training through `training_review` and
 `exercise_history`, sized for what it is asked, where a whole history in a reply would fill its
 context.
 

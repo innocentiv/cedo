@@ -233,6 +233,13 @@ only reads with no page — the training log is a whole history, in a fixed numb
 always the caller's own: there is no `/athletes/:id` twin. `modules/export/` turns each into a typed
 table (`table.ts`), written by `csv.ts` or `xlsx.ts`; a new export is a new table, not a new writer.
 
+`GET /export/backup` (`contents=everything` or `workouts`) is not one of them: it answers with the
+contract's `Backup`, one versioned JSON file to be imported again. `modules/export/backup.ts` makes it
+from rows each module reads for it — `getKept` of the ownable lifecycle, `workout/kept.ts`,
+`session/finished.ts`, `progression/every-step.ts` — with keys local to the file, never ids.
+**Anything new that is a person's own belongs in it**: change its shape and `BACKUP_VERSION` goes up,
+with a fixture of the new version beside the old.
+
 ## Slow-query privacy
 
 `pg_stat_statements` stores normalised statements (`$1` placeholders, never literal values), so the

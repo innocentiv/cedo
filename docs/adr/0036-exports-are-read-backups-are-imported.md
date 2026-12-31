@@ -1,6 +1,6 @@
 # 0036 — Exports are for reading; a backup is what is imported, and importing only adds
 
-**Status:** Accepted (2026-12-31). The two exports are built; the backup and the import are not yet.
+**Status:** Accepted (2026-12-31). The two exports and the backup are built; the import is not yet.
 
 ## Context
 
@@ -45,13 +45,16 @@ everything in the account. LiftLog's backup merges by id, and its CSV is kept ap
   the person. The same choice is offered when importing.
 - **Everything** is finished sessions with their sets, steps (those set by hand cannot be worked out
   again), athlete records, year of birth, equipment, weight unit, favourites, the person's own
-  workouts and exercises, and any shared one their training used that they can still see: they could
-  duplicate it today.
+  workouts and exercises, and any shared one their training used or they pinned that they can still
+  see: they could duplicate it today. Each says whether it was their own.
 - **References are keys local to the file**, never database ids. An id means nothing on another
   instance, belongs to someone else on this one, and must never be trusted.
 - **Nobody else is named.** A record says only whether the person wrote it themselves.
 - **`version` is a promise**: every later cedo imports every earlier version. A file of each version is
-  kept as a test fixture. A version newer than the server is refused, saying to update the server.
+  kept as a test fixture (`packages/contract/src/fixtures/`). The file is strict, so any field more is
+  a new version.
+- **What the account had and the file does not is counted in it** (`leftOut`): photos, and the sets and
+  plan entries of exercises out of reach. The import can then say so. A version newer than the server is refused, saying to update the server.
 
 ### Importing adds, and never replaces
 

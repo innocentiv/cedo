@@ -53,6 +53,14 @@ export async function recent(caller: Caller, query: RecentExercisesQuery): Promi
   return await hydrate(caller, seen.slice(0, query.limit))
 }
 
+/** The exercises of a person's backup (ADR-0036): theirs, what they pinned, and what it uses. */
+export async function kept(
+  caller: Caller,
+  which: Parameters<typeof exerciseLifecycle.getKept>[1],
+): Promise<Exercise[]> {
+  return await hydrate(caller, await exerciseLifecycle.getKept(caller, which))
+}
+
 /**
  * Into the caller's own group, or — `shared` — into the shared library, which only a curator may
  * write to. Decided here, not by whichever surface offers it, so none can forget the check: a

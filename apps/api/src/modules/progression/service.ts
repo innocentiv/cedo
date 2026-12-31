@@ -52,3 +52,4 @@ async function targetsIn(
  */
 export { setTargetByHand } from './by-hand.ts'
 export { type StepScope, retakeSteps } from './write-steps.ts'
+export { type EveryStep, everyStep } from './every-step.ts'

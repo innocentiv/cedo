@@ -392,6 +392,8 @@ const ROUTES: Record<string, Case> = {
     read: async () => await http('/export/training-log?format=csv'),
   },
   // Her own weigh-ins, notes and equipment, as above.
+  // Her sets of his exercise are counted as left out; his plan and exercise are gone from it.
+  'GET /export/backup': { named: true, read: async () => await http('/export/backup') },
   'GET /export/athlete-file': {
     named: false,
     read: async () => await http('/export/athlete-file?format=csv'),

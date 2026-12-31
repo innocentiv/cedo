@@ -1,14 +1,14 @@
 import { Elysia } from 'elysia'
-import { EXPORT_MIME, ExportQuery } from '@cedo/contract'
+import { BackupQuery, ExportQuery } from '@cedo/contract'
 import { authPlugin } from '../../plugins/auth.ts'
 import { own } from '../coaching/training.ts'
-import { type ExportedFile, exportAthleteFile, exportTrainingLog } from './service.ts'
+import { type ExportedFile, exportAthleteFile, exportBackup, exportTrainingLog } from './service.ts'
 
 /** Sent to be saved, and kept by nothing on the way: it is one person's own. */
-const saved = ({ name, format, bytes }: ExportedFile): Response =>
+const saved = ({ name, mime, bytes }: ExportedFile): Response =>
   new Response(bytes, {
     headers: {
-      'content-type': EXPORT_MIME[format],
+      'content-type': mime,
       'content-disposition': `attachment; filename="${name}"`,
       'cache-control': 'private, no-store',
     },
@@ -38,4 +38,12 @@ export const exportRoutes = new Elysia({ prefix: '/export', tags: ['export'] })
       },
     },
     async ({ caller, query }) => saved(await exportAthleteFile(own(caller), query)),
+  )
+  .get(
+    '/backup',
+    {
+      query: BackupQuery,
+      detail: { summary: 'Your training and workouts as one JSON file, to import again' },
+    },
+    async ({ caller, query }) => saved(await exportBackup(own(caller), query)),
   )

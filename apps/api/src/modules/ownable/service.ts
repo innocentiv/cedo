@@ -204,6 +204,28 @@ async function getMany<TFields extends SelectedFieldsFlat, TQuery extends Ownabl
   })
 }
 
+/**
+ * Everything of a kind that goes in a person's backup (ADR-0036), by name: their own, and — of what
+ * they can still see — what they pinned and what `used` names, read elsewhere.
+ */
+async function getKept<TFields extends SelectedFieldsFlat, TQuery extends OwnableQuery>(
+  kind: OwnableKind<TFields, TQuery>,
+  caller: Caller,
+  { pinned, used }: { readonly pinned: boolean; readonly used: ReadonlySet<string> },
+) {
+  const { relation, favourite, rows } = withFavourite(kind, caller)
+  const found = await rows
+    .where(
+      or(
+        eq(relation.ownerGroupId, caller.personalGroupId),
+        pinned ? isNotNull(favourite.targetId) : undefined,
+        used.size === 0 ? undefined : inArray(relation.id, [...used]),
+      ),
+    )
+    .orderBy(asc(relation.name), asc(relation.id))
+  return found.map((r) => ({ row: r.row, isFavourite: r.favourite !== null }))
+}
+
 /** Visibility, not editability — you may pin anything you can see. */
 async function markFavourite<TFields extends SelectedFieldsFlat, TQuery extends OwnableQuery>(
   kind: OwnableKind<TFields, TQuery>,
@@ -229,6 +251,10 @@ export function ownableLifecycle<TFields extends SelectedFieldsFlat, TQuery exte
     list: async (caller: Caller, query: TQuery) => await listPage(kind, caller, query),
     get: async (caller: Caller, id: string) => await getOne(kind, caller, id),
     getMany: async (caller: Caller, ids: readonly string[]) => await getMany(kind, caller, ids),
+    getKept: async (
+      caller: Caller,
+      which: { readonly pinned: boolean; readonly used: ReadonlySet<string> },
+    ) => await getKept(kind, caller, which),
     setFavourite: async (caller: Caller, id: string, favourite: boolean) => {
       await markFavourite(kind, caller, id, favourite)
     },

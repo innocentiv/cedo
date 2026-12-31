@@ -1,12 +1,16 @@
 import {
-  type ExportFormat,
+  BACKUP_MIME,
+  type BackupQuery,
+  EXPORT_MIME,
   type ExportKind,
   type ExportQuery,
+  backupFileName,
   exportFileName,
 } from '@cedo/contract'
 import type { Training } from '../coaching/training.ts'
 import { trainingLog } from '../session/training-log.ts'
 import { athleteFileSheets, athleteFileTable } from './athlete-file.ts'
+import { makeBackup } from './backup.ts'
 import { csvOf } from './csv.ts'
 import { readAthleteFile } from './read-athlete-file.ts'
 import { type ReaderTerms, type Table, clockIn, dayOf } from './table.ts'
@@ -21,7 +25,7 @@ import { xlsxOf } from './xlsx.ts'
 
 export interface ExportedFile {
   readonly name: string
-  readonly format: ExportFormat
+  readonly mime: string
   readonly bytes: Uint8Array<ArrayBuffer>
 }
 
@@ -33,7 +37,7 @@ function fileOf(
 ): ExportedFile {
   return {
     name: exportFileName(kind, format, dayOf(clockIn(timeZone)(new Date()))),
-    format,
+    mime: EXPORT_MIME[format],
     bytes: format === 'csv' ? csvOf(tables.csv()) : xlsxOf(tables.xlsx()),
   }
 }
@@ -66,4 +70,17 @@ export async function exportAthleteFile(
     csv: () => athleteFileTable(file, reader),
     xlsx: () => athleteFileSheets(file, reader),
   })
+}
+
+/** Their training and workouts as one file to import again: a backup, not for reading. */
+export async function exportBackup(
+  training: Training,
+  { contents }: BackupQuery,
+): Promise<ExportedFile> {
+  const backup = await makeBackup(training, contents)
+  return {
+    name: backupFileName(contents, backup.madeAt.slice(0, 10)),
+    mime: BACKUP_MIME,
+    bytes: new TextEncoder().encode(JSON.stringify(backup)),
+  }
 }
