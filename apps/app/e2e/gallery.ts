@@ -725,6 +725,7 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await show(page, '/settings/data', 'data-screen')
   await snap('17c-your-data')
   // On an iPhone's home screen, a file made waits for the tap that saves it.
+  await show(page, '/today', 'today-screen')
   await settings(page).openData({ onAHomeScreen: true })
   await settings(page).tapExport('training-log')
   await settings(page).exportSays('training-log', 'Save the file')
