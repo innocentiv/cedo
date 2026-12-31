@@ -765,6 +765,9 @@ CSV file. `useExport` (`src/lib/use-export.ts`) fetches it with the session's to
 sheet natively. On an iPhone's home screen the button makes the file, then becomes **Save the file**: iOS
 opens the share sheet only straight from a tap (`savesOnATap`).
 
+A third card makes a **backup**: everything, or the workouts alone. It says under the choice what the
+file holds and what it does not, before it is made. All three are one `FileCard` over `useExport`.
+
 ### The coach's view
 
 A coach is an editor of a group an athlete shares their training with (ADR-0021), and reads it —

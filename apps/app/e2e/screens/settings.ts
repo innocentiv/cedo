@@ -1,4 +1,4 @@
-import type { ExportFormat, ExportKind, SignUp } from '@cedo/contract'
+import type { BackupContents, ExportFormat, ExportKind, SignUp } from '@cedo/contract'
 import type { Page } from '../harness.ts'
 import { nav } from './nav.ts'
 
@@ -46,6 +46,9 @@ const ON_A_HOME_SCREEN = `(() => {
   })
 })()`
 
+/** A card of "Your data": an export, or the backup. */
+type FileCard = ExportKind | 'backup'
+
 export const settings = (page: Page) => ({
   /** From the Settings tab to "Your data", its saved files caught — as a home-screen app's, if told. */
   openData: async ({ onAHomeScreen = false } = {}): Promise<void> => {
@@ -57,13 +60,16 @@ export const settings = (page: Page) => ({
     if (onAHomeScreen) await page.evaluate(ON_A_HOME_SCREEN)
   },
   chooseExportFormat: async (kind: ExportKind, format: ExportFormat): Promise<void> => {
-    await page.click(`[data-testid="export-${kind}-format-${format}"]`)
+    await page.click(`[data-testid="export-${kind}-choice-${format}"]`)
   },
-  tapExport: async (kind: ExportKind): Promise<void> => {
+  chooseBackupContents: async (contents: BackupContents): Promise<void> => {
+    await page.click(`[data-testid="export-backup-choice-${contents}"]`)
+  },
+  tapExport: async (kind: FileCard): Promise<void> => {
     await page.click(`[data-testid="export-${kind}"]`)
   },
   /** Waits until an export's button says this. */
-  exportSays: async (kind: ExportKind, label: string): Promise<void> => {
+  exportSays: async (kind: FileCard, label: string): Promise<void> => {
     await page.until(
       async () => await page.text(`export-${kind}`),
       (said) => said === label,

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { z } from 'zod'
 import {
+  Backup,
   ExerciseCreate,
   LogSetInput,
   McpClientConfig,
@@ -1465,6 +1466,37 @@ test(
       await app.settings.tapExport('athlete-file')
       const about = (await app.settings.savedFiles(3))[2]
       expect(about?.text).toContain(`Weigh-in,${today},82.4,,You`)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
+  'a backup leaves as one file: everything, or the workouts alone with nothing about you',
+  async () => {
+    await withApp('your-backup', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      const mine = await page.client()
+      await mine.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+
+      await app.settings.openData()
+      await app.settings.tapExport('backup')
+      const [everything] = await app.settings.savedFiles(1)
+      const today = await page.calendarDay()
+      expect(everything).toMatchObject({ by: 'download', name: `cedo-backup-${today}.json` })
+      const all = Backup.parse(JSON.parse(everything?.text ?? ''))
+      expect(all.exercises.map((e) => e.name)).toEqual(['Squat, paused'])
+      expect(all.person?.sessions[0]?.sets).toMatchObject([{ weightG: kgToG(62.5), reps: 5 }])
+      expect(all.person?.weighIns).toMatchObject([{ day: today, weightG: 82_400 }])
+
+      await app.settings.chooseBackupContents('workouts')
+      await page.screenshot('your-data-workouts-only')
+      await app.settings.tapExport('backup')
+      const workouts = (await app.settings.savedFiles(2))[1]
+      expect(workouts?.name).toBe(`cedo-workouts-${today}.json`)
+      expect(Backup.parse(JSON.parse(workouts?.text ?? '')).person).toBeNull()
     })
   },
   E2E_TIMEOUT_MS,
