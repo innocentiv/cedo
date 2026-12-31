@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import type { User } from '@cedo/contract'
 import { type ApiClient, createApi } from '../src/api/client.ts'
 import { transport } from '../src/api/transport.ts'
-import { type StaticServer, serveExport } from './server.ts'
+import { LOOPBACK, type StaticServer, serveExport } from './server.ts'
 
 /**
  * The end-to-end harness. See docs/10-testing.md for what belongs here and what does not.
@@ -50,7 +50,7 @@ function childEnv(port?: number): Record<string, string> {
  * hardcoded port that collides with whatever else the machine is running.
  */
 async function freePort(): Promise<number> {
-  const probe = Bun.serve({ port: 0, fetch: () => new Response('') })
+  const probe = Bun.serve({ port: 0, hostname: LOOPBACK, fetch: () => new Response('') })
   // `port` is optional in the types because a unix-socket server has none; this one is TCP.
   const port = Number(probe.url.port)
   probe.stop(true)
@@ -131,7 +131,7 @@ export async function sharedApi(): Promise<ApiServer> {
       stdout: 'ignore',
       stderr: 'inherit',
     })
-    const url = `http://127.0.0.1:${port}`
+    const url = `http://${LOOPBACK}:${port}`
     await waitForHealth(url, server)
 
     return { url, stop: () => server.kill() }

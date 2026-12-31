@@ -50,6 +50,13 @@ const CAPTURE_SHIM = `<script>
 })();
 </script>`
 
+/**
+ * The one address the harness serves on and calls. Bun's default is every address, reached as
+ * `localhost`: it then takes a port another program holds on 127.0.0.1 alone, and once the site is
+ * cut that program answers for it, with a 404 where a journey expects silence.
+ */
+export const LOOPBACK = '127.0.0.1'
+
 export interface StaticServer {
   readonly url: string
   stop: () => void
@@ -84,6 +91,7 @@ export function serveExport(distDir: string, apiUrl: string, port = 0): StaticSe
   let holding: { readonly path: RegExp; readonly until: Promise<void> } | null = null
   const server = Bun.serve({
     port,
+    hostname: LOOPBACK,
     idleTimeout: 30,
     async fetch(request) {
       const url = new URL(request.url)
