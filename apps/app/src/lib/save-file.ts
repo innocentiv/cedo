@@ -1,4 +1,3 @@
-import { File as DeviceFile, Paths } from 'expo-file-system'
 import { Platform, Share } from 'react-native'
 import type { ExportedFile } from '../api/exports.ts'
 
@@ -43,10 +42,13 @@ function download(file: ExportedFile): void {
 
 /** Natively: written where the system can read it, offered in the share sheet, and not kept. */
 async function shareNatively(file: ExportedFile): Promise<void> {
+  // Here, not above: a native module is never reached on the web (docs/08-frontend.md).
+  const { File: DeviceFile, Paths } = await import('expo-file-system')
   const written = new DeviceFile(Paths.cache, file.name)
   written.create({ overwrite: true })
   try {
-    written.write(new Uint8Array(file.bytes))
+    // Waited for: asynchronous since SDK 58, and the sheet would offer a file still empty.
+    await written.write(new Uint8Array(file.bytes))
     await Share.share({ url: written.uri })
   } finally {
     written.delete()

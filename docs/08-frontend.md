@@ -760,9 +760,9 @@ says "Missing equipment" on its row, in a plan's outline, and on its page; a pla
 ### Your data
 
 **Settings → Your data** (ADR-0036): the training log, and what is kept about you, each as an Excel or
-CSV file. `exportFile` (`src/api/exports.ts`) fetches it with the session's token; `saveFile`
-(`src/lib/save-file.ts`) saves it as the device does — a download in a browser, the share sheet
-natively. On an iPhone's home screen the button makes the file, then becomes **Save the file**: iOS
+CSV file. `useExport` (`src/lib/use-export.ts`) fetches it with the session's token (`src/api/exports.ts`);
+`saveFile` (`src/lib/save-file.ts`) saves it as the device does — a download in a browser, the share
+sheet natively. On an iPhone's home screen the button makes the file, then becomes **Save the file**: iOS
 opens the share sheet only straight from a tap (`savesOnATap`).
 
 ### The coach's view

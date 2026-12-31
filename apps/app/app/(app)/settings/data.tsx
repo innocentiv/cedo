@@ -1,21 +1,11 @@
-import { useState } from 'react'
-import { EXPORT_FORMAT_LABELS, type ExportFormat, type ExportKind } from '@cedo/contract'
+import { EXPORT_FORMATS, EXPORT_FORMAT_LABELS, type ExportKind } from '@cedo/contract'
 import { Button, Card, Choice, FormError, Screen, Stack, Text } from '../../../src/ui/index.ts'
-import { type ExportedFile, exportFile } from '../../../src/api/exports.ts'
-import { saveFile, savesOnATap } from '../../../src/lib/save-file.ts'
+import { useExport } from '../../../src/lib/use-export.ts'
 import { useGoBack } from '../../../src/lib/use-go-back.ts'
-import { useSubmit } from '../../../src/lib/use-submit.ts'
 
-/** As offered: Excel first, which every spreadsheet opens right whatever its language. */
-const FORMATS = (['xlsx', 'csv'] as const satisfies readonly ExportFormat[]).map((value) => ({
-  value,
-  label: EXPORT_FORMAT_LABELS[value],
-}))
+const FORMATS = EXPORT_FORMATS.map((value) => ({ value, label: EXPORT_FORMAT_LABELS[value] }))
 
-/**
- * One export: its format, and the button that makes the file and saves it. Where saving takes a tap
- * of its own (`savesOnATap`), the button waits with the file made, and says so.
- */
+/** One export: its format, and the button that makes the file, then saves it. */
 function Export({
   kind,
   title,
@@ -25,36 +15,22 @@ function Export({
   readonly title: string
   readonly hint: string
 }): React.JSX.Element {
-  const { submit, busy, error } = useSubmit()
-  const [format, setFormat] = useState<ExportFormat>('xlsx')
-  const [made, setMade] = useState<ExportedFile | null>(null)
-
-  const save = () => {
-    void submit(async () => {
-      const file = made ?? (await exportFile(kind, format))
-      if (made === null && savesOnATap(file)) setMade(file)
-      else if (await saveFile(file)) setMade(null)
-    })
-  }
-
+  const { busy, error, format, ready, choose, run } = useExport(kind)
   return (
     <Card title={title} hint={hint} testID={`export-${kind}-card`}>
       <Stack gap="label">
         <Choice
           options={FORMATS}
           value={format}
-          onChange={(chosen) => {
-            setFormat(chosen)
-            setMade(null)
-          }}
+          onChange={choose}
           disabled={busy}
           testID={`export-${kind}-format`}
         />
         <Button
-          title={made === null ? 'Export' : 'Save the file'}
-          kind={made === null ? 'secondary' : 'primary'}
+          title={ready ? 'Save the file' : 'Export'}
+          kind={ready ? 'primary' : 'secondary'}
           icon="export"
-          onPress={save}
+          onPress={run}
           busy={busy}
           testID={`export-${kind}`}
         />

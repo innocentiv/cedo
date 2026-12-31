@@ -13,6 +13,7 @@ import {
   withApp,
 } from './harness.ts'
 import { unique } from './screens/auth.ts'
+import { settings } from './screens/settings.ts'
 
 /** The first set of the session's list shown — tapped, it opens below itself to be fixed (#63). */
 const FIRST_SET = `[...document.querySelectorAll('[data-testid^="logged-set-"]')].filter((e) => e.offsetParent != null)[0]`
@@ -723,6 +724,11 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('17-connect')
   await show(page, '/settings/data', 'data-screen')
   await snap('17c-your-data')
+  // On an iPhone's home screen, a file made waits for the tap that saves it.
+  await settings(page).openData({ onAHomeScreen: true })
+  await settings(page).tapExport('training-log')
+  await settings(page).exportSays('training-log', 'Save the file')
+  await snap('17d-your-data-ready')
 
   // A warm-up just logged has no rest after it: Undo beside Log, until the next set (#63).
   await logWarmup(page, world, sessionId)
