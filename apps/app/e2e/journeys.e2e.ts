@@ -1428,6 +1428,8 @@ test(
        * A page reload would prove nothing: the restore-on-startup path already handles a bad stored
        * token, and it is not the path this guards.
        */
+      // Once Today has all it reads: a read of its own still on the way would sign the page out first.
+      await page.settled()
       await (await page.client()).auth.logout()
       await app.nav.tab('workouts')
 

@@ -316,6 +316,11 @@ export interface Page {
    */
   readonly waitForSelector: (css: string, timeoutMs?: number) => Promise<string>
   readonly until: typeof until
+  /**
+   * Waits for what the page is still reading, for a journey about to change what those reads would
+   * be answered: a screen is shown before the last of them is in.
+   */
+  readonly settled: () => Promise<void>
   readonly evaluate: (script: string) => Promise<unknown>
   /** The API as the page's signed-in user, from the test process — for setting up their data. */
   readonly client: () => Promise<ApiClient>
@@ -494,6 +499,9 @@ function makePage(view: Bun.WebView, site: StaticServer, errors: string[]): Page
         `[...document.querySelectorAll(${quote(selector(testId))})].some((e) => e.offsetParent != null)`,
       )) === true,
     until,
+    settled: async () => {
+      await settle(BEFORE_LEAVING)
+    },
     waitFor: async (testId, timeoutMs = WAIT_MS) => {
       try {
         await until(
