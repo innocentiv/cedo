@@ -1413,6 +1413,101 @@ test(
   E2E_TIMEOUT_MS,
 )
 
+/** A finished session of one set, on an exercise whose name a CSV has to quote. */
+async function trainedOnce(page: Page): Promise<void> {
+  const mine = await page.client()
+  const lift = await mine.exercises.create(
+    ExerciseCreate.parse({
+      name: 'Squat, paused',
+      muscles: [{ muscle: 'quadriceps', loadPct: 100 }],
+    }),
+  )
+  const { id } = await mine.sessions.start({ workoutId: null, dayId: null })
+  await mine.sessions.logSet(
+    id,
+    LogSetInput.parse({ exerciseId: lift.id, weightG: kgToG(62.5), reps: 5 }),
+  )
+  await mine.sessions.update(id, { endedAt: new Date().toISOString() })
+}
+
+test(
+  'your data leaves as a file: the training log and your own, for Excel or as CSV',
+  async () => {
+    await withApp('your-data', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      const mine = await page.client()
+      await mine.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+
+      await app.settings.openData()
+      // Excel first: nothing to choose for a spreadsheet that opens right.
+      await app.settings.tapExport('training-log')
+      const [workbook] = await app.settings.savedFiles(1)
+      const today = await page.calendarDay()
+      expect(workbook).toMatchObject({
+        by: 'download',
+        name: `cedo-training-log-${today}.xlsx`,
+        start: '504b0304',
+      })
+
+      await app.settings.chooseExportFormat('training-log', 'csv')
+      await app.settings.tapExport('training-log')
+      const log = (await app.settings.savedFiles(2))[1]
+      expect(log?.name).toBe(`cedo-training-log-${today}.csv`)
+      const [header, set] = (log?.text ?? '').split('\r\n')
+      expect(header).toContain('Weight (kg)')
+      // The day as this device's clock has it, which only the app could have told the server.
+      expect(set).toStartWith(today)
+      expect(set).toContain('"Squat, paused",1,Working,62.5,5')
+
+      await app.settings.chooseExportFormat('athlete-file', 'csv')
+      await app.settings.tapExport('athlete-file')
+      const about = (await app.settings.savedFiles(3))[2]
+      expect(about?.text).toContain(`Weigh-in,${today},82.4,,You`)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+/**
+ * An iPhone's home-screen app has no downloads, and shares a file only straight from a tap — which
+ * the one that asked the server for it no longer is. So the file is made first, then saved.
+ */
+test(
+  'on an iPhone’s home screen the file is made, then saved with a tap of its own',
+  async () => {
+    await withApp('your-data-home-screen', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      await app.settings.openData({ onAHomeScreen: true })
+      await app.settings.tapExport('training-log')
+      await app.settings.exportSays('training-log', 'Save the file')
+      await page.screenshot('your-data-ready')
+
+      // Put away with nothing chosen: still there to save, and nothing went wrong.
+      await app.settings.putAwayNextShare()
+      await app.settings.tapExport('training-log')
+      await page.until(app.settings.shareWasPutAway, (away) => away)
+      await app.settings.exportSays('training-log', 'Save the file')
+      await app.settings.tapExport('training-log')
+      expect((await app.settings.savedFiles(1))[0]).toMatchObject({
+        by: 'share',
+        start: '504b0304',
+      })
+      await app.settings.exportSays('training-log', 'Export')
+
+      // A file made in one format is never saved as the other.
+      await app.settings.tapExport('training-log')
+      await app.settings.exportSays('training-log', 'Save the file')
+      await app.settings.chooseExportFormat('training-log', 'csv')
+      await app.settings.exportSays('training-log', 'Export')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
 test(
   'a credential revoked mid-session returns you to the login screen',
   async () => {

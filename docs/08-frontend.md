@@ -56,7 +56,7 @@ app/(app)/today/            index · session/[id]        the live logging screen
 app/(app)/workouts/         index · [id]/index · [id]/edit
 app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
-app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
+app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect · data
 
 src/ui/                      the entire visual vocabulary: tokens.ts, type-scale.ts, text.tsx, meta.tsx, prose.tsx,
                              folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
@@ -756,6 +756,14 @@ replaces the whole list. The Settings row says at its end whether it is describe
 and the library asks you to say (`EquipmentPrompt`); after, they offer what you can do, with a
 switch to everything (`useDoableFilter`, `EquipmentFilter`) — the filter is the server's. An exercise you cannot do
 says "Missing equipment" on its row, in a plan's outline, and on its page; a plan keeps it.
+
+### Your data
+
+**Settings → Your data** (ADR-0036): the training log, and what is kept about you, each as an Excel or
+CSV file. `exportFile` (`src/api/exports.ts`) fetches it with the session's token; `saveFile`
+(`src/lib/save-file.ts`) saves it as the device does — a download in a browser, the share sheet
+natively. On an iPhone's home screen the button makes the file, then becomes **Save the file**: iOS
+opens the share sheet only straight from a tap (`savesOnATap`).
 
 ### The coach's view
 

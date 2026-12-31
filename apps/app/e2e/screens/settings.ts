@@ -1,10 +1,87 @@
-import type { SignUp } from '@cedo/contract'
+import type { ExportFormat, ExportKind, SignUp } from '@cedo/contract'
 import type { Page } from '../harness.ts'
 import { nav } from './nav.ts'
 
-/** Settings: the weight unit, access tokens, and the curator's sign-up switch. */
+/** Settings: the weight unit, access tokens, your data as files, and the curator's sign-up switch. */
+
+/** A file the page handed to the browser to save, or to the phone's share sheet. */
+interface SavedFile {
+  readonly by: 'download' | 'share'
+  readonly name: string
+  readonly type: string
+  /** Its first four bytes, as hex: an XLSX is a zip, `504b0304`. */
+  readonly start: string
+  readonly text: string
+}
+
+/**
+ * What the page saves, kept where a journey can read it: the WebView has no downloads folder and no
+ * share sheet. Only the browser's own ends are replaced; the file is the one the app made.
+ */
+const CATCH_SAVED = `(() => {
+  window.savedFiles = []
+  window.keepFile = async (by, name, blob) => {
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    const start = [...bytes.slice(0, 4)].map((b) => b.toString(16).padStart(2, '0')).join('')
+    window.savedFiles.push({ by, name, type: blob.type, start, text: new TextDecoder().decode(bytes) })
+  }
+  const made = new Map()
+  const createObjectURL = URL.createObjectURL.bind(URL)
+  URL.createObjectURL = (blob) => { const url = createObjectURL(blob); made.set(url, blob); return url }
+  HTMLAnchorElement.prototype.click = function () { void window.keepFile('download', this.download, made.get(this.href)) }
+})()`
+
+/**
+ * And as cedo on an iPhone's home screen, which shares a file only straight from a tap: `window.event`
+ * is the tap while its handler runs, and gone after anything it waited for.
+ */
+const ON_A_HOME_SCREEN = `(() => {
+  const own = (name, value) => Object.defineProperty(navigator, name, { value, configurable: true })
+  own('standalone', true)
+  own('canShare', () => true)
+  own('share', async ({ files }) => {
+    if (window.event?.type !== 'click') throw new DOMException('Not from a tap', 'NotAllowedError')
+    if (window.putAwayNext) { window.putAwayNext = false; throw new DOMException('Put away', 'AbortError') }
+    await window.keepFile('share', files[0].name, files[0])
+  })
+})()`
 
 export const settings = (page: Page) => ({
+  /** From the Settings tab to "Your data", its saved files caught — as a home-screen app's, if told. */
+  openData: async ({ onAHomeScreen = false } = {}): Promise<void> => {
+    await nav(page).tab('settings')
+    await page.waitFor('settings-screen')
+    await page.click('[data-testid="your-data"]')
+    await page.waitFor('data-screen')
+    await page.evaluate(CATCH_SAVED)
+    if (onAHomeScreen) await page.evaluate(ON_A_HOME_SCREEN)
+  },
+  chooseExportFormat: async (kind: ExportKind, format: ExportFormat): Promise<void> => {
+    await page.click(`[data-testid="export-${kind}-format-${format}"]`)
+  },
+  tapExport: async (kind: ExportKind): Promise<void> => {
+    await page.click(`[data-testid="export-${kind}"]`)
+  },
+  /** Waits until an export's button says this. */
+  exportSays: async (kind: ExportKind, label: string): Promise<void> => {
+    await page.until(
+      async () => await page.text(`export-${kind}`),
+      (said) => said === label,
+    )
+  },
+  /** The next share sheet is put away with nothing chosen. */
+  putAwayNextShare: async (): Promise<void> => {
+    await page.evaluate('window.putAwayNext = true')
+  },
+  shareWasPutAway: async (): Promise<boolean> =>
+    (await page.evaluate('window.putAwayNext === false')) === true,
+  /** Every file saved so far, once there are this many. */
+  savedFiles: async (count: number): Promise<readonly SavedFile[]> =>
+    (await page.until(
+      async () => await page.evaluate('window.savedFiles'),
+      (files) => Array.isArray(files) && files.length === count,
+    )) as readonly SavedFile[],
+
   /** Whether Settings offers the sign-up switch (#71), which only the curator is shown. */
   offersSignUpSwitch: async (): Promise<boolean> => {
     await page.goto('/settings')

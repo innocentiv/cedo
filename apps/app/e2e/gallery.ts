@@ -721,6 +721,8 @@ async function walk(page: Page, layout: string, world: World): Promise<void> {
   await snap('16-tokens')
   await show(page, '/settings/connect', 'connect-screen')
   await snap('17-connect')
+  await show(page, '/settings/data', 'data-screen')
+  await snap('17c-your-data')
 
   // A warm-up just logged has no rest after it: Undo beside Log, until the next set (#63).
   await logWarmup(page, world, sessionId)
