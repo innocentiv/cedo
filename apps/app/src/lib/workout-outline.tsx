@@ -25,8 +25,9 @@ interface OutlineProps {
   readonly onSelect: (entryKey: string) => void
   readonly onAddEntry: (day: number) => void
   /**
-   * Start, at each saved day's foot — none while a session is in progress, or before it is known; a
-   * day not saved yet has no id to start from, and gets its Start once it is.
+   * Start, at each day's foot — none while a session is in progress, or before it is known. A day
+   * not saved yet has no id to start from: its Start is there, disabled, so that Add exercise beside
+   * it does not move under a tap as the save lands.
    */
   readonly start: { readonly onStart: (dayId: string) => void; readonly busy: boolean } | null
 }
@@ -94,7 +95,6 @@ function DayCard({
 }): React.JSX.Element {
   const { days, library, canEdit, selected, onChange, onSelect, onAddEntry, start } = outline
   const targets = useTargetsById(outline.workoutId)
-  const startable = start !== null && day.id !== undefined
   const addable = canEdit && canAddEntry(day)
   return (
     <Card testID={`plan-day-${String(d)}`}>
@@ -133,7 +133,7 @@ function DayCard({
             />
           ))}
         </List>
-        {addable || startable ? (
+        {addable || start !== null ? (
           <Stack direction="row" gap="label">
             {addable ? (
               <Button
@@ -147,19 +147,20 @@ function DayCard({
                 testID={`add-entry-${String(d)}`}
               />
             ) : null}
-            {startable ? (
+            {start === null ? null : (
               <Button
                 title={`Start ${day.name}`}
                 kind="secondary"
                 icon="start"
                 grow
                 busy={start.busy}
+                disabled={day.id === undefined}
                 onPress={() => {
                   if (day.id !== undefined) start.onStart(day.id)
                 }}
                 testID={`start-day-${String(d)}`}
               />
-            ) : null}
+            )}
           </Stack>
         ) : null}
       </Stack>

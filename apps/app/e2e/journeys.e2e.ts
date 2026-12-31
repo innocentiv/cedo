@@ -1240,6 +1240,35 @@ test(
 )
 
 /**
+ * A day is saved as it is added, and can be started once it is. Its Start used to appear only then,
+ * halving Add exercise beside it: a tap on its way there landed between the two, or on Start.
+ */
+test(
+  'Add exercise stays where it is as the day just added is saved',
+  async () => {
+    await withApp('day-saved-in-place', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('day'))
+      const plan = await (await page.client()).workouts.create({ name: 'Push', notes: null })
+      await app.planEditor.open(plan.id)
+
+      let unsaved = ''
+      await page.holdingNextAnswer(/\/workouts\/[^/]+\/plan$/u, async () => {
+        await app.planEditor.addDay()
+        unsaved = await app.planEditor.addExerciseAt(0)
+        expect(await app.workouts.canStart(0)).toBe(false)
+      })
+      await page.until(
+        async () => await app.workouts.canStart(0),
+        (ready) => ready,
+      )
+      expect(await app.planEditor.addExerciseAt(0)).toBe(unsaved)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+/**
  * Two copies of one plan, open at once (ADR-0022): a change made from the older is refused, and the
  * page reads the plan again and says so — it does not quietly overwrite what was saved elsewhere.
  */
