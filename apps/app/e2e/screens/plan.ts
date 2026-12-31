@@ -263,6 +263,8 @@ export const workouts = (page: Page) => {
     inProgressShown: async (): Promise<void> => {
       await page.waitFor('workout-in-progress')
     },
+    /** Whether a day has a Start at all: none does while a session is in progress. */
+    offersStart: async (day: number): Promise<boolean> => await page.exists(`start-day-${day}`),
     /** Whether a day can be started: its Start is there, and not waiting for the day to be saved. */
     canStart: async (day: number): Promise<boolean> =>
       (await page.evaluate(

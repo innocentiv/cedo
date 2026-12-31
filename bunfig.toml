@@ -16,5 +16,6 @@ minimumReleaseAgeExcludes = ["elysia@2.0.0-rc.13", "memoirist@1.2.5"]
 [test]
 # No coverageThreshold: under one, a run below it exits 1 with no message while its summary says
 # "0 fail". `bun run test` writes lcov and scripts/coverage.ts holds the rule (docs/10-testing.md).
-# NODE_ENV=test for every run, whatever the environment says: the test-database interlock.
+# NODE_ENV=test for every run, whatever the environment says: the test-database interlock. And how
+# long a test may take, and what a password's hash costs in one.
 preload = ["./test/preload.ts"]

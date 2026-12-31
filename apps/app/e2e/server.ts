@@ -18,7 +18,7 @@ import { join } from 'node:path'
  * during the initial render — the errors most worth catching. See docs/adr/0017.
  *
  * It also counts the requests in flight, which is how the harness knows a page has settled
- * (`settled` in harness.ts).
+ * (`settledScript` in harness.ts).
  */
 const CAPTURE_SHIM = `<script>
 (function () {

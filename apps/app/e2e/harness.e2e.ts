@@ -81,6 +81,30 @@ test(
 )
 
 test(
+  'a page busy with an answer is not quiet yet',
+  async () => {
+    // Nothing is in flight while an answer is rendered, and the read that render makes is still to
+    // come: a wait that only counted requests left the page then, and aborted it.
+    await withApp('harness-busy-is-not-quiet', async (page) => {
+      await page.goto('/login')
+      let left: Promise<void> | undefined
+      await page.holdingNextAnswer(/instance$/u, async () => {
+        await page.evaluate(`void fetch('/api/health').then(() => {
+          const answered = performance.now()
+          while (performance.now() - answered < 150);
+          setTimeout(() => { void fetch('/api/instance').then((r) => r.text()) }, 10)
+        })`)
+        left = page.goto('/register')
+        await Bun.sleep(500)
+      })
+      await left
+      expect(page.errors).toEqual([])
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
   'a read that fails fails the run, though the screen only shows a notice',
   async () => {
     // A screen renders a failed query as an inline notice, and TanStack Query logs nothing, so the

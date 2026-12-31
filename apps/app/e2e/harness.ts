@@ -86,8 +86,8 @@ export interface ApiServer {
 let shared: Promise<ApiServer> | undefined
 
 /**
- * How long a journey may take. Bun's default is five seconds, which is less than the API needs to
- * migrate and seed — so without this the FIRST test fails on a timeout and bun then reaps the API
+ * How long a journey may take. The default is less than the API can need to migrate and seed on a
+ * slow machine — so without this the FIRST test fails on a timeout and bun then reaps the API
  * as a dangling process, making every later test fail with a connection refused. The real cause
  * scrolls away and the symptom points at the proxy.
  */
@@ -211,14 +211,21 @@ const AFTER_A_CLICK: Quiet = { quietMs: 50, capMs: 250 }
  */
 const BEFORE_LEAVING: Quiet = { quietMs: 25, capMs: 3000 }
 
-/** Resolves in the page once it is quiet (`Quiet`), counted by the shim in `server.ts`. */
-const settled = ({ quietMs, capMs }: Quiet): string => `new Promise((done) => {
+/**
+ * Resolves in the page once it is quiet (`Quiet`), counted by the shim in `server.ts`: true, or false
+ * at the cap. A look that comes late found the page's one thread busy, rendering the answer whose
+ * next request is still to come: that was not quiet, though nothing was in flight.
+ */
+const settledScript = ({ quietMs, capMs }: Quiet): string => `new Promise((done) => {
   const start = performance.now()
   let busy = start
+  let looked = start
   const look = () => {
     const now = performance.now()
-    if (window.__inFlight > 0) busy = now
-    if (now - busy >= ${quietMs} || now - start >= ${capMs}) done(true)
+    if (window.__inFlight > 0 || now - looked > 40) busy = now
+    looked = now
+    if (now - busy >= ${quietMs}) done(true)
+    else if (now - start >= ${capMs}) done(false)
     else setTimeout(look, 8)
   }
   look()
@@ -228,7 +235,7 @@ const settled = ({ quietMs, capMs }: Quiet): string => `new Promise((done) => {
  * Scrolls to an element, and resolves once it has stopped moving: in the same place on three looks
  * running, or after a second. A sheet sliding in carries its buttons with it.
  */
-const revealed = (css: string): string => `new Promise((done) => {
+const revealedScript = (css: string): string => `new Promise((done) => {
   const target = document.querySelector(${JSON.stringify(css)})
   if (target === null) return done(false)
   target.scrollIntoView({ block: 'center' })
@@ -318,7 +325,7 @@ export interface Page {
   readonly until: typeof until
   /**
    * Waits for what the page is still reading, for a journey about to change what those reads would
-   * be answered: a screen is shown before the last of them is in.
+   * be answered: a screen is shown before the last of them is in. Fails if they never end.
    */
   readonly settled: () => Promise<void>
   readonly evaluate: (script: string) => Promise<unknown>
@@ -439,12 +446,12 @@ function makePage(view: Bun.WebView, site: StaticServer, errors: string[]): Page
    * rather than on anything about the app.
    */
   const reveal = async (css: string): Promise<void> => {
-    await view.evaluate(revealed(css))
+    await view.evaluate(revealedScript(css))
   }
 
-  const settle = async (quiet: Quiet): Promise<void> => {
-    await view.evaluate(settled(quiet))
-  }
+  /** Whether the page went quiet before the cap. */
+  const settle = async (quiet: Quiet): Promise<boolean> =>
+    (await view.evaluate(settledScript(quiet))) === true
 
   let opened = false
 
@@ -500,7 +507,8 @@ function makePage(view: Bun.WebView, site: StaticServer, errors: string[]): Page
       )) === true,
     until,
     settled: async () => {
-      await settle(BEFORE_LEAVING)
+      if (!(await settle(BEFORE_LEAVING)))
+        throw new Error(`The page was still reading after ${String(BEFORE_LEAVING.capMs)}ms`)
     },
     waitFor: async (testId, timeoutMs = WAIT_MS) => {
       try {

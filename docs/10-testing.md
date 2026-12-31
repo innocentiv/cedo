@@ -178,7 +178,7 @@ journeys talk to a real server process, so they hash at full cost too.
 Some rules hold for no single module but for the repository as a whole. Lint reads one file at a
 time and cannot hold them, so each one has a check of its own in the gate (#83):
 
-- **Dead code: `bun run deadcode`**, right after typecheck. knip (`knip.jsonc`) fails on an export
+- **Dead code: `bun run deadcode`.** knip (`knip.jsonc`) fails on an export
   nobody imports, a file nothing reaches, and a dependency nothing uses. `noUnusedLocals` sees one
   file; this sees them all. It runs twice:
   - everything, with tests counted as users. Only the contract's index has its own exports
@@ -251,7 +251,7 @@ treats as files rather than filters:
 
 ```jsonc
 "perf": "CEDO_PERF=1 bun test ./apps/api/src/test/perf/*.perf.ts",
-"e2e":  "bun run build:app && bun test ./apps/app/e2e/*.e2e.ts"
+"e2e:only":  "bun test --concurrent --max-concurrency=8 ./apps/app/e2e/*.e2e.ts"
 ```
 
 If either ever prints "0 files were searched", the glob is wrong — not the suite empty.
@@ -286,10 +286,12 @@ finished when it returns. Never a `fetch` evaluated inside the page: untyped, id
 strings, and easily fired without being awaited.
 
 The harness never sleeps a fixed time either. After opening a page or clicking, it waits until the
-page is **quiet**: no request in flight for a moment, counted by the capture shim, and never longer
-than a cap (`Quiet` in `e2e/harness.ts`). Before leaving a page it waits for what that page still
-reads, since navigating aborts it and the shim reports it as a failed request. Those waits were
-sleeps of 700, 250 and 120 ms, and 563 of the suite's 610 seconds.
+page is **quiet**: no request in flight, counted by the capture shim, and its thread free, for a
+moment, and never longer than a cap (`Quiet` in `e2e/harness.ts`). A scroll to an element ends when
+the element stops moving. These were sleeps of 700, 250 and 120 ms, 563 of the suite's 610 seconds.
+Before leaving a page the harness also waits for what that page still reads, since navigating aborts
+it and the shim reports it as a failed request. A journey about to change what those reads would be
+answered waits for them itself, with `page.settled()`, which fails if they never end.
 
 **Eight journeys run at once**, in one process against one API: each signs up people of its own, and
 almost all of its time is waiting. What a journey may not do beside others is change the instance
@@ -307,7 +309,7 @@ waits, so a journey says what a person does — `app.session.entry(0).log()` —
 see. Among the drivers a test id lives in exactly one: renamed, it breaks one line, not every
 journey that passes through the screen. (The route sweep is the exception by design — a table of
 routes and the screen each shows.) `e2e/journeys.test.ts` fails if a journey touches an element
-itself; it may still navigate (`goto`), wait (`until`), type into what has focus (`keys`, `press`)
+itself; it may still navigate (`goto`), wait (`until`, `settled`), type into what has focus (`keys`, `press`)
 and set up data (`client`). A driver's wait is for what the person would see: a form that saved is
 no longer SHOWN, but it is still in the page — a tab keeps its stack mounted — and the same goes for
 counting rows.
@@ -433,5 +435,5 @@ bun run test:changed   # inner loop
 bun run check          # format, lint, typecheck, dead code, doc links, T1 + T2 with coverage
 bun run e2e            # T3, after any change under apps/app
 bun run perf           # T4, before a release
-bun run gate           # the three together
+bun run check:all      # the three together
 ```

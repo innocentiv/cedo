@@ -2120,7 +2120,7 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       await app.workouts.inProgressShown()
-      expect(await app.workouts.canStart(0)).toBe(false)
+      expect(await app.workouts.offersStart(0)).toBe(false)
 
       // Back into the very session: its set is there.
       await app.workouts.resume()

@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 /**
  * A journey reaches the app only through its screen drivers (`screens/`), so a test id lives in
  * exactly one place: a renamed id breaks one driver line, not every journey passing through the
- * screen. A journey may still navigate (`goto`), wait (`until`), type into what has focus (`keys`,
+ * screen. A journey may still navigate (`goto`), wait (`until`, `settled`), type into what has focus (`keys`,
  * `press`) and set up data (`client`) — none of those names a screen. See docs/10-testing.md.
  */
 
