@@ -21,10 +21,13 @@ everything in the account. LiftLog's backup merges by id, and its CSV is kept ap
 - **In the reader's terms**: weights in their weight unit, named in the header (`Weight (kg)`);
   distance in metres; reps in reserve, never RPE; times in the zone the device sends, since the server
   cannot know it.
+- **A set's number counts its exercise's sets in that session**, warm-ups included, not those of its
+  series: the table names no plan entry, so an exercise planned twice in a day would show two sets 1.
 - **CSV is for programs**: commas, decimal points, UTF-8 with a byte order mark. Excel splits a CSV by
   the system's list separator, so where that is a semicolon it opens as one column. **XLSX is for
   spreadsheets**: its cells are typed, so every locale reads them right.
-- **Text that a spreadsheet would run as a formula is prefixed with `'` in CSV.** Names and notes can
+- **Text that a spreadsheet would run as a formula is prefixed with `'` in CSV**, at its start and
+  after a semicolon or a line break inside it, where Excel may cut the line. Names and notes can
   be someone else's words: a shared workout's, a coach's. It alters the text, which a file never
   imported can afford. XLSX needs none: its text cells are text.
 - **XLSX is written by our own code**, over `node:zlib`. A prototype was a few dozen lines, wrote
@@ -73,7 +76,7 @@ A coach's note arrives with no author, as when a coach's account is gone.
 - A workout edited since the backup comes in beside the edited one, under the same name. The preview
   names it first.
 - Undoing an import is by hand, which is why there is a preview.
-- **Left out, and said so on the screen**: uploaded photos (video links are kept), a session in progress,
+- **Left out of a backup, and said so on the screen**: uploaded photos (video links are kept), a session in progress,
   groups and who shares training, passwords and access tokens. Sets of an exercise the person can no
   longer see are in the training log as "Unavailable exercise", but cannot be imported, since a set
   needs its exercise; the preview counts them.

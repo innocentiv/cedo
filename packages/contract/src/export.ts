@@ -9,8 +9,11 @@ import { z } from 'zod'
 /** What can be exported, by the last part of its route: `GET /export/training-log`. */
 export type ExportKind = 'training-log' | 'athlete-file'
 
-/** CSV for programs; XLSX for spreadsheets, whose typed cells every locale reads right. */
-const EXPORT_FORMATS = ['csv', 'xlsx'] as const
+/**
+ * XLSX for spreadsheets, whose typed cells every locale reads right, so offered first; CSV for
+ * programs.
+ */
+export const EXPORT_FORMATS = ['xlsx', 'csv'] as const
 export const ExportFormat = z.enum(EXPORT_FORMATS)
 export type ExportFormat = z.output<typeof ExportFormat>
 

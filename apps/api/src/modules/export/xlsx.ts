@@ -1,5 +1,5 @@
 import { msToDays } from '@cedo/contract'
-import type { Cell, Table } from './table.ts'
+import type { Cell, DateCell, Table } from './table.ts'
 import { type ZipEntry, zipOf } from './zip.ts'
 
 /**
@@ -48,8 +48,8 @@ const escaped = (text: string): string =>
 
 /** Excel counts days from the end of 1899: the epoch is its day 25,569. */
 const EPOCH_DAY = 25_569
-const serialOf = (date: string): number =>
-  msToDays(Date.parse(date.length > 10 ? `${date.replace(' ', 'T')}Z` : date)) + EPOCH_DAY
+const serialOf = ({ kind, date }: DateCell): number =>
+  msToDays(Date.parse(kind === 'moment' ? `${date.replace(' ', 'T')}Z` : date)) + EPOCH_DAY
 
 const text = (at: string, value: string, look = ''): string =>
   `<c r="${at}"${look} t="inlineStr"><is><t xml:space="preserve">${escaped(value)}</t></is></c>`
@@ -58,8 +58,8 @@ function cellAt(at: string, cell: Cell): string {
   if (cell === null) return ''
   if (typeof cell === 'number') return `<c r="${at}"><v>${String(cell)}</v></c>`
   if (typeof cell === 'string') return text(at, cell)
-  const look = cell.date.length > 10 ? MOMENT : DAY
-  return `<c r="${at}" s="${String(look)}"><v>${String(serialOf(cell.date))}</v></c>`
+  const look = cell.kind === 'moment' ? MOMENT : DAY
+  return `<c r="${at}" s="${String(look)}"><v>${String(serialOf(cell))}</v></c>`
 }
 
 /** A to Z: no export has more columns. */

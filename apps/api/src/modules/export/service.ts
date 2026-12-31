@@ -9,7 +9,7 @@ import { trainingLog } from '../session/training-log.ts'
 import { athleteFileSheets, athleteFileTable } from './athlete-file.ts'
 import { csvOf } from './csv.ts'
 import { readAthleteFile } from './read-athlete-file.ts'
-import { type Table, clockIn, dayOf } from './table.ts'
+import { type ReaderTerms, type Table, clockIn, dayOf } from './table.ts'
 import { sessionsTable, setsTable } from './training-log.ts'
 import { xlsxOf } from './xlsx.ts'
 
@@ -38,17 +38,21 @@ function fileOf(
   }
 }
 
+const termsOf = (training: Training, { timeZone }: ExportQuery): ReaderTerms => ({
+  unit: training.reader.weightUnit,
+  clock: clockIn(timeZone),
+})
+
 export async function exportTrainingLog(
   training: Training,
   query: ExportQuery,
 ): Promise<ExportedFile> {
   const sessions = await trainingLog(training)
-  const unit = training.reader.weightUnit
-  const clock = clockIn(query.timeZone)
-  const sets = () => setsTable(sessions, unit, clock)
+  const terms = termsOf(training, query)
+  const sets = () => setsTable(sessions, terms)
   return fileOf('training-log', query, {
     csv: sets,
-    xlsx: () => [sets(), sessionsTable(sessions, unit, clock)],
+    xlsx: () => [sets(), sessionsTable(sessions, terms)],
   })
 }
 
@@ -57,13 +61,9 @@ export async function exportAthleteFile(
   query: ExportQuery,
 ): Promise<ExportedFile> {
   const file = await readAthleteFile(training)
-  const as = {
-    readerId: training.reader.userId,
-    unit: training.reader.weightUnit,
-    clock: clockIn(query.timeZone),
-  }
+  const reader = { readerId: training.reader.userId, ...termsOf(training, query) }
   return fileOf('athlete-file', query, {
-    csv: () => athleteFileTable(file, as),
-    xlsx: () => athleteFileSheets(file, as),
+    csv: () => athleteFileTable(file, reader),
+    xlsx: () => athleteFileSheets(file, reader),
   })
 }

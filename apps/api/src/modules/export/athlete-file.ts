@@ -6,7 +6,14 @@ import {
   ownedLines,
 } from '@cedo/contract'
 import type { AthleteFile } from './read-athlete-file.ts'
-import { type Cell, type DateCell, type Table, weightIn } from './table.ts'
+import {
+  type Cell,
+  type DateCell,
+  type ReaderTerms,
+  type Table,
+  dayCell,
+  weightIn,
+} from './table.ts'
 
 /**
  * The athlete's file (GLOSSARY.md) as an export says it (ADR-0036): in a workbook, a sheet for each
@@ -14,10 +21,9 @@ import { type Cell, type DateCell, type Table, weightIn } from './table.ts'
  * the training log is.
  */
 
-interface As {
+/** The reader is who a note's author is told to: `You`. */
+interface Reader extends ReaderTerms {
   readonly readerId: string
-  readonly unit: WeightUnit
-  readonly clock: (at: Date) => DateCell
 }
 
 /** What they train with, a line an item — and nothing, from someone who has not said. */
@@ -30,16 +36,17 @@ const equipmentLines = ({ equipment }: AthleteFile, unit: WeightUnit): string[] 
       })
     : []
 
-const written = (note: AthleteNote, clock: As['clock']): DateCell => clock(new Date(note.writtenAt))
+const written = (note: AthleteNote, clock: ReaderTerms['clock']): DateCell =>
+  clock(new Date(note.writtenAt))
 
-export function athleteFileSheets(file: AthleteFile, { readerId, unit, clock }: As): Table[] {
+export function athleteFileSheets(file: AthleteFile, { readerId, unit, clock }: Reader): Table[] {
   return [
     {
       name: 'Weigh-ins',
       columns: ['Date', `Bodyweight (${unit})`, 'Taken by'],
       rows: file.weighIns
         .toReversed()
-        .map((w) => [{ date: w.day }, weightIn(w.weightG, unit), noteAuthor(w, readerId)]),
+        .map((w) => [dayCell(w.day), weightIn(w.weightG, unit), noteAuthor(w, readerId)]),
     },
     {
       name: 'Notes',
@@ -54,7 +61,7 @@ export function athleteFileSheets(file: AthleteFile, { readerId, unit, clock }: 
         ]),
     },
     {
-      name: 'About you',
+      name: 'Other details',
       columns: ['What', 'Value'],
       rows: [
         ...(file.birthYear === null ? [] : [['Year of birth', file.birthYear]]),
@@ -64,13 +71,13 @@ export function athleteFileSheets(file: AthleteFile, { readerId, unit, clock }: 
   ]
 }
 
-export function athleteFileTable(file: AthleteFile, { readerId, unit, clock }: As): Table {
+export function athleteFileTable(file: AthleteFile, { readerId, unit, clock }: Reader): Table {
   const rows: Cell[][] = [
     ...file.weighIns
       .toReversed()
       .map((w) => [
         'Weigh-in',
-        { date: w.day },
+        dayCell(w.day),
         weightIn(w.weightG, unit),
         null,
         noteAuthor(w, readerId),

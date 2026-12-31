@@ -1,6 +1,6 @@
-import { type WeightUnit, exerciseName, mmToM } from '@cedo/contract'
+import { exerciseName, mmToM, sessionName } from '@cedo/contract'
 import type { LoggedSession, LoggedSet } from '../session/training-log.ts'
-import { type Cell, type DateCell, type Table, weightIn } from './table.ts'
+import { type Cell, type ReaderTerms, type Table, weightIn } from './table.ts'
 
 /**
  * The training log as an export says it (ADR-0036): a row a set, and — in a workbook — a row a
@@ -8,13 +8,15 @@ import { type Cell, type DateCell, type Table, weightIn } from './table.ts'
  * sorted any way still says where each came from.
  */
 
-/** A plan followed and since out of reach is said to be, never left to read as none. */
-const workoutOf = ({ session }: LoggedSession): string | null =>
-  session.workoutId !== null && session.workoutName === null
-    ? 'Plan unavailable'
-    : session.workoutName
+/** Nothing for a session that followed no plan; one since out of reach is said to be. */
+const workoutOf = ({ session: { workoutId, workoutName } }: LoggedSession): string | null =>
+  workoutId === null ? null : sessionName({ workoutId, workoutName, dayName: null })
 
-/** Each set with its number among its exercise's in the session, warm-ups included: 1, 2, 3. */
+/**
+ * Each set with its number among its exercise's in the session, warm-ups included: 1, 2, 3. Not its
+ * number in its series (GLOSSARY.md): a table names no plan entry, so an exercise planned twice in a
+ * day would show two sets 1.
+ */
 function numbered(sets: readonly LoggedSet[]): { set: LoggedSet; number: number }[] {
   const done = new Map<string, number>()
   return sets.map((set) => {
@@ -24,11 +26,7 @@ function numbered(sets: readonly LoggedSet[]): { set: LoggedSet; number: number 
   })
 }
 
-export function setsTable(
-  sessions: readonly LoggedSession[],
-  unit: WeightUnit,
-  clock: (at: Date) => DateCell,
-): Table {
+export function setsTable(sessions: readonly LoggedSession[], { unit, clock }: ReaderTerms): Table {
   return {
     name: 'Sets',
     columns: [
@@ -69,8 +67,7 @@ export function setsTable(
 
 export function sessionsTable(
   sessions: readonly LoggedSession[],
-  unit: WeightUnit,
-  clock: (at: Date) => DateCell,
+  { unit, clock }: ReaderTerms,
 ): Table {
   return {
     name: 'Sessions',

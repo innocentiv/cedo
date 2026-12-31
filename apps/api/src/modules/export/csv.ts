@@ -13,10 +13,18 @@ const LINE_END = '\r\n'
  * can be someone else's words: a shared workout's, a coach's. See OWASP, "CSV Injection".
  */
 const FORMULA = /^[=+\-@\t\r\n＝＋－＠]/u
+/**
+ * And where a line can be cut inside the text: Excel splits a CSV by the system's list separator, in
+ * much of Europe a semicolon, and quotes placed for commas do not hold there.
+ */
+const FORMULA_AFTER_A_CUT = /([;\t\r\n]"*)(?=[=+\-@＝＋－＠])/gu
 const NEEDS_QUOTES = /[",\r\n]/u
 
 /** Text is kept from running with an apostrophe; a number is never text, so −20 stays one. */
-const safe = (text: string): string => (FORMULA.test(text) ? `'${text}` : text)
+function safe(text: string): string {
+  const inside = text.replaceAll(FORMULA_AFTER_A_CUT, "$1'")
+  return FORMULA.test(text) ? `'${inside}` : inside
+}
 
 function written(cell: Cell): string {
   if (cell === null) return ''
