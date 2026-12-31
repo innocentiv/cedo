@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { NOTES_PER_ATHLETE } from './athlete-note.ts'
 import { BACKUP_FORMAT, BACKUP_VERSION, Backup, BackupContents, LeftOut } from './backup.ts'
+import { MAX_UPLOAD_BYTES } from './media.ts'
 import { counted, formatLongDay } from './week.ts'
 
-const BYTES_PER_MB = 1024 * 1024
 const NOT_A_BACKUP = 'That file is not a cedo backup.'
 
 /**
@@ -11,13 +11,13 @@ const NOT_A_BACKUP = 'That file is not a cedo backup.'
  * adds, and it is previewed by the code that makes it, so what is promised is what is done.
  */
 
-/** As large a backup as the API takes, in bytes: its request limit, less what goes round the file. */
-const MAX_BACKUP_BYTES = 12 * BYTES_PER_MB
-
-/** Why a file cannot be sent at all, asked before it is read; null when it can. */
+/**
+ * Why a file cannot be sent at all, asked before it is read; null when it can. As large as an
+ * upload may be: the API's request limit is that and a little more, for what goes round it.
+ */
 export const backupTooLarge = (bytes: number): string | null =>
-  bytes > MAX_BACKUP_BYTES
-    ? `That file is too large to import: a backup can be up to ${String(MAX_BACKUP_BYTES / BYTES_PER_MB)} MB.`
+  bytes > MAX_UPLOAD_BYTES
+    ? `That file is too large to import: a backup can be up to ${String(Math.floor(MAX_UPLOAD_BYTES / 1024 / 1024))} MB.`
     : null
 
 /**
@@ -91,6 +91,8 @@ export const ImportSummary = z.object({
   settings: z.array(z.enum(IMPORT_SETTINGS)),
   /** Workouts coming in beside one of the same name whose plan or notes are not the same. */
   beside: z.array(z.string()),
+  /** Workouts here already whose targets are taken again, with the sessions coming in. */
+  retaken: z.array(z.string()),
   leftOut: LeftOut,
 })
 export type ImportSummary = z.output<typeof ImportSummary>
@@ -125,7 +127,7 @@ export function importMadeOn({ madeAt }: ImportSummary): string {
 }
 
 /** What to know before importing, a sentence each. */
-export function importWarnings({ beside, notes, leftOut }: ImportSummary): string[] {
+export function importWarnings({ beside, retaken, notes, leftOut }: ImportSummary): string[] {
   const missing = [
     ...(leftOut.photos === 0 ? [] : [counted(leftOut.photos, 'photo')]),
     ...(leftOut.sets === 0 ? [] : [counted(leftOut.sets, 'set')]),
@@ -134,6 +136,9 @@ export function importWarnings({ beside, notes, leftOut }: ImportSummary): strin
   return [
     ...beside.map(
       (name) => `You have a different ${name} already: the backup’s comes in beside it.`,
+    ),
+    ...retaken.map(
+      (name) => `Your next targets in ${name} are worked out again, with the sessions it adds.`,
     ),
     ...(notes.noRoom === 0
       ? []

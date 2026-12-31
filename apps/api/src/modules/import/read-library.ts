@@ -1,6 +1,6 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { inArray } from 'drizzle-orm'
 import {
-  DEFAULT_GROUP_SLUG,
+  EntryCue,
   type Progression,
   Progression as ProgressionSchema,
   type TrackingMode,
@@ -10,6 +10,7 @@ import type { Database, Transaction } from '../../db/client.ts'
 import { groups } from '../../db/schema.ts'
 import { visibleExercises, visibleWorkouts } from '../../db/visible.ts'
 import type { Caller } from '../../plugins/auth.ts'
+import { ownedByLibrary } from '../group/library.ts'
 import { type PlanDays, plansOf } from '../workout/kept.ts'
 
 /** Which exercises and workouts of a backup an account can see already, and what makes two one. */
@@ -26,6 +27,15 @@ interface PlannedEntry {
   readonly cue: string | null
   readonly progression: Progression
   readonly sets: readonly WorkoutSetInput[]
+}
+
+/**
+ * A cue as it is saved now: one line. Those saved before it was are compared as a backup reads them,
+ * or a person's own backup would bring a second copy of the workout beside the first.
+ */
+const asSaved = (cue: string | null): string | null => {
+  const read = EntryCue.safeParse(cue)
+  return read.success ? read.data : cue
 }
 
 /** A workout is the one a file means when its name, notes and whole plan are the same. */
@@ -52,7 +62,7 @@ export const sameWorkout = <E extends PlannedEntry>(
             exercise,
             supersetGroup,
             restSeconds,
-            cue,
+            asSaved(cue),
             // As the schema writes it: JSONB keeps its settings in an order of its own.
             ProgressionSchema.parse(progression),
             sets.map((s) => [
@@ -86,14 +96,17 @@ const byOwner = (caller: Caller) => {
 }
 
 /** The first of each identity, of rows best first. */
-export function firstOf<T, V>(rows: readonly T[], key: (row: T) => string, value: (row: T) => V) {
-  const first = new Map<string, V>()
-  for (const row of rows) if (!first.has(key(row))) first.set(key(row), value(row))
+export function firstOf<T extends { readonly identity: string }>(
+  rows: readonly T[],
+): ReadonlyMap<string, T> {
+  const first = new Map<string, T>()
+  for (const row of rows) if (!first.has(row.identity)) first.set(row.identity, row)
   return first
 }
 
+/** The exercises of these names, best first, each with what it is known by. */
 export async function exercisesThere(on: On, caller: Caller, names: readonly string[]) {
-  if (names.length === 0) return new Map<string, string>()
+  if (names.length === 0) return []
   const visible = visibleExercises(caller)
   const rows = await on
     .select({
@@ -104,9 +117,9 @@ export async function exercisesThere(on: On, caller: Caller, names: readonly str
       library: groups.id,
     })
     .from(visible)
-    .leftJoin(groups, and(eq(groups.id, visible.ownerGroupId), eq(groups.slug, DEFAULT_GROUP_SLUG)))
+    .leftJoin(groups, ownedByLibrary(visible.ownerGroupId))
     .where(inArray(visible.name, [...names]))
-  return firstOf(rows.toSorted(byOwner(caller)), sameExercise, (row) => row.id)
+  return rows.toSorted(byOwner(caller)).map((row) => ({ id: row.id, identity: sameExercise(row) }))
 }
 
 export async function workoutsThere(on: On, caller: Caller, names: readonly string[]) {
@@ -121,7 +134,7 @@ export async function workoutsThere(on: On, caller: Caller, names: readonly stri
       library: groups.id,
     })
     .from(visible)
-    .leftJoin(groups, and(eq(groups.id, visible.ownerGroupId), eq(groups.slug, DEFAULT_GROUP_SLUG)))
+    .leftJoin(groups, ownedByLibrary(visible.ownerGroupId))
     .where(inArray(visible.name, [...names]))
   if (rows.length === 0) return []
   const plans = await plansOf(

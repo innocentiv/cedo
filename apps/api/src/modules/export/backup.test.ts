@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { BACKUP_MIME, Backup, type BackupContents, Media } from '@cedo/contract'
-import { withQueryCount } from '../../db/client.ts'
+import { eq } from 'drizzle-orm'
+import { db, withQueryCount } from '../../db/client.ts'
+import { workouts } from '../../db/schema.ts'
 import { coachedSquad, ok } from '../../test/coaching.ts'
 import { exerciseOf, planned, trained } from '../../test/athlete-history.ts'
 import { expectContract } from '../../test/contract.ts'
@@ -216,6 +218,12 @@ describe('the backup file', () => {
     expect(headers.get('cache-control')).toBe('private, no-store')
     const only = await alice.wire('/export/backup?contents=workouts')
     expect(only.headers.get('content-disposition')).toContain('cedo-workouts-')
+  })
+
+  test('fails when it is made, not when it is needed, if it could not be imported', async () => {
+    const plan = await planned(alice, 'Block', await exerciseOf(alice, 'Squat'))
+    await db.update(workouts).set({ name: '' }).where(eq(workouts.id, plan.workoutId))
+    expect((await alice.wire('/export/backup')).status).toBeGreaterThanOrEqual(400)
   })
 
   test('is refused signed out, and with contents that are none', async () => {

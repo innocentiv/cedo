@@ -5,7 +5,7 @@ import { type OwnedRow, editable } from '../../db/ownable.ts'
 import { workoutDays, workoutEntries, workoutSets } from '../../db/schema.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { valuesOf } from '../../lib/values.ts'
-import { type EntryInput, required, setsFor } from './plan-rows.ts'
+import { type EntryInput, entryColumns, required, setsFor } from './plan-rows.ts'
 
 type DayInput = WorkoutPlanInput['days'][number]
 
@@ -216,11 +216,7 @@ async function placeEntries(
               dayId: required(dayIds[d], `day ${d}`),
               ownerGroupId: workout.ownerGroupId,
               index,
-              exerciseId: entry.exerciseId,
-              supersetGroup: entry.supersetGroup,
-              restSeconds: entry.restSeconds,
-              cue: entry.cue,
-              progression: entry.progression,
+              ...entryColumns(entry),
             },
           ]
         : [],

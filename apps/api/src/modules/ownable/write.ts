@@ -1,5 +1,5 @@
 import { and, eq, getTableName, sql } from 'drizzle-orm'
-import { type Database, type Transaction, db } from '../../db/client.ts'
+import { type Transaction, db } from '../../db/client.ts'
 import {
   type FavouriteTable,
   type OwnableTable,
@@ -107,20 +107,6 @@ export async function deleteOwnable(
       throw error
     })
   if (deleted.length === 0) throw notFound(kind.noun)
-}
-
-/** What the caller has pinned, of a kind. */
-export async function pinnedBy(
-  on: Database | Transaction,
-  caller: Caller,
-  noun: OwnableKindName,
-): Promise<Set<string>> {
-  const favourites = favouritesOf(noun)
-  const rows = await on
-    .select({ id: favourites.targetId })
-    .from(favourites)
-    .where(eq(favourites.userId, caller.userId))
-  return new Set(rows.map((r) => r.id))
 }
 
 /** Pinned, all at once, in an import's transaction (ADR-0036): rows it matched or wrote itself. */

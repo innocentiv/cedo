@@ -6,7 +6,7 @@ import { own } from '../coaching/training.ts'
 import * as EquipmentService from '../equipment/service.ts'
 import * as NoteService from '../note/service.ts'
 import * as WeighInService from '../weigh-in/service.ts'
-import type { About } from './about.ts'
+import type { About } from './decide-person.ts'
 
 /** What an import brings about the person. Answers the caller as they now are: their unit may be new. */
 export async function writePerson(tx: Transaction, caller: Caller, about: About): Promise<Caller> {

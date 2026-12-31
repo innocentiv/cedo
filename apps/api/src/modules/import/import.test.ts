@@ -14,7 +14,9 @@ import {
 } from '@cedo/contract'
 import { z } from 'zod'
 import v1 from '../../../../../packages/contract/src/fixtures/backup-v1.json'
-import { withQueryCount } from '../../db/client.ts'
+import { eq } from 'drizzle-orm'
+import { db, withQueryCount } from '../../db/client.ts'
+import { exercises as exercisesTable, workoutEntries } from '../../db/schema.ts'
 import {
   type Planned,
   exerciseOf,
@@ -22,7 +24,7 @@ import {
   replanned,
   trained,
 } from '../../test/athlete-history.ts'
-import { coachedSquad, ok, send } from '../../test/coaching.ts'
+import { anotherAthlete, coachedSquad, ok, send } from '../../test/coaching.ts'
 import { expectContract } from '../../test/contract.ts'
 import { type TestApi, type TestUser, makeApi } from '../../test/harness.ts'
 import { importBackup } from './service.ts'
@@ -75,6 +77,15 @@ async function asks(user: TestUser, plan: Planned) {
   )
   if (target === undefined) throw new Error('the plan asks nothing')
   return { ...target, entryId: '', exerciseId: '' }
+}
+
+/** The coach's plan of one exercise, in the group its athletes read. */
+async function sharedPlan(coach: TestUser, squadId: string): Promise<Planned> {
+  const press = await exerciseOf(coach, 'Press')
+  const plan = await planned(coach, 'Squad block', press)
+  await ok(coach, `/exercises/${press}/transfer`, { toGroupId: squadId })
+  await ok(coach, `/workouts/${plan.workoutId}/transfer`, { toGroupId: squadId })
+  return plan
 }
 
 /** Nothing added, of anything. */
@@ -212,6 +223,83 @@ describe('an import into another account', () => {
   })
 })
 
+/**
+ * What an account has may be older than the rules of today, or be what no rule was thought of for. A
+ * backup of it is still a backup: whatever cedo hands over, it takes back.
+ */
+describe('a backup cedo made is one it takes', () => {
+  test('with a set that got no reps, and the target it held', async () => {
+    const plan = await planned(alice, 'Block', await exerciseOf(alice, 'Squat'))
+    await trained(alice, plan, { reps: 0 })
+    const file = await backup(alice)
+    expect(file.person?.steps[0]?.held).toMatchObject({ did: { reps: 0 } })
+    await bring(bob, file)
+    expect(saying(await backup(bob))).toEqual(saying(file))
+  })
+
+  test('with sets, targets and a rule its exercise would not be given now', async () => {
+    const dip = await exerciseOf(alice, 'Dip', { tracking: 'bodyweight_reps' })
+    await trained(alice, await planned(alice, 'Block', dip, -20_000), { weightG: -20_000 })
+    // As when an exercise's way of being measured could still be changed.
+    await db.update(exercisesTable).set({ tracking: 'duration' }).where(eq(exercisesTable.id, dip))
+    const file = await backup(alice)
+    const promised = await preview(bob, file)
+    expect(await bring(bob, file)).toEqual(promised)
+    expect(saying(await backup(bob))).toEqual(saying(file))
+  })
+
+  test('with a cue from before cues were one line, and it is still the same workout', async () => {
+    const plan = await planned(alice, 'Block', await exerciseOf(alice, 'Squat'))
+    await db
+      .update(workoutEntries)
+      .set({ cue: 'Brace.\n\nDrive  up' })
+      .where(eq(workoutEntries.id, plan.entryId))
+    const file = await backup(alice)
+    expect(file.workouts[0]?.days[0]?.entries[0]?.cue).toBe('Brace. Drive up')
+    addsNothing(await bring(alice, file))
+  })
+})
+
+describe('what was shared with them', () => {
+  test('comes along when they pinned it, though they never trained on it', async () => {
+    const { coach, athlete, squadId } = await coachedSquad(h)
+    const plan = await sharedPlan(coach, squadId)
+    await ok(athlete, `/workouts/${plan.workoutId}/favourite`, {}, 'PUT')
+    const file = await backup(athlete)
+    expect(await bring(bob, file)).toMatchObject({
+      workouts: { added: 1 },
+      exercises: { added: 1 },
+      favourites: { added: 1 },
+    })
+    expect(saying(await backup(bob))).toEqual(saying(file))
+  })
+
+  test('is one favourite, though they have a copy of their own', async () => {
+    const { coach, athlete, squadId } = await coachedSquad(h)
+    const plan = await sharedPlan(coach, squadId)
+    await ok(athlete, `/exercises/${plan.exerciseId}/duplicate`, {})
+    await ok(athlete, `/exercises/${plan.exerciseId}/favourite`, {}, 'PUT')
+    const file = await backup(athlete)
+    expect(file.exercises.map((e) => e.name)).toEqual(['Press', 'Press'])
+    addsNothing(await bring(athlete, file))
+    expect(saying(await backup(athlete))).toEqual(saying(file))
+  })
+
+  test('keeps the target they set by hand, in another account that sees it too', async () => {
+    const { coach, athlete, squadId } = await coachedSquad(h)
+    const other = await anotherAthlete(h, coach, squadId)
+    const plan = await sharedPlan(coach, squadId)
+    await trained(athlete, plan)
+    const target = `/workouts/${plan.workoutId}/entries/${plan.entryId}/target`
+    await ok(athlete, target, { weightG: 80_000 }, 'PUT')
+
+    const summary = await bring(other, await backup(athlete))
+    expect(summary).toMatchObject({ workouts: { added: 0, there: 1 }, retaken: [] })
+    expect(await asks(other, plan)).toEqual(await asks(athlete, plan))
+    expect(await asks(other, plan)).toMatchObject({ target: { weightG: 80_000 }, byHand: true })
+  })
+})
+
 describe('an import into the account it came from', () => {
   test('adds nothing', async () => {
     await aFullAccount()
@@ -226,7 +314,11 @@ describe('an import into the account it came from', () => {
     await trained(alice, plan, { weightG: 62_500 })
     const file = await backup(alice)
     await ok(alice, `/sessions/${lost}`, undefined, 'DELETE')
-    expect((await bring(alice, file)).sessions).toEqual({ added: 1, there: 1 })
+    // Later steps were judged without it: they are taken again, and the preview says whose.
+    expect(await bring(alice, file)).toMatchObject({
+      sessions: { added: 1, there: 1 },
+      retaken: ['Block'],
+    })
     expect(saying(await backup(alice))).toEqual(saying(file))
   })
 
@@ -302,10 +394,7 @@ describe('an import of workouts only', () => {
 
   test('leaves behind a shared workout only their training used', async () => {
     const { coach, athlete, squadId } = await coachedSquad(h)
-    const press = await exerciseOf(coach, 'Press')
-    const plan = await planned(coach, 'Squad block', press)
-    await ok(coach, `/exercises/${press}/transfer`, { toGroupId: squadId })
-    await ok(coach, `/workouts/${plan.workoutId}/transfer`, { toGroupId: squadId })
+    const plan = await sharedPlan(coach, squadId)
     await trained(athlete, plan)
     const file = await backup(athlete)
     expect(await preview(bob, file, 'workouts')).toMatchObject({
@@ -341,10 +430,12 @@ describe('an import', () => {
     expect(await refused({ ...v1, exercises: [heavy, plank] })).toBe(
       'That backup is damaged, at exercises.0.muscles: Muscle loads must sum to 100, got 60',
     )
+    // A series longer than any session's: said by the preview too, which is the same decision.
     const [first, second] = v1.person.sessions
-    const helped = { ...second, sets: [{ ...second?.sets[0], weightG: -5000 }] }
-    const sessions = [first, helped]
-    expect(await refused({ ...v1, person: { ...v1.person, sessions } })).toContain('sessions.s2')
+    const sets = Array.from({ length: 1001 }, () => first?.sets[0])
+    const long = { ...v1, person: { ...v1.person, sessions: [{ ...first, sets }, second] } }
+    expect(await refused(long)).toBe('A series holds at most 1000 sets')
+    expect((await send(bob, '/import/preview', { backup: long })).status).toBe(422)
     expect(saying(await backup(bob))).toEqual(before)
   })
 

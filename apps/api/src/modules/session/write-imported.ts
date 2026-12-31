@@ -4,7 +4,6 @@ import type { Transaction } from '../../db/client.ts'
 import { setLogs, workoutSessions } from '../../db/schema.ts'
 import { inChunks } from '../../lib/chunks.ts'
 import type { Caller } from '../../plugins/auth.ts'
-import { numberedInOrder } from './numbering.ts'
 
 /** A finished session to be written under an id already chosen, its sets in the order done. */
 export interface ImportedSession {
@@ -14,7 +13,8 @@ export interface ImportedSession {
   readonly startedAt: Date
   readonly endedAt: Date
   readonly notes: string | null
-  readonly sets: readonly { readonly loggedAt: string; readonly input: LogSetInput }[]
+  /** Numbered already (`numberedInOrder`), so that a series too long is refused at the preview. */
+  readonly sets: readonly (LogSetInput & { readonly setIndex: number; readonly loggedAt: string })[]
 }
 
 /**
@@ -44,10 +44,10 @@ export async function insertFinished(
     )
   })
   const sets = imported.flatMap((session) =>
-    numberedInOrder(session.sets.map((s) => s.input)).map((set, i) =>
-      Object.assign(set, {
+    session.sets.map((set, i) =>
+      Object.assign({}, set, {
         sessionId: session.id,
-        loggedAt: sql<Date>`${session.sets[i]?.loggedAt}::timestamptz + ${i}::integer * interval '1 microsecond'`,
+        loggedAt: sql<Date>`${set.loggedAt}::timestamptz + ${i}::integer * interval '1 microsecond'`,
       }),
     ),
   )

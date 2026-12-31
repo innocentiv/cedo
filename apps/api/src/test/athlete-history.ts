@@ -64,17 +64,17 @@ export async function replanned(
   return { dayId: day.id, entryId: entry.id }
 }
 
-/** Trained as planned: its warm-up, and its working set at `weightG`. */
+/** Trained as planned, its warm-up and its working set — or short of it, at `reps` × `weightG`. */
 export async function trained(
   user: TestUser,
   plan: Planned,
-  { going = false, weightG = 60_000 } = {},
+  { going = false, weightG = 60_000, reps = 5 } = {},
 ): Promise<string> {
   const { workoutId, dayId, entryId, exerciseId } = plan
   const { id } = expectContract(WorkoutSession, await ok(user, '/sessions', { workoutId, dayId }))
   for (const set of [
     { weightG: 40_000, reps: 8, isWarmup: true },
-    { weightG, reps: 5 },
+    { weightG, reps },
   ])
     // oxlint-disable-next-line no-await-in-loop -- in order: the server numbers them as they come.
     expectContract(SetLog, await ok(user, `/sessions/${id}/logs`, { exerciseId, entryId, ...set }))

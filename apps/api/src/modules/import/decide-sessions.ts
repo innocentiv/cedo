@@ -1,16 +1,8 @@
-import {
-  type BackupPerson,
-  type BackupSession,
-  LogSetInput,
-  type TrackingMode,
-  damaged,
-  weightAllowed,
-} from '@cedo/contract'
-import { invalid } from '../../lib/error.ts'
+import type { BackupPerson, BackupSession } from '@cedo/contract'
 import type { ImportedStep, StepScope } from '../progression/service.ts'
+import { numberedInOrder } from '../session/numbering.ts'
 import type { ImportedSession } from '../session/write-imported.ts'
-import { checked } from './checked.ts'
-import type { Place } from './library.ts'
+import { type Place, exerciseOf } from './decide-library.ts'
 
 /** What an import does with a backup's sessions and steps. Pure, as all of `decide.ts` is. */
 
@@ -18,14 +10,25 @@ import type { Place } from './library.ts'
 export const startOf = (session: { readonly startedAt: string | Date }): number =>
   new Date(session.startedAt).getTime()
 
-/** A session as it is to be written: onto the workout, exercises and entries it finds here. */
+/**
+ * A session as it is to be written: onto the workout, exercises and entries it finds here. What was
+ * done is held to what a log can hold, never to a rule about its exercise: that may have been
+ * measured another way when the set was logged, and the set still happened.
+ */
 export function sessionOf(
   session: BackupSession,
   places: ReadonlyMap<string, Place>,
   exerciseIds: ReadonlyMap<string, string>,
-  tracking: ReadonlyMap<string, TrackingMode>,
 ): ImportedSession {
   const place = session.workout === null ? undefined : places.get(session.workout)
+  const sets = session.sets.map(({ exercise, entry, ...done }) => {
+    // An entry of the workout it followed, or it counts as logged with none — as a read has it.
+    const planned = entry === null ? undefined : place?.entries.get(entry)
+    return Object.assign(done, {
+      exerciseId: planned?.exerciseId ?? exerciseOf(exerciseIds, exercise),
+      entryId: planned?.id ?? null,
+    })
+  })
   return {
     id: crypto.randomUUID(),
     workoutId: place?.id ?? null,
@@ -33,40 +36,24 @@ export function sessionOf(
     startedAt: new Date(session.startedAt),
     endedAt: new Date(session.endedAt),
     notes: session.notes,
-    sets: session.sets.map(({ exercise, entry, loggedAt, ...done }, i) => {
-      const at = ['sessions', session.key, 'sets', String(i)]
-      const mode = tracking.get(exercise)
-      if (mode !== undefined && !weightAllowed(done.weightG, mode))
-        throw invalid(damaged([...at, 'weightG'], 'Cannot be negative for this exercise'))
-      // An entry of the workout it followed, or it counts as logged with none — as a read has it.
-      const planned = entry === null ? undefined : place?.entries.get(entry)
-      const exerciseId = planned?.exerciseId ?? exerciseIds.get(exercise)
-      return {
-        loggedAt,
-        input: checked(
-          LogSetInput,
-          Object.assign(done, { exerciseId, entryId: planned?.id ?? null }),
-          at,
-        ),
-      }
-    }),
+    sets: numberedInOrder(sets),
   }
 }
 
-/** The steps on workouts the import writes; those on a workout already there are taken again. */
+/** The steps to be kept as they were (`Place.keepsSteps`); the others are taken again. */
 export function stepsOf(
   { steps, sessions }: Pick<BackupPerson, 'steps' | 'sessions'>,
   places: ReadonlyMap<string, Place>,
   /** By when each started: those there already, and those being written. */
   sessionIds: ReadonlyMap<number, string>,
 ): ImportedStep[] {
-  const written = new Map(
-    [...places.values()].flatMap((p) => (p.isNew ? Array.from(p.entries) : [])),
+  const kept = new Map(
+    [...places.values()].flatMap((p) => (p.keepsSteps ? Array.from(p.entries) : [])),
   )
   const judged = new Map(sessions.map((s) => [s.key, s]))
   return steps.flatMap((step) => {
     const { kind, from, target, held, streak, against } = step
-    const entryId = written.get(step.entry)?.id
+    const entryId = kept.get(step.entry)?.id
     const session = step.session === null ? undefined : judged.get(step.session)
     if (entryId === undefined) return []
     return [
@@ -86,15 +73,20 @@ export function stepsOf(
   })
 }
 
-/** The entries of workouts already there that the sessions trained, from the first of them. */
-export function scopeOf(
+/** What is taken again: the entries the sessions trained where the person has steps, from the first. */
+export function retakenBy(
   sessions: readonly ImportedSession[],
   places: ReadonlyMap<string, Place>,
-): StepScope | null {
-  const there = new Set([...places.values()].flatMap((p) => (p.isNew ? [] : [p.id])))
-  const onThem = sessions.filter((s) => s.workoutId !== null && there.has(s.workoutId))
-  const entryIds = new Set(onThem.flatMap((s) => s.sets.flatMap((set) => set.input.entryId ?? [])))
-  if (entryIds.size === 0) return null
+): { readonly scope: StepScope | null; readonly workouts: readonly string[] } {
+  const theirs = new Map(
+    [...places.values()].flatMap((p) => (p.keepsSteps ? [] : [[p.id, p.name] as const])),
+  )
+  const onThem = sessions.filter((s) => s.workoutId !== null && theirs.has(s.workoutId))
+  const entryIds = new Set(onThem.flatMap((s) => s.sets.flatMap((set) => set.entryId ?? [])))
+  if (entryIds.size === 0) return { scope: null, workouts: [] }
   const first = Math.min(...onThem.map((s) => startOf(s)))
-  return { entryIds: [...entryIds], startedAt: new Date(first) }
+  return {
+    scope: { entryIds: [...entryIds], startedAt: new Date(first) },
+    workouts: [...new Set(onThem.flatMap((s) => theirs.get(s.workoutId ?? '') ?? []))],
+  }
 }

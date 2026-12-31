@@ -3,7 +3,7 @@ import { db } from '../../db/client.ts'
 import { invalid } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { decide } from './decide.ts'
-import { readThere } from './there.ts'
+import { readThere } from './read-there.ts'
 import { writePerson } from './write-person.ts'
 import { writeTraining } from './write-training.ts'
 

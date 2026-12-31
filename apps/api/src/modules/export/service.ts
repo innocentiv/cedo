@@ -1,5 +1,6 @@
 import {
   BACKUP_MIME,
+  Backup,
   type BackupQuery,
   EXPORT_MIME,
   type ExportKind,
@@ -77,7 +78,8 @@ export async function exportBackup(
   training: Training,
   { contents }: BackupQuery,
 ): Promise<ExportedFile> {
-  const backup = await makeBackup(training, contents)
+  // Read as an import will read it: one it would refuse is no backup, and must fail now, not then.
+  const backup = Backup.parse(await makeBackup(training, contents))
   return {
     name: backupFileName(contents, backup.madeAt.slice(0, 10)),
     mime: BACKUP_MIME,

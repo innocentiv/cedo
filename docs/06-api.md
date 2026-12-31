@@ -245,9 +245,12 @@ with a fixture of the new version beside the old.
 function of the file and what the account has, so the preview promises what the import does; the
 import runs it again on its own transaction, under the person's row lock. It chooses every id before
 anything is written, so each module's rows go in with a statement a table (`insertExercises`,
-`insertWorkouts`, `insertFinished`…), however much the file holds. The file is a stranger's: whatever
-`Backup` does not say of a thing is held to the schema it has when sent on its own (`checked`), and
-one bad thing refuses the whole file, with where it is.
+`insertWorkouts`, `insertFinished`…), however much the file holds. The file is a stranger's: no id
+in it is trusted, `Backup` bounds every value, an exercise, a weigh-in and a note are held to the
+schema they have when sent on their own (`checked`), and one bad thing refuses the whole file, with
+where it is. A plan is not held to a save's rules: `insertWorkouts` asks neither `assertPlanCanUse`,
+since every exercise is one the import found visible or wrote itself, into the person's own group, nor
+whether each target and rule fits its exercise, since a plan older than those rules must still import.
 
 ## Slow-query privacy
 

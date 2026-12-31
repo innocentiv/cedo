@@ -16,7 +16,7 @@ export async function writeTraining(
 ): Promise<void> {
   await addLinks(tx, caller, decision.links)
   await insertExercises(tx, caller, decision.exercises)
-  await insertWorkouts(tx, caller, decision.workouts, decision.tracking)
+  await insertWorkouts(tx, caller, decision.workouts)
   await pinAll(tx, 'exercise', caller, decision.pins.exercise)
   await pinAll(tx, 'workout', caller, decision.pins.workout)
   await insertFinished(tx, caller, decision.sessions)

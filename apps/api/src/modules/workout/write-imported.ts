@@ -1,10 +1,9 @@
-import type { TrackingMode, WorkoutPlanInput } from '@cedo/contract'
+import type { WorkoutPlanInput } from '@cedo/contract'
 import type { Transaction } from '../../db/client.ts'
 import { workoutDays, workoutEntries, workoutSets, workouts } from '../../db/schema.ts'
 import { inChunks } from '../../lib/chunks.ts'
 import type { Caller } from '../../plugins/auth.ts'
-import { required, setsFor } from './plan-rows.ts'
-import { assertAssistanceAllowed, assertRulesFit } from './references.ts'
+import { entryColumns, required, setsFor } from './plan-rows.ts'
 
 /** A workout to be written under ids already chosen: its own, and its plan's days' and entries'. */
 export interface ImportedWorkout {
@@ -16,21 +15,16 @@ export interface ImportedWorkout {
 }
 
 /**
- * A backup's workouts, into the caller's own group, in an import's transaction (ADR-0036): held to
- * what a plan save is, `tracking` saying how each of their exercises is measured. Whatever their
- * number, a statement a table, not a plan: `writePlan` compares one with what it replaces, and here
- * there is nothing to replace.
+ * A backup's workouts, into the caller's own group, in an import's transaction (ADR-0036). Whatever
+ * their number, a statement a table, not a plan: `writePlan` compares one with what it replaces, and
+ * here there is nothing to replace. Nor are a save's rules asked of them: every exercise is one the
+ * import found visible or wrote itself, and a plan older than a rule is copied as it stands.
  */
 export async function insertWorkouts(
   tx: Transaction,
   caller: Caller,
   imported: readonly ImportedWorkout[],
-  tracking: ReadonlyMap<string, TrackingMode>,
 ): Promise<void> {
-  for (const plan of imported) {
-    assertAssistanceAllowed(plan, tracking)
-    assertRulesFit(plan, tracking)
-  }
   const ownerGroupId = caller.personalGroupId
   await inChunks(imported, async (chunk) => {
     await tx.insert(workouts).values(
@@ -67,11 +61,7 @@ function planRows(imported: readonly ImportedWorkout[], ownerGroupId: string) {
       dayId: day.id,
       ownerGroupId,
       index,
-      exerciseId: entry.exerciseId,
-      supersetGroup: entry.supersetGroup,
-      restSeconds: entry.restSeconds,
-      cue: entry.cue,
-      progression: entry.progression,
+      ...entryColumns(entry),
       sets: setsFor(entry, required(entry.id, `entry ${index}`), ownerGroupId),
     })),
   )

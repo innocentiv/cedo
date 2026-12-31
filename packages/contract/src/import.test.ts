@@ -24,6 +24,7 @@ const NOTHING: ImportSummary = {
   favourites: { added: 0, there: 0 },
   settings: [],
   beside: [],
+  retaken: [],
   leftOut: { photos: 0, sets: 0, planEntries: 0 },
 }
 
@@ -109,11 +110,13 @@ describe('an import is said', () => {
       importWarnings({
         ...NOTHING,
         beside: ['Autumn block'],
+        retaken: ['Winter block'],
         notes: { added: 0, there: 0, noRoom: 1 },
         leftOut: { photos: 1, sets: 2, planEntries: 0 },
       }),
     ).toEqual([
       'You have a different Autumn block already: the backup’s comes in beside it.',
+      'Your next targets in Winter block are worked out again, with the sessions it adds.',
       '1 note does not fit: cedo keeps 100.',
       'Left out when the backup was made: 1 photo, 2 sets.',
     ])

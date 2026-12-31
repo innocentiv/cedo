@@ -6,8 +6,9 @@ import {
   WeighInInput,
   type WeightUnit,
 } from '@cedo/contract'
-import { checked, fresh } from './checked.ts'
-import type { PersonThere } from './person-there.ts'
+import { checked } from './checked.ts'
+import { fresh } from './fresh.ts'
+import type { PersonThere } from './read-person.ts'
 
 /** What an import does with what is kept about the person. Pure, as all of `decide.ts` is. */
 

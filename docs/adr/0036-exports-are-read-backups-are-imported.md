@@ -63,10 +63,11 @@ In one transaction, under the person's row lock, after a preview worked out by t
 
 | In the file | Already there when | Otherwise |
 | --- | --- | --- |
-| Exercise | one they can see has its name and tracking mode | created as theirs, if it was the person's own or something imported uses it |
-| Workout | one they can see has its name, notes and plan | created as theirs |
+| Exercise | one they can see has its name and tracking mode | created as theirs, if it was the person's own, they pinned it, or something imported uses it |
+| Workout | one they can see has its name, notes and plan | created as theirs, if it was the person's own, they pinned it, or a session imported followed it |
 | Session | one of theirs started at the same instant: a person has one session at a time | added, following its workout |
-| Steps | — | kept as they were on a workout the import creates; taken again on one already there |
+| Steps | they have steps on that workout: taken again, with the sessions coming in | kept as they were, targets set by hand included |
+| Favourite | they pinned one that is the same, by the rows above | pinned |
 | Weigh-in | that day has one | added |
 | Athlete note | one has the same words | added, up to the limit of notes |
 | Year of birth, equipment | they have said theirs | set |
@@ -74,11 +75,19 @@ In one transaction, under the person's row lock, after a preview worked out by t
 
 A coach's note arrives with no author, as when a coach's account is gone.
 
+**Whatever cedo hands over, it takes back.** An account holds things older than today's rules: a
+weight or a progression rule its exercise would not be given now, a cue of several lines. They are
+copied as they are; only what the database cannot hold is refused. And a backup is read as an import
+would read it before it is handed over, so one that could not be imported fails when it is made, not
+when it is needed.
+
 ## Consequences
 
 - A restore into a fresh account and a second import of one file are the same operation.
 - A workout edited since the backup comes in beside the edited one, under the same name. The preview
   names it first.
+- Where the person has trained on the same workout already, targets the file had set by hand there are
+  lost, since theirs stand between its steps. The preview names the workouts whose targets change.
 - Undoing an import is by hand, which is why there is a preview.
 - **Left out of a backup, and said so on the screen**: uploaded photos (video links are kept), a session in progress,
   groups and who shares training, passwords and access tokens. Sets of an exercise the person can no
