@@ -9,3 +9,16 @@
  * DATABASE_URL over TEST_DATABASE_URL by NODE_ENV alone. That wiped a dev database once (#73).
  */
 process.env['NODE_ENV'] = 'test'
+
+/**
+ * Passwords hashed at argon2id's least cost, for tests only. Nearly every test signs people up, over
+ * a thousand hashes a run, and at full cost they were 70% of the suite's CPU. The least cost is still
+ * argon2id, and its parameters travel in the hash, so everything around it runs as in production.
+ *
+ * Here and not in the API's code, which has no weaker mode to reach by a wrong environment variable:
+ * `password.test.ts` holds that what the server runs hashes at full cost.
+ */
+const LEAST_COST = { algorithm: 'argon2id', memoryCost: 8, timeCost: 1 } as const
+const hashAtCost = Bun.password.hash.bind(Bun.password)
+Bun.password.hash = async (password, algorithm = LEAST_COST) =>
+  await hashAtCost(password, algorithm)

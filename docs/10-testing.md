@@ -160,6 +160,15 @@ Both regression tests run a child `bun test` on a `*.probe.ts` file, a suffix a 
 not collect, so the probe runs only when its test starts it. Tests also live beside plain scripts:
 `scripts/skills-lock.test.ts` covers what `bun run setup` reads from `skills-lock.json`.
 
+### Passwords
+
+`test/preload.ts` hashes passwords at argon2id's least cost. Nearly every test signs people up, over a
+thousand hashes a run, and at full cost they were 70% of the suite's CPU and half its time. The API
+has no weaker mode: the change is to `Bun.password.hash` in the test process, before a test loads.
+`lib/password.test.ts` runs the API's own module as the server runs it, and fails unless what it
+stores, and the decoy a missing user's sign-in is timed against, are hashed at full cost. The e2e
+journeys talk to a real server process, so they hash at full cost too.
+
 ## Guards over the whole repository
 
 Some rules hold for no single module but for the repository as a whole. Lint reads one file at a
