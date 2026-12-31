@@ -1,3 +1,5 @@
+import { setDefaultTimeout } from 'bun:test'
+
 /**
  * Loaded before every test file of a `bun test` started at the repository root (bunfig.toml, which
  * Bun reads only from the working directory): the suite runs as NODE_ENV=test. A run started
@@ -9,6 +11,14 @@
  * DATABASE_URL over TEST_DATABASE_URL by NODE_ENV alone. That wiped a dev database once (#73).
  */
 process.env['NODE_ENV'] = 'test'
+
+/**
+ * How long a test may take before it is called stuck. Most take milliseconds, but Bun's five seconds
+ * ran out on a machine busy with something else, and the test cut short left a transaction open that
+ * deadlocked the next one's truncate: seven failures, none of them real.
+ */
+const STUCK_MS = 30_000
+setDefaultTimeout(STUCK_MS)
 
 /**
  * Passwords hashed at argon2id's least cost, for tests only. Nearly every test signs people up, over

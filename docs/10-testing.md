@@ -160,6 +160,10 @@ Both regression tests run a child `bun test` on a `*.probe.ts` file, a suffix a 
 not collect, so the probe runs only when its test starts it. Tests also live beside plain scripts:
 `scripts/skills-lock.test.ts` covers what `bun run setup` reads from `skills-lock.json`.
 
+A test is called stuck after 30 seconds (`test/preload.ts`), not Bun's five. Nearly all take
+milliseconds, but on a busy machine five ran out, and a test cut short leaves a transaction open that
+deadlocks the next one's truncate. A deadlock right after a timeout is that, and not a wrong database.
+
 ### Passwords
 
 `test/preload.ts` hashes passwords at argon2id's least cost. Nearly every test signs people up, over a
@@ -426,5 +430,7 @@ extension (`$1` placeholders, never literal values), so this cannot disclose any
 ```bash
 bun run test:changed   # inner loop
 bun run check          # format, lint, typecheck, dead code, doc links, T1 + T2 with coverage
+bun run e2e            # T3, after any change under apps/app
 bun run perf           # T4, before a release
+bun run gate           # the three together
 ```
