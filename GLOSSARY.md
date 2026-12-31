@@ -387,6 +387,11 @@ An athlete record of a person's bodyweight on one day; another that day replaces
 their bodyweight, and the ones before it are its trend.
 _Avoid_: measurement (that is what a set records), body stat
 
+**Athlete's file**:
+What is kept about a person beside their training: their athlete records, year of birth and
+equipment.
+_Avoid_: personal data, profile
+
 **Series**:
 The sets of one plan entry within a session — or, for sets logged with no plan entry, of one
 exercise. A set whose plan entry is gone — removed from the plan, or out of the lifter's reach —
@@ -422,3 +427,26 @@ _Avoid_: rollback, revert
 An exercise done in a session that follows a plan without being an entry of its day, in place of
 one or beside them. Its sets are logged with no plan entry, so they are a series of their own.
 _Avoid_: substitution, extra (an extra is a set beyond what an entry prescribes)
+
+## Taking data out, and bringing it in
+
+**Training log**:
+Every set of a person's finished sessions, in order, as one table.
+_Avoid_: history (that is one exercise's), workout log
+
+**Export**:
+A copy of a person's training log or athlete's file, made to be read somewhere else, in their own
+units and time. It is never brought back in: that is a backup.
+_Avoid_: backup, report, dump
+
+**Backup**:
+A person's own copy of what is theirs in cedo, made to be imported: their training, athlete's file,
+settings, and the workouts and exercises behind them. Or their workouts alone, to hand to someone else
+with nothing about themselves in it. Not the instance's nightly backup, which holds everyone's.
+_Avoid_: export (that is for reading), snapshot, archive
+
+**Import**:
+Bringing a backup into an account: the one it came from, or any other, on any instance. What it
+brings becomes the importer's own. It only adds: what the account already has stays as it is, so
+importing one backup twice changes nothing the second time.
+_Avoid_: restore (nothing is put back over what is there), sync, merge

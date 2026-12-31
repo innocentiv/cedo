@@ -12,6 +12,7 @@ import { authRoutes } from './modules/auth/index.ts'
 import { coachingRoutes, reviewRoutes } from './modules/coaching/index.ts'
 import { athleteEquipmentRoutes, equipmentRoutes } from './modules/equipment/index.ts'
 import { exerciseRoutes } from './modules/exercise/index.ts'
+import { exportRoutes } from './modules/export/index.ts'
 import { groupRoutes } from './modules/group/index.ts'
 import { instanceRoutes } from './modules/instance/index.ts'
 import { mediaBlobRoutes, mediaRoutes } from './modules/media/index.ts'
@@ -54,6 +55,7 @@ export function createApp() {
     .use(athleteEquipmentRoutes)
     .use(exerciseRoutes)
     .use(exerciseHistoryRoutes)
+    .use(exportRoutes)
     .use(groupRoutes)
     .use(instanceRoutes)
     .use(mediaBlobRoutes)

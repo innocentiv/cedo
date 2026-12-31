@@ -410,6 +410,13 @@ idempotent, for `workout_save_plan`, which replaces the whole plan — a day or 
 gone — and raises its version each time. A client that asks before a destructive write asks
 at every plan save; that is the price of a save that can drop half a plan.
 
+### Nothing is exported
+
+The exports (ADR-0036) have no tool, the one exception to a route having its twin. They are files for
+a person's spreadsheet; an AI reads the same training through `training_review` and
+`exercise_history`, sized for what it is asked, where a whole history in a reply would fill its
+context.
+
 ## Adding a tool
 
 1. If it needs data the API cannot already produce, add a **service** function first — never put the

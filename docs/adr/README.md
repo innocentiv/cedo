@@ -34,6 +34,7 @@ that says so and links back.
 | [0033](0033-colour-and-the-body-area.md) | Colour says one thing each, and an exercise is shown by its body area | Accepted |
 | [0034](0034-space-belongs-to-the-parent.md) | Space belongs to the parent, and only the kit styles | Accepted |
 | [0035](0035-design-assets-compiled.md) | Design assets are SVG files compiled to path data | Accepted |
+| [0036](0036-exports-are-read-backups-are-imported.md) | Exports are for reading; a backup is what is imported, and importing only adds | Accepted |
 
 The numbering has gaps: decisions that were planned an ADR (such as 0005, the three-container
 deployment shape) are recorded in the relevant doc instead — `docs/01-architecture.md` for that

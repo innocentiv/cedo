@@ -56,6 +56,10 @@ export async function bodyweightOf(training: Training, weeks: number): Promise<B
   }
 }
 
+/** Every weigh-in of theirs, newest first: what an export takes out (ADR-0036). */
+export const list = async (training: Training): Promise<WeighIn[]> =>
+  (await select(training)).map((row) => toWeighIn(training, row))
+
 /** That day's bodyweight — replacing one already taken that day, by whoever took it. */
 export async function create(training: Training, input: WeighInInput): Promise<WeighIn> {
   const taken = { authorId: training.reader.userId, weightG: input.weightG, takenAt: sql`now()` }

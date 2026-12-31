@@ -225,6 +225,14 @@ to offer sign-up or not; a native app (#10), to recognise a cedo server. `PATCH 
 closes sign-up, for the curator only, and is the twin of the `instance_sign_up_set` tool. Sign-up's
 rules, and why a fresh instance's first account curates it, are ADR-0029.
 
+## Exports
+
+`GET /export/training-log` and `GET /export/athlete-file` (ADR-0036) answer with a file, not JSON:
+`format=csv` or `xlsx`, and the device's `timeZone`, since the server cannot know it. They are the
+only reads with no page — the training log is a whole history, in a fixed number of queries — and
+always the caller's own: there is no `/athletes/:id` twin. `modules/export/` turns each into a typed
+table (`table.ts`), written by `csv.ts` or `xlsx.ts`; a new export is a new table, not a new writer.
+
 ## Slow-query privacy
 
 `pg_stat_statements` stores normalised statements (`$1` placeholders, never literal values), so the
