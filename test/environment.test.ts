@@ -20,13 +20,6 @@ describe('runtime prerequisites', () => {
   test('Bun.Image exists — media thumbnails depend on it instead of sharp', () => {
     expect(typeof Bun.Image).toBe('function')
   })
-
-  test('Bun.password uses argon2id by default', async () => {
-    const hash = await Bun.password.hash('correct horse battery staple')
-    expect(hash.startsWith('$argon2id$')).toBe(true)
-    expect(await Bun.password.verify('correct horse battery staple', hash)).toBe(true)
-    expect(await Bun.password.verify('wrong', hash)).toBe(false)
-  })
 })
 
 describe('the test-database interlock', () => {

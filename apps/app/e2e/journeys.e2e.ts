@@ -1240,6 +1240,35 @@ test(
 )
 
 /**
+ * A day is saved as it is added, and can be started once it is. Its Start used to appear only then,
+ * halving Add exercise beside it: a tap on its way there landed between the two, or on Start.
+ */
+test(
+  'Add exercise stays where it is as the day just added is saved',
+  async () => {
+    await withApp('day-saved-in-place', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('day'))
+      const plan = await (await page.client()).workouts.create({ name: 'Push', notes: null })
+      await app.planEditor.open(plan.id)
+
+      let unsaved = ''
+      await page.holdingNextAnswer(/\/workouts\/[^/]+\/plan$/u, async () => {
+        await app.planEditor.addDay()
+        unsaved = await app.planEditor.addExerciseAt(0)
+        expect(await app.workouts.canStart(0)).toBe(false)
+      })
+      await page.until(
+        async () => await app.workouts.canStart(0),
+        (ready) => ready,
+      )
+      expect(await app.planEditor.addExerciseAt(0)).toBe(unsaved)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+/**
  * Two copies of one plan, open at once (ADR-0022): a change made from the older is refused, and the
  * page reads the plan again and says so — it does not quietly overwrite what was saved elsewhere.
  */
@@ -1399,6 +1428,8 @@ test(
        * A page reload would prove nothing: the restore-on-startup path already handles a bad stored
        * token, and it is not the path this guards.
        */
+      // Once Today has all it reads: a read of its own still on the way would sign the page out first.
+      await page.settled()
       await (await page.client()).auth.logout()
       await app.nav.tab('workouts')
 
@@ -2089,7 +2120,7 @@ test(
       await page.goto('/workouts')
       await app.workouts.openFirst()
       await app.workouts.inProgressShown()
-      expect(await app.workouts.canStart(0)).toBe(false)
+      expect(await app.workouts.offersStart(0)).toBe(false)
 
       // Back into the very session: its set is there.
       await app.workouts.resume()
@@ -3153,6 +3184,27 @@ test(
   E2E_TIMEOUT_MS,
 )
 
+/**
+ * The tap that logs a set starts the sound its rest ends with, and any tap while it has not started
+ * yet starts it anew (#39), closing the first. That one's start then failed with nobody listening:
+ * an unhandled rejection, which only a slow machine or an instant second tap showed.
+ */
+test(
+  'a tap while the rest’s sound is still starting fails nothing',
+  async () => {
+    await withApp('sound-still-starting', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('snd'))
+      await startTwoEntryDay(page)
+      await app.session.entry(0).logThenTapAtOnce()
+      // The failure comes a moment after the tap: stay while the two minutes' rest counts down some.
+      await page.until(app.session.entry(0).restLeft, (left) => left !== null && left <= 118)
+      expect(await app.session.lastSetText()).toBe('8 × 60 kg')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
 /** Am I progressing? The exercise screen answers: its trend, and whether it has stalled. */
 test(
   'an exercise shows its estimated max over time, and says when it has stalled',
@@ -3629,7 +3681,8 @@ test(
   E2E_TIMEOUT_MS,
 )
 
-test(
+// Alone: while sign-up is closed, no other journey can register.
+test.serial(
   'a curator closes sign-up from Settings, and the front door stops offering an account (#71)',
   async () => {
     await withApp('sign-up-closed', async (page) => {
@@ -3649,7 +3702,7 @@ test(
         await app.auth.stopsOfferingSignUp()
         await page.screenshot('sign-up-closed-login')
       } finally {
-        // The e2e database is the whole run's: every other journey registers, and none expects
+        // The e2e database is the whole run's: the journeys after it register, and none expects
         // another curator in the library.
         await mine.instance.update({ signUp: 'open' })
         await makeCurator(curator, false)

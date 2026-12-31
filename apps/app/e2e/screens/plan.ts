@@ -263,7 +263,13 @@ export const workouts = (page: Page) => {
     inProgressShown: async (): Promise<void> => {
       await page.waitFor('workout-in-progress')
     },
-    canStart: async (day: number): Promise<boolean> => await page.exists(`start-day-${day}`),
+    /** Whether a day has a Start at all: none does while a session is in progress. */
+    offersStart: async (day: number): Promise<boolean> => await page.exists(`start-day-${day}`),
+    /** Whether a day can be started: its Start is there, and not waiting for the day to be saved. */
+    canStart: async (day: number): Promise<boolean> =>
+      (await page.evaluate(
+        `document.querySelector('[data-testid="start-day-${String(day)}"]:not([aria-disabled="true"])') !== null`,
+      )) === true,
     /** Deletes the plan, asked twice, and waits to be back where it was opened from. */
     delete: async (): Promise<void> => {
       await page.click('[data-testid="workout-delete"]')
@@ -458,6 +464,13 @@ export const planEditor = (page: Page) => {
       await page.click(`[data-testid="add-entry-${String(day)}"]`)
       await page.waitFor('exercise-picker')
     },
+    /** Where a day's Add exercise is on screen, as `x,y,width,height`. */
+    addExerciseAt: async (day: number): Promise<string> =>
+      String(
+        await page.evaluate(
+          `(() => { const { x, y, width, height } = document.querySelector('[data-testid="add-entry-${String(day)}"]').getBoundingClientRect(); return [x, y, width, height].join() })()`,
+        ),
+      ),
     /** How many entries a day's outline shows. */
     entries: async (day: number): Promise<number> => {
       const count = await page.evaluate(

@@ -160,12 +160,25 @@ Both regression tests run a child `bun test` on a `*.probe.ts` file, a suffix a 
 not collect, so the probe runs only when its test starts it. Tests also live beside plain scripts:
 `scripts/skills-lock.test.ts` covers what `bun run setup` reads from `skills-lock.json`.
 
+A test is called stuck after 30 seconds (`test/preload.ts`), not Bun's five. Nearly all take
+milliseconds, but on a busy machine five ran out, and a test cut short leaves a transaction open that
+deadlocks the next one's truncate. A deadlock right after a timeout is that, and not a wrong database.
+
+### Passwords
+
+`test/preload.ts` hashes passwords at argon2id's least cost. Nearly every test signs people up, over a
+thousand hashes a run, and at full cost they were 70% of the suite's CPU and half its time. The API
+has no weaker mode: the change is to `Bun.password.hash` in the test process, before a test loads.
+`lib/password.test.ts` runs the API's own module as the server runs it, and fails unless what it
+stores, and the decoy a missing user's sign-in is timed against, are hashed at full cost. The e2e
+journeys talk to a real server process, so they hash at full cost too.
+
 ## Guards over the whole repository
 
 Some rules hold for no single module but for the repository as a whole. Lint reads one file at a
 time and cannot hold them, so each one has a check of its own in the gate (#83):
 
-- **Dead code: `bun run deadcode`**, right after typecheck. knip (`knip.jsonc`) fails on an export
+- **Dead code: `bun run deadcode`.** knip (`knip.jsonc`) fails on an export
   nobody imports, a file nothing reaches, and a dependency nothing uses. `noUnusedLocals` sees one
   file; this sees them all. It runs twice:
   - everything, with tests counted as users. Only the contract's index has its own exports
@@ -238,7 +251,7 @@ treats as files rather than filters:
 
 ```jsonc
 "perf": "CEDO_PERF=1 bun test ./apps/api/src/test/perf/*.perf.ts",
-"e2e":  "bun run build:app && bun test ./apps/app/e2e/*.e2e.ts"
+"e2e:only":  "bun test --concurrent --max-concurrency=8 ./apps/app/e2e/*.e2e.ts"
 ```
 
 If either ever prints "0 files were searched", the glob is wrong — not the suite empty.
@@ -272,13 +285,31 @@ the test process with the app's own client: `page.client()` to act as the page's
 finished when it returns. Never a `fetch` evaluated inside the page: untyped, ids spliced into
 strings, and easily fired without being awaited.
 
+The harness never sleeps a fixed time either. After opening a page or clicking, it waits until the
+page is **quiet**: no request in flight, counted by the capture shim, and its thread free, for a
+moment, and never longer than a cap (`Quiet` in `e2e/harness.ts`). A scroll to an element ends when
+the element stops moving. These were sleeps of 700, 250 and 120 ms, 563 of the suite's 610 seconds.
+Before leaving a page the harness also waits for what that page still reads, since navigating aborts
+it and the shim reports it as a failed request. A journey about to change what those reads would be
+answered waits for them itself, with `page.settled()`, which fails if they never end.
+
+**Eight journeys run at once**, in one process against one API: each signs up people of its own, and
+almost all of its time is waiting. What a journey may not do beside others is change the instance
+itself. The one that closes sign-up is `test.serial`, and `e2e/journeys.test.ts` fails on another
+that is not. More than eight at once is no faster, and slow enough that waits run out.
+
+A journey that fails one run in twenty has found something: read what was on screen before reaching
+for a longer wait. Running side by side found four, all there before: a sound closed while it was
+starting, a button that moved as a save landed, a site sharing its port with another program, and a
+credential revoked while the page was still reading with it.
+
 A journey drives the app through **screen drivers** (`apps/app/e2e/screens/`, gathered by
 `screens(page)`): a driver per screen, grouped by area, each owning that screen's test ids and
 waits, so a journey says what a person does — `app.session.entry(0).log()` — and asserts what they
 see. Among the drivers a test id lives in exactly one: renamed, it breaks one line, not every
 journey that passes through the screen. (The route sweep is the exception by design — a table of
 routes and the screen each shows.) `e2e/journeys.test.ts` fails if a journey touches an element
-itself; it may still navigate (`goto`), wait (`until`), type into what has focus (`keys`, `press`)
+itself; it may still navigate (`goto`), wait (`until`, `settled`), type into what has focus (`keys`, `press`)
 and set up data (`client`). A driver's wait is for what the person would see: a form that saved is
 no longer SHOWN, but it is still in the page — a tab keeps its stack mounted — and the same goes for
 counting rows.
@@ -402,5 +433,7 @@ extension (`$1` placeholders, never literal values), so this cannot disclose any
 ```bash
 bun run test:changed   # inner loop
 bun run check          # format, lint, typecheck, dead code, doc links, T1 + T2 with coverage
+bun run e2e            # T3, after any change under apps/app
 bun run perf           # T4, before a release
+bun run check:all      # the three together
 ```

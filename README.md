@@ -115,6 +115,7 @@ your development data. Started anywhere else, the tests refuse to run without `N
 ```bash
 bun run check          # format, lint, typecheck, doc links, every test — the gate
 bun run test:changed   # inner loop: only tests touched by your diff
+bun run check:all      # all of it: check, the UI journeys, the performance guards
 bun run shot /today    # render a UI route, screenshot to .artifacts/, print console errors
 ```
 

@@ -83,14 +83,15 @@ Treat everything here as public: the code, its history, issues and comments. Two
 | Command | Use |
 | --- | --- |
 | `bun run setup` | Fresh clone → a passing gate: dependencies, `.env`, databases, agent skills. Safe to re-run. |
-| `bun run check` | The gate. Run after every feature. |
+| `bun run check` | The gate. Run after every feature. Its parts run side by side; each is a script of its own to run while fixing it. |
+| `bun run check:all` | Everything: `check`, then `e2e`, then `perf`. Before handing a branch over. |
 | `bun run test:changed` | Inner loop — only tests affected by your diff. |
 | `bun run deadcode` | knip: unused exports, files and dependencies. Part of the gate. |
 | `bun run db:reset` | Empty volume → migrate → seed, in one command. |
 | `bun run db:test` | The throwaway Postgres the test suite needs. |
 | `bun run shot <route>` | Rebuild, render a UI route, screenshot to `.artifacts/`, print console errors. |
 | `bun run gallery` | Rebuild, seed an athlete mid-block, photograph every screen and state, mobile and desktop, to `.artifacts/gallery/`. |
-| `bun run e2e` | Rebuild, then the full UI journeys; fails on any console error. Foreground only. |
+| `bun run e2e` | Rebuild, then the full UI journeys, eight at once; fails on any console error. Foreground only. |
 | `bun run perf` | N+1 and missing-index guards against its own 250k-row database. Pre-release. |
 | `bun run perf:report` | Writes `.artifacts/perf.md` — every hot path's query counts and full plans. |
 
@@ -182,6 +183,11 @@ Hard-won, and expensive to rediscover. Add to this list when something costs you
   typed calls from the test process (`page.client()`, `signUp`), awaited — never a `fetch`
   evaluated in the page. And a journey drives screens, never elements: test ids live in
   `e2e/screens/`, and `journeys.test.ts` fails on one named in a journey.
+- **A journey that fails one run in twenty has found something.** Four did when journeys first ran
+  side by side. Each had a cause to fix, and none needed a longer timeout: two were the app's (a
+  sound closed while starting, a button that moved as a save landed). Prove the mechanism, by holding
+  an answer back or measuring the button: one journey hammered sixty times passed with its race still
+  in it. A busy machine finds them; a quiet one hides them.
 - **A server timestamp read by the device's clock is skewed.** Postgres here runs in Docker's VM,
   whose clock ran ahead of the browser's: a 5-second rest first counted down from 0:06. Anything
   timed from `logged_at` clamps where it can — `restLeft` never exceeds the rest — and a server

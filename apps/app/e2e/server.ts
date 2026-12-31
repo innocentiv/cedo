@@ -16,6 +16,9 @@ import { join } from 'node:path'
  * Injected into the served HTML rather than shipped in the app bundle: there is no
  * `addInitScript` hook, and injecting after navigation with `evaluate` would miss everything thrown
  * during the initial render — the errors most worth catching. See docs/adr/0017.
+ *
+ * It also counts the requests in flight, which is how the harness knows a page has settled
+ * (`settledScript` in harness.ts).
  */
 const CAPTURE_SHIM = `<script>
 (function () {
@@ -33,14 +36,26 @@ const CAPTURE_SHIM = `<script>
     console.error('[rejection]', describe(e.reason));
   });
   var fetchOriginal = window.fetch;
+  window.__inFlight = 0;
+  function landed() { window.__inFlight -= 1; }
   window.fetch = function () {
-    return fetchOriginal.apply(this, arguments).catch(function (err) {
+    window.__inFlight += 1;
+    var answer = fetchOriginal.apply(this, arguments);
+    answer.then(landed, landed);
+    return answer.catch(function (err) {
       console.error('[network]', String(err && err.message ? err.message : err));
       throw err;
     });
   };
 })();
 </script>`
+
+/**
+ * The one address the harness serves on and calls. Bun's default is every address, reached as
+ * `localhost`: it then takes a port another program holds on 127.0.0.1 alone, and once the site is
+ * cut that program answers for it, with a 404 where a journey expects silence.
+ */
+export const LOOPBACK = '127.0.0.1'
 
 export interface StaticServer {
   readonly url: string
@@ -76,6 +91,7 @@ export function serveExport(distDir: string, apiUrl: string, port = 0): StaticSe
   let holding: { readonly path: RegExp; readonly until: Promise<void> } | null = null
   const server = Bun.serve({
     port,
+    hostname: LOOPBACK,
     idleTimeout: 30,
     async fetch(request) {
       const url = new URL(request.url)

@@ -112,8 +112,8 @@ scripts/design-assets.ts     compiles assets/design/ to src/ui/art/*.generated.t
 scripts/chime-wav.ts         renders assets/chime.wav, the native chime, and rest-alarm.wav, the
                              alarm's, from chime-tone.ts
 e2e/                         harness.ts, server.ts, shot.ts, routes.e2e.ts, journeys.e2e.ts,
-                             harness.e2e.ts (the harness's own tests), journeys.test.ts (the rules
-                             journeys obey), screens/ (one driver per screen; test ids live here)
+                             harness.e2e.ts (the harness's own tests), server.test.ts (the site it
+                             serves), journeys.test.ts (the rules journeys obey), screens/ (one driver per screen; test ids live here)
 ```
 
 Each tab directory has its own `_layout.tsx` holding a `Stack`, so pushing a detail screen keeps the
