@@ -12,6 +12,7 @@ import { Timestamp } from './primitives.ts'
  * — a field more included, as the file is strict — is a new version, beside this one.
  */
 export const BACKUP_VERSION = 1
+export const BACKUP_FORMAT = 'cedo-backup'
 
 /** What a backup carries: all of it, or only what says nothing about the person. */
 export const BACKUP_CONTENTS = ['everything', 'workouts'] as const
@@ -36,17 +37,19 @@ export const backupFileName = (contents: BackupContents, day: string): string =>
 
 const Count = z.int().nonnegative()
 
+/** What the account had that a backup does not, counted, so an import can say so. */
+export const LeftOut = z.strictObject({
+  photos: Count,
+  /** Of exercises the person could no longer see: a set, and a plan's entry, need theirs. */
+  sets: Count,
+  planEntries: Count,
+})
+
 const BackupFile = z.strictObject({
-  format: z.literal('cedo-backup'),
+  format: z.literal(BACKUP_FORMAT),
   version: z.literal(BACKUP_VERSION),
   madeAt: Timestamp,
-  /** What the account had that this file does not, counted, so an import can say so. */
-  leftOut: z.strictObject({
-    photos: Count,
-    /** Of exercises the person could no longer see: a set, and a plan's entry, need theirs. */
-    sets: Count,
-    planEntries: Count,
-  }),
+  leftOut: LeftOut,
   exercises: z.array(BackupExercise),
   workouts: z.array(BackupWorkout),
   /** Null in a backup of workouts only. */

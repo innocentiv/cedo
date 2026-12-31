@@ -54,7 +54,8 @@ everything in the account. LiftLog's backup merges by id, and its CSV is kept ap
   kept as a test fixture (`packages/contract/src/fixtures/`). The file is strict, so any field more is
   a new version.
 - **What the account had and the file does not is counted in it** (`leftOut`): photos, and the sets and
-  plan entries of exercises out of reach. The import can then say so. A version newer than the server is refused, saying to update the server.
+  plan entries of exercises out of reach. The import can then say so. A version newer than the server is
+  refused, saying to update the server.
 
 ### Importing adds, and never replaces
 
@@ -83,7 +84,9 @@ A coach's note arrives with no author, as when a coach's account is gone.
   groups and who shares training, passwords and access tokens. Sets of an exercise the person can no
   longer see are in the training log as "Unavailable exercise", but cannot be imported, since a set
   needs its exercise; the preview counts them.
-- A backup is limited by the API's request size, 12 MB.
+- A backup is limited by the API's request size, 12 MB. A year of five sessions a week, 25 sets each,
+  measured 1.7 MB, and ten such years imported in about three seconds: the limit is years away, and
+  raising it would mean every instance's proxy too.
 - **No MCP tool.** An AI already reads all of this through its own tools, and an import writes years
   of training at once: a person's action, as deletion is. `docs/07-mcp.md` says so.
 - A person exports only their own data; a coach cannot export an athlete's.

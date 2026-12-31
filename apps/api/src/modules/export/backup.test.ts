@@ -1,16 +1,8 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import {
-  BACKUP_MIME,
-  Backup,
-  type BackupContents,
-  Exercise,
-  Media,
-  SetLog,
-  Workout,
-  WorkoutSession,
-} from '@cedo/contract'
+import { BACKUP_MIME, Backup, type BackupContents, Media } from '@cedo/contract'
 import { withQueryCount } from '../../db/client.ts'
 import { coachedSquad, ok } from '../../test/coaching.ts'
+import { exerciseOf, planned, trained } from '../../test/athlete-history.ts'
 import { expectContract } from '../../test/contract.ts'
 import { type TestApi, type TestUser, makeApi } from '../../test/harness.ts'
 import { own } from '../coaching/training.ts'
@@ -29,65 +21,13 @@ beforeEach(async () => {
 const backup = async (user: TestUser, contents: BackupContents = 'everything'): Promise<Backup> =>
   expectContract(Backup, (await user.wire(`/export/backup?contents=${contents}`)).body)
 
-const exercise = async (user: TestUser, name: string, more = {}) =>
-  expectContract(
-    Exercise,
-    await ok(user, '/exercises', {
-      name,
-      muscles: [{ muscle: 'quadriceps', loadPct: 100 }],
-      ...more,
-    }),
-  ).id
-
-/** A workout of one day, one linear entry: a warm-up, then 5 × 60 kg. */
-async function planned(user: TestUser, name: string, exerciseId: string) {
-  const { id } = expectContract(Workout, await ok(user, '/workouts', { name, notes: 'Slowly' }))
-  const plan = {
-    days: [
-      {
-        name: 'Lower',
-        entries: [
-          {
-            exerciseId,
-            cue: 'Brace first',
-            progression: { kind: 'linear', incrementG: 2500, afterSuccesses: 1 },
-            sets: [
-              { targetReps: 8, targetWeightG: 40_000, isWarmup: true },
-              { targetReps: 5, targetWeightG: 60_000 },
-            ],
-          },
-        ],
-      },
-    ],
-  }
-  const saved = expectContract(Workout, await ok(user, `/workouts/${id}/plan`, plan, 'PUT'))
-  const [day] = saved.days
-  const [entry] = day?.entries ?? []
-  if (day === undefined || entry === undefined) throw new Error('the plan did not save')
-  return { workoutId: id, dayId: day.id, entryId: entry.id, exerciseId }
-}
-type Planned = Awaited<ReturnType<typeof planned>>
-
-/** Trained as planned, its warm-up and its working set met. */
-async function trained(user: TestUser, plan: Planned, { going = false } = {}): Promise<string> {
-  const { workoutId, dayId, entryId, exerciseId } = plan
-  const { id } = expectContract(WorkoutSession, await ok(user, '/sessions', { workoutId, dayId }))
-  for (const set of [
-    { weightG: 40_000, reps: 8, isWarmup: true },
-    { weightG: 60_000, reps: 5 },
-  ])
-    expectContract(SetLog, await ok(user, `/sessions/${id}/logs`, { exerciseId, entryId, ...set }))
-  if (!going) await ok(user, `/sessions/${id}`, { endedAt: new Date().toISOString() }, 'PATCH')
-  return id
-}
-
 describe('a backup of everything', () => {
   test('is the plan, the sessions done on it and the steps they took, each naming the other', async () => {
     const link = expectContract(
       Media,
       await ok(alice, '/media/link', { url: 'https://youtu.be/aaaaaaaaaaa', title: 'How' }),
     )
-    const squat = await exercise(alice, 'Squat', { mediaIds: [link.id] })
+    const squat = await exerciseOf(alice, 'Squat', { mediaIds: [link.id] })
     const plan = await planned(alice, 'Autumn block', squat)
     await trained(alice, plan)
     await ok(
@@ -155,8 +95,8 @@ describe('a backup of everything', () => {
     await ok(alice, '/notes', { text: 'Left knee sore' })
     await ok(alice, '/auth/me', { birthYear: 1990, weightUnit: 'lb' }, 'PATCH')
     await ok(alice, '/equipment', { items: [{ slug: 'rack', weights: null }] }, 'PUT')
-    const squat = await exercise(alice, 'Squat')
-    await exercise(alice, 'Bench')
+    const squat = await exerciseOf(alice, 'Squat')
+    await exerciseOf(alice, 'Bench')
     await ok(alice, `/exercises/${squat}/favourite`, {}, 'PUT')
 
     const { person } = await backup(alice)
@@ -174,7 +114,7 @@ describe('a backup of everything', () => {
   test('holds no database id, and names nobody: a coach’s note says only that it was not theirs', async () => {
     const { coach, athlete } = await coachedSquad(h)
     await ok(coach, `/athletes/${athlete.userId}/notes`, { text: 'Add a squat day' })
-    await trained(athlete, await planned(athlete, 'Block', await exercise(athlete, 'Squat')))
+    await trained(athlete, await planned(athlete, 'Block', await exerciseOf(athlete, 'Squat')))
     const file = await backup(athlete)
     expect(file.person?.notes).toMatchObject([{ text: 'Add a squat day', byThem: false }])
     const text = JSON.stringify(file)
@@ -185,8 +125,8 @@ describe('a backup of everything', () => {
 
   test('leaves out a session in progress, and everyone else’s', async () => {
     const bob = await h.as('bob')
-    await trained(bob, await planned(bob, 'Bob’s', await exercise(bob, 'Curl')))
-    await trained(alice, await planned(alice, 'Hers', await exercise(alice, 'Row')), {
+    await trained(bob, await planned(bob, 'Bob’s', await exerciseOf(bob, 'Curl')))
+    await trained(alice, await planned(alice, 'Hers', await exerciseOf(alice, 'Row')), {
       going: true,
     })
     const file = await backup(alice)
@@ -198,8 +138,8 @@ describe('a backup of everything', () => {
 
   test('carries a shared workout they trained on, and counts what they can no longer see', async () => {
     const { coach, athlete, squadId } = await coachedSquad(h)
-    const press = await exercise(coach, 'Press')
-    await exercise(coach, 'Never used')
+    const press = await exerciseOf(coach, 'Press')
+    await exerciseOf(coach, 'Never used')
     const plan = await planned(coach, 'Squad block', press)
     await ok(coach, `/exercises/${press}/transfer`, { toGroupId: squadId })
     await ok(coach, `/workouts/${plan.workoutId}/transfer`, { toGroupId: squadId })
@@ -233,7 +173,7 @@ describe('a backup of everything', () => {
     const reads = async () =>
       (await withQueryCount(async () => await makeBackup(own(alice.caller), 'everything'))).count
     const add = async (name: string) => {
-      await trained(alice, await planned(alice, name, await exercise(alice, name)))
+      await trained(alice, await planned(alice, name, await exerciseOf(alice, name)))
     }
     await add('One')
     const one = await reads()
@@ -244,7 +184,7 @@ describe('a backup of everything', () => {
 
 describe('a backup of workouts only', () => {
   test('is their workouts and exercises, and nothing about them', async () => {
-    const squat = await exercise(alice, 'Squat')
+    const squat = await exerciseOf(alice, 'Squat')
     await trained(alice, await planned(alice, 'Autumn block', squat))
     await ok(alice, `/exercises/${squat}/favourite`, {}, 'PUT')
     await ok(alice, '/notes', { text: 'Left knee sore' })
@@ -258,7 +198,7 @@ describe('a backup of workouts only', () => {
 
   test('leaves out a shared exercise they pinned or trained but plan nothing with', async () => {
     const { coach, athlete, squadId } = await coachedSquad(h)
-    const press = await exercise(coach, 'Press')
+    const press = await exerciseOf(coach, 'Press')
     await ok(coach, `/exercises/${press}/transfer`, { toGroupId: squadId })
     await ok(athlete, `/exercises/${press}/favourite`, {}, 'PUT')
     expect((await backup(athlete, 'workouts')).exercises).toEqual([])

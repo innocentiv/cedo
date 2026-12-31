@@ -1,0 +1,114 @@
+import { z } from 'zod'
+import { NOTES_PER_ATHLETE } from './athlete-note.ts'
+import { BACKUP_FORMAT, BACKUP_VERSION, Backup, BackupContents, LeftOut } from './backup.ts'
+import { counted } from './week.ts'
+
+/**
+ * An import (GLOSSARY.md; ADR-0036): a backup brought into an account, its own or another. It only
+ * adds, and it is previewed by the code that makes it, so what is promised is what is done.
+ */
+
+/**
+ * `POST /import/preview`, and `POST /import` with the same body. The file goes as it is: whether it
+ * is a backup, and one this server can read, is `readBackup`'s to say in words.
+ */
+export const ImportRequest = z.strictObject({
+  backup: z.unknown(),
+  contents: BackupContents.default('everything'),
+})
+export type ImportRequest = z.output<typeof ImportRequest>
+
+const Head = z.looseObject({ format: z.literal(BACKUP_FORMAT), version: z.int().positive() })
+
+/** A backup read from a file's JSON, of any version so far — or why it is refused. */
+export function readBackup(
+  file: unknown,
+): { readonly backup: Backup } | { readonly refused: string } {
+  const head = Head.safeParse(file)
+  if (!head.success) return { refused: 'That file is not a cedo backup.' }
+  if (head.data.version > BACKUP_VERSION)
+    return { refused: 'That backup was made by a newer cedo. Update this server, then import it.' }
+  const read = Backup.safeParse(file)
+  if (read.success) return { backup: read.data }
+  const [issue] = read.error.issues
+  return { refused: damaged(issue?.path ?? [], issue?.message ?? '') }
+}
+
+/** What is wrong with a backup, and where: only one changed by hand, or cut short, has either. */
+export const damaged = (path: readonly PropertyKey[], message: string): string =>
+  `That backup is damaged${path.length === 0 ? '' : `, at ${path.map(String).join('.')}`}: ${message}`
+
+const Count = z.int().nonnegative()
+/** Of what the file holds: what the import adds, and what the account has already, left as it is. */
+const Tally = z.object({ added: Count, there: Count })
+
+/** What a person says once, so set by an import only where they have not. */
+export const IMPORT_SETTINGS = ['weightUnit', 'birthYear', 'equipment'] as const
+const SETTING_WORDS: Readonly<Record<(typeof IMPORT_SETTINGS)[number], string>> = {
+  weightUnit: 'Your weight unit',
+  birthYear: 'Your year of birth',
+  equipment: 'Your equipment',
+}
+
+export const ImportSummary = z.object({
+  /** When the backup was made, and what it holds: a file of workouts only has nobody in it. */
+  madeAt: z.iso.datetime(),
+  holds: BackupContents,
+  sessions: Tally,
+  workouts: Tally,
+  exercises: Tally,
+  weighIns: Tally,
+  /** `noRoom`: those past `NOTES_PER_ATHLETE`, oldest first to go. */
+  notes: Tally.extend({ noRoom: Count }),
+  favourites: Tally,
+  settings: z.array(z.enum(IMPORT_SETTINGS)),
+  /** Workouts coming in beside one of the same name whose plan or notes are not the same. */
+  beside: z.array(z.string()),
+  leftOut: LeftOut,
+})
+export type ImportSummary = z.output<typeof ImportSummary>
+
+const TALLIES = [
+  ['sessions', 'session'],
+  ['workouts', 'workout'],
+  ['exercises', 'exercise'],
+  ['weighIns', 'weigh-in'],
+  ['notes', 'note'],
+  ['favourites', 'favourite'],
+] as const
+
+/** What an import adds, a line each: `12 sessions`, `Your equipment`. None when it adds nothing. */
+export const importAdds = (summary: ImportSummary): string[] => [
+  ...TALLIES.flatMap(([kind, one]) =>
+    summary[kind].added === 0 ? [] : [counted(summary[kind].added, one)],
+  ),
+  ...summary.settings.map((setting) => SETTING_WORDS[setting]),
+]
+
+/** What is here already and stays as it is: `3 sessions, 1 workout`. Null when nothing is. */
+export function importKeeps(summary: ImportSummary): string | null {
+  const kept = TALLIES.flatMap(([kind, one]) =>
+    summary[kind].there === 0 ? [] : [counted(summary[kind].there, one)],
+  )
+  return kept.length === 0 ? null : kept.join(', ')
+}
+
+/** What to know before importing, a sentence each. */
+export function importWarnings({ beside, notes, leftOut }: ImportSummary): string[] {
+  const missing = [
+    ...(leftOut.photos === 0 ? [] : [counted(leftOut.photos, 'photo')]),
+    ...(leftOut.sets === 0 ? [] : [counted(leftOut.sets, 'set')]),
+    ...(leftOut.planEntries === 0 ? [] : [counted(leftOut.planEntries, 'planned exercise')]),
+  ]
+  return [
+    ...beside.map(
+      (name) => `You have a different ${name} already: the backup’s comes in beside it.`,
+    ),
+    ...(notes.noRoom === 0
+      ? []
+      : [
+          `${counted(notes.noRoom, 'note does', 'notes do')} not fit: cedo keeps ${String(NOTES_PER_ATHLETE)}.`,
+        ]),
+    ...(missing.length === 0 ? [] : [`Left out when the backup was made: ${missing.join(', ')}.`]),
+  ]
+}

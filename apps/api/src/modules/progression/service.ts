@@ -51,5 +51,5 @@ async function targetsIn(
  * session module takes and re-takes steps — always through here (docs/02-conventions.md).
  */
 export { setTargetByHand } from './by-hand.ts'
-export { type StepScope, retakeSteps } from './write-steps.ts'
+export { type ImportedStep, type StepScope, insertSteps, retakeSteps } from './write-steps.ts'
 export { type EveryStep, everyStep } from './every-step.ts'

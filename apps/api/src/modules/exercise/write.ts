@@ -3,6 +3,7 @@ import type { ExerciseCreate, ExerciseUpdate, TrackingMode } from '@cedo/contrac
 import { type Transaction, db } from '../../db/client.ts'
 import { type OwnedRow, assertEditorOf, editable } from '../../db/ownable.ts'
 import { exerciseMedia, exerciseMuscles, exercises, media } from '../../db/schema.ts'
+import { inChunks } from '../../lib/chunks.ts'
 import { invalid, notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 
@@ -29,6 +30,22 @@ function assertTrackingKept(patch: ExerciseUpdate, stored: TrackingMode): void {
  * visible relations. See docs/adr/0019-visible-relations.md.
  */
 
+const muscleRows = (exercise: OwnedRow, muscles: ExerciseCreate['muscles']) =>
+  muscles.map((m) => ({
+    exerciseId: exercise.id,
+    ownerGroupId: exercise.ownerGroupId,
+    muscleSlug: m.muscle,
+    loadPct: m.loadPct,
+  }))
+
+const mediaRows = (exercise: OwnedRow, mediaIds: readonly string[]) =>
+  mediaIds.map((mediaId, sortIndex) => ({
+    exerciseId: exercise.id,
+    ownerGroupId: exercise.ownerGroupId,
+    mediaId,
+    sortIndex,
+  }))
+
 async function replaceMuscles(
   tx: Transaction,
   caller: Caller,
@@ -38,14 +55,7 @@ async function replaceMuscles(
   await tx
     .delete(exerciseMuscles)
     .where(and(editable(exerciseMuscles, caller), eq(exerciseMuscles.exerciseId, exercise.id)))
-  await tx.insert(exerciseMuscles).values(
-    muscles.map((m) => ({
-      exerciseId: exercise.id,
-      ownerGroupId: exercise.ownerGroupId,
-      muscleSlug: m.muscle,
-      loadPct: m.loadPct,
-    })),
-  )
+  await tx.insert(exerciseMuscles).values(muscleRows(exercise, muscles))
 }
 
 /**
@@ -68,13 +78,46 @@ async function replaceMedia(
   const missing = mediaIds.filter((id) => !known.has(id))
   if (missing.length > 0) throw notFound(`media ${missing[0]}`)
 
-  await tx.insert(exerciseMedia).values(
-    mediaIds.map((mediaId, sortIndex) => ({
-      exerciseId: exercise.id,
-      ownerGroupId: exercise.ownerGroupId,
-      mediaId,
-      sortIndex,
-    })),
+  await tx.insert(exerciseMedia).values(mediaRows(exercise, mediaIds))
+}
+
+const exerciseRow = (caller: Caller, input: ExerciseCreate, ownerGroupId: string) => ({
+  ownerGroupId,
+  createdBy: caller.userId,
+  name: input.name,
+  tracking: input.tracking,
+  description: input.description,
+  instructions: input.instructions,
+  equipment: input.equipment,
+  isUnilateral: input.isUnilateral,
+})
+
+/** An exercise to be written under an id already chosen, its media already stored. */
+export interface ImportedExercise {
+  readonly id: string
+  readonly input: ExerciseCreate
+}
+
+/** A backup's exercises, into the caller's own group, in an import's transaction (ADR-0036). */
+export async function insertExercises(
+  tx: Transaction,
+  caller: Caller,
+  imported: readonly ImportedExercise[],
+): Promise<void> {
+  const ownerGroupId = caller.personalGroupId
+  await inChunks(imported, async (chunk) => {
+    await tx
+      .insert(exercises)
+      .values(chunk.map((e) => ({ id: e.id, ...exerciseRow(caller, e.input, ownerGroupId) })))
+  })
+  const rows = imported.map((e) => ({ id: e.id, ownerGroupId, input: e.input }))
+  await inChunks(
+    rows.flatMap((e) => muscleRows(e, e.input.muscles)),
+    async (chunk) => await tx.insert(exerciseMuscles).values(chunk),
+  )
+  await inChunks(
+    rows.flatMap((e) => mediaRows(e, e.input.mediaIds)),
+    async (chunk) => await tx.insert(exerciseMedia).values(chunk),
   )
 }
 
@@ -89,16 +132,7 @@ export async function insertExercise(
   return await db.transaction(async (tx) => {
     const [created] = await tx
       .insert(exercises)
-      .values({
-        ownerGroupId,
-        createdBy: caller.userId,
-        name: input.name,
-        tracking: input.tracking,
-        description: input.description,
-        instructions: input.instructions,
-        equipment: input.equipment,
-        isUnilateral: input.isUnilateral,
-      })
+      .values(exerciseRow(caller, input, ownerGroupId))
       .returning({ id: exercises.id, ownerGroupId: exercises.ownerGroupId })
     if (created === undefined) throw new Error('Could not create the exercise')
 

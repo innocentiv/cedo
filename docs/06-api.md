@@ -240,6 +240,15 @@ from rows each module reads for it — `getKept` of the ownable lifecycle, `work
 **Anything new that is a person's own belongs in it**: change its shape and `BACKUP_VERSION` goes up,
 with a fixture of the new version beside the old.
 
+`POST /import/preview` and `POST /import` take one body, `{ backup, contents }`, and answer with one
+`ImportSummary`: what it would add, or added. Both are `decide` (`modules/import/decide.ts`), a pure
+function of the file and what the account has, so the preview promises what the import does; the
+import runs it again on its own transaction, under the person's row lock. It chooses every id before
+anything is written, so each module's rows go in with a statement a table (`insertExercises`,
+`insertWorkouts`, `insertFinished`…), however much the file holds. The file is a stranger's: whatever
+`Backup` does not say of a thing is held to the schema it has when sent on its own (`checked`), and
+one bad thing refuses the whole file, with where it is.
+
 ## Slow-query privacy
 
 `pg_stat_statements` stores normalised statements (`$1` placeholders, never literal values), so the

@@ -147,16 +147,16 @@
     ],
     "notes": [
       {
-        "text": "Prefers mornings",
-        "writtenAt": "2026-10-01T08:00:00.000Z",
-        "editedAt": null,
-        "byThem": true
-      },
-      {
         "text": "Add a second squat day",
         "writtenAt": "2026-10-02T08:00:00.000Z",
         "editedAt": "2026-10-03T08:00:00.000Z",
         "byThem": false
+      },
+      {
+        "text": "Prefers mornings",
+        "writtenAt": "2026-10-01T08:00:00.000Z",
+        "editedAt": null,
+        "byThem": true
       }
     ],
     "favourites": {

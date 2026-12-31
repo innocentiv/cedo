@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, sql } from 'drizzle-orm'
 import { type Against, type SetTarget, takeSteps } from '@cedo/contract'
 import type { Transaction } from '../../db/client.ts'
 import { progressionSteps } from '../../db/schema.ts'
+import { inChunks } from '../../lib/chunks.ts'
 import { groupBy } from '../../lib/keyset.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { loadsOf } from '../equipment/held.ts'
@@ -94,6 +95,24 @@ export async function writeByHand(
     takenAt: sql`clock_timestamp()`,
     held: null,
     streak: 0,
+  })
+}
+
+/** A step of a backup's, on an entry the import wrote (ADR-0036). */
+export type ImportedStep = Omit<typeof progressionSteps.$inferInsert, 'id' | 'userId'>
+
+/** Steps as they were taken, kept: worked out again, a target set by hand would be lost. */
+export async function insertSteps(
+  tx: Transaction,
+  caller: Caller,
+  imported: readonly ImportedStep[],
+): Promise<void> {
+  if (imported.length === 0) return
+  await lockSteps(tx, caller)
+  await inChunks(imported, async (chunk) => {
+    await tx
+      .insert(progressionSteps)
+      .values(chunk.map((step) => ({ ...step, userId: caller.userId })))
   })
 }
 

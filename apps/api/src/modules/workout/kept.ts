@@ -1,5 +1,5 @@
 import { asc, eq, inArray } from 'drizzle-orm'
-import { db } from '../../db/client.ts'
+import { type Database, type Transaction, db } from '../../db/client.ts'
 import {
   type WorkoutRow,
   visibleWorkoutDays,
@@ -15,24 +15,29 @@ import { workoutLifecycle } from './lifecycle.ts'
  * FOUR queries whatever their number, where `hydratePlan` reads one with every exercise on it.
  */
 
-async function plansOf(caller: Caller, workoutIds: readonly string[]) {
+export async function plansOf(
+  caller: Caller,
+  workoutIds: readonly string[],
+  /** An import's transaction, when it is one reading. */
+  on: Database | Transaction = db,
+) {
   const days = visibleWorkoutDays(caller)
   const entries = visibleWorkoutEntries(caller)
   const sets = visibleWorkoutSets(caller)
   const ofThese = inArray(days.workoutId, [...workoutIds])
   const [dayRows, entryRows, setRows] = await Promise.all([
-    db
+    on
       .select({ id: days.id, workoutId: days.workoutId, name: days.name })
       .from(days)
       .where(ofThese)
       .orderBy(asc(days.index)),
-    db
+    on
       .select({ entry: entries._.selectedFields })
       .from(entries)
       .innerJoin(days, eq(days.id, entries.dayId))
       .where(ofThese)
       .orderBy(asc(entries.index)),
-    db
+    on
       .select({ set: sets._.selectedFields })
       .from(sets)
       .innerJoin(entries, eq(entries.id, sets.entryId))
@@ -57,7 +62,7 @@ async function plansOf(caller: Caller, workoutIds: readonly string[]) {
   )
 }
 
-type PlanDays = NonNullable<ReturnType<Awaited<ReturnType<typeof plansOf>>['get']>>
+export type PlanDays = NonNullable<ReturnType<Awaited<ReturnType<typeof plansOf>>['get']>>
 
 export interface KeptWorkout {
   readonly row: WorkoutRow
