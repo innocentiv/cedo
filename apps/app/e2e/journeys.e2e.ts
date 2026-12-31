@@ -3153,6 +3153,27 @@ test(
   E2E_TIMEOUT_MS,
 )
 
+/**
+ * The tap that logs a set starts the sound its rest ends with, and any tap while it has not started
+ * yet starts it anew (#39), closing the first. That one's start then failed with nobody listening:
+ * an unhandled rejection, which only a slow machine or an instant second tap showed.
+ */
+test(
+  'a tap while the rest’s sound is still starting fails nothing',
+  async () => {
+    await withApp('sound-still-starting', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('snd'))
+      await startTwoEntryDay(page)
+      await app.session.entry(0).logThenTapAtOnce()
+      // The failure comes a moment after the tap: stay while the two minutes' rest counts down some.
+      await page.until(app.session.entry(0).restLeft, (left) => left !== null && left <= 118)
+      expect(await app.session.lastSetText()).toBe('8 × 60 kg')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
 /** Am I progressing? The exercise screen answers: its trend, and whether it has stalled. */
 test(
   'an exercise shows its estimated max over time, and says when it has stalled',

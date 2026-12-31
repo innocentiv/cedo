@@ -46,7 +46,8 @@ function arm(): void {
     audio = null
   }
   audio ??= new AudioContext()
-  if (audio.state !== 'running') void audio.resume()
+  // Closed by the next tap before it has started, its start fails: that tap's own takes over.
+  if (audio.state !== 'running') void audio.resume().catch(() => null)
   stale = false
 }
 

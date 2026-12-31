@@ -169,6 +169,21 @@ const logger = (page: Page, id: string, choose: string) => {
         (rows) => rows > before,
       )
     },
+    /**
+     * Logs a set, and taps twice more in the same instant: each lands while the sound the one before
+     * started is still starting, as an iPhone's touch end and click can.
+     */
+    logThenTapAtOnce: async (): Promise<void> => {
+      await current()
+      const before = (await loggedIds(page)).length
+      await page.evaluate(
+        `(() => { document.querySelector('[data-testid="${id}-log"]').click(); document.body.click(); document.body.click() })()`,
+      )
+      await page.until(
+        async () => (await loggedIds(page)).length,
+        (rows) => rows > before,
+      )
+    },
     /** Logs a set with no signal: it shows at once, as waiting to be sent (#9). */
     logWhileOffline: async (): Promise<void> => {
       await current()
