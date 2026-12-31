@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { AthleteEquipment } from './athlete-equipment.ts'
 import type { Exercise } from './exercise.ts'
 import { isWeighted } from './equipment.ts'
-import { type WeightUnit, gToKgShown, gToLbShown, kgToG, lbToG } from './units.ts'
+import { type WeightUnit, gToShown, kgToG, lbToG } from './units.ts'
 
 /**
  * The weights an athlete can put on one exercise (#36): from their item that holds its load, how
@@ -54,8 +54,7 @@ export function loadOf(
 }
 
 /** A weight as the athlete reads it, and back: the grid is counted in what they read. */
-const read = (load: Load, grams: number): number =>
-  load.unit === 'kg' ? gToKgShown(grams) : gToLbShown(grams)
+const read = (load: Load, grams: number): number => gToShown(grams, load.unit)
 const stored = (load: Load, value: number): number => {
   const hundredths = Number(value.toFixed(2))
   return load.unit === 'kg' ? kgToG(hundredths) : lbToG(hundredths)

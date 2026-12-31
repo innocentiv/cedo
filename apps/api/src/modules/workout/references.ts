@@ -1,15 +1,10 @@
-import { and, eq, inArray } from 'drizzle-orm'
-import {
-  DEFAULT_GROUP_SLUG,
-  type TrackingMode,
-  type WorkoutPlanInput,
-  ruleMisfit,
-  weightAllowed,
-} from '@cedo/contract'
+import { inArray } from 'drizzle-orm'
+import { type TrackingMode, type WorkoutPlanInput, ruleMisfit, weightAllowed } from '@cedo/contract'
 import { db } from '../../db/client.ts'
 import { groups } from '../../db/schema.ts'
 import { visibleExercises } from '../../db/visible.ts'
 import { conflict, invalid, notFound } from '../../lib/error.ts'
+import { ownedByLibrary } from '../group/library.ts'
 import { assistanceRefused } from '../session/loggable.ts'
 import type { Caller } from '../../plugins/auth.ts'
 import { planEntries } from './plan.ts'
@@ -60,7 +55,7 @@ export async function assertPlanCanUse(
       library: groups.id,
     })
     .from(visible)
-    .leftJoin(groups, and(eq(groups.id, visible.ownerGroupId), eq(groups.slug, DEFAULT_GROUP_SLUG)))
+    .leftJoin(groups, ownedByLibrary(visible.ownerGroupId))
     .where(inArray(visible.id, ids))
 
   // Returned, read here anyway: how each is measured, for what the plan may prescribe it (#19).

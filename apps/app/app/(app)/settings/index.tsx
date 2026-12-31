@@ -13,8 +13,8 @@ import {
 } from '../../../src/lib/device-settings.tsx'
 
 /**
- * Settings, in cards by what they are about: you, what you train with and who with, your AI, and
- * the server. A setting is set where it reads; one with a screen of its own opens it.
+ * Settings, in cards by what they are about: you, what you train with and who with, your AI, your
+ * data, and the server. A setting is set where it reads; one with a screen of its own opens it.
  */
 export default function Settings(): React.JSX.Element {
   const { me, signOut, server } = useAuth()
@@ -58,6 +58,17 @@ export default function Settings(): React.JSX.Element {
             />
           </List>
         </Card>
+        <Card list>
+          <List>
+            <Opens
+              icon="export"
+              title="Your data"
+              meta="Spreadsheets, and backups to import"
+              href="/settings/data"
+              testID="your-data"
+            />
+          </List>
+        </Card>
         {aboutServer ? (
           <Card list>
             <List>
@@ -98,6 +109,7 @@ function Opens({
     | '/settings/groups'
     | '/settings/connect'
     | '/settings/tokens'
+    | '/settings/data'
   readonly testID: string
 }): React.JSX.Element {
   const router = useRouter()

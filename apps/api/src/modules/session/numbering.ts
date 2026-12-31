@@ -17,11 +17,22 @@ function checked(next: number): number {
 }
 
 /** A whole new session's sets, each numbered within its series in the order sent. */
-export function numberedInOrder(
-  sets: readonly LogSetInput[],
-): (LogSetInput & { setIndex: number })[] {
-  const numbered: (LogSetInput & { setIndex: number })[] = []
-  for (const set of sets) numbered.push({ ...set, setIndex: checked(nextSetIndex(numbered, set)) })
+export function numberedInOrder<S extends LogSetInput>(
+  sets: readonly S[],
+): (S & { setIndex: number })[] {
+  const numbered: (S & { setIndex: number })[] = []
+  // The last of each series is its highest: all `nextSetIndex` needs, however long the session.
+  const last = new Map<string, S & { setIndex: number }>()
+  for (const set of sets) {
+    const series = set.entryId ?? set.exerciseId
+    const before = last.get(series)
+    const next = {
+      ...set,
+      setIndex: checked(nextSetIndex(before === undefined ? [] : [before], set)),
+    }
+    last.set(series, next)
+    numbered.push(next)
+  }
   return numbered
 }
 

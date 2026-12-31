@@ -9,8 +9,8 @@ This is the rule the whole frontend is organised around, and the reason the test
 small as it is.
 
 > A screen **may**: call the hooks in `src/api/queries.ts`, `src/api/session-queries.ts`,
-> `src/api/athlete-queries.ts`, `src/api/equipment-queries.ts` and `src/api/target-queries.ts` (never
-> `api.*` or `fetch` directly),
+> `src/api/athlete-queries.ts`, `src/api/equipment-queries.ts`, `src/api/target-queries.ts`,
+> `src/api/import-queries.ts` and `src/api/exports.ts` (never `api.*` or `fetch` directly),
 > render UI primitives, hold form state, and call pure helpers from `@cedo/contract`
 > (`formatEffort`, `formatWeight`, `formatPrescription`, `workingSetsDone`, `planInputFrom`).
 >
@@ -56,7 +56,7 @@ app/(app)/today/            index · session/[id]        the live logging screen
 app/(app)/workouts/         index · [id]/index · [id]/edit
 app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
-app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect
+app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect · data · import
 
 src/ui/                      the entire visual vocabulary: tokens.ts, type-scale.ts, text.tsx, meta.tsx, prose.tsx,
                              folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
@@ -756,6 +756,27 @@ replaces the whole list. The Settings row says at its end whether it is describe
 and the library asks you to say (`EquipmentPrompt`); after, they offer what you can do, with a
 switch to everything (`useDoableFilter`, `EquipmentFilter`) — the filter is the server's. An exercise you cannot do
 says "Missing equipment" on its row, in a plan's outline, and on its page; a plan keeps it.
+
+### Your data
+
+**Settings → Your data** (ADR-0036): the training log, and what is kept about you, each as an Excel or
+CSV file. `useExport` (`src/lib/use-export.ts`) fetches it with the session's token (`src/api/exports.ts`);
+`saveFile` (`src/lib/save-file.ts`) saves it as the device does — a download in a browser, the share
+sheet natively. On an iPhone's home screen the button makes the file, then becomes **Save the file**: iOS
+opens the share sheet only straight from a tap (`savesOnATap`).
+
+A third card makes a **backup**: everything, or the workouts alone. It says under the choice what the
+file holds and what it does not, before it is made. All three are one `FileCard` over `useExport`.
+
+**Import a backup** (`/settings/import`) is a screen of its own, so what a backup would add is all there
+is to read. `pickFile` (`src/lib/pick-file.ts`) opens the browser's chooser, straight from the tap, or
+the system's natively. `useImport` (`src/lib/use-import.ts`) sends the file to be previewed, again for
+the workouts alone when that is chosen, and then to be imported. The words for what it adds, keeps
+and warns of are the contract's (`import.ts`). Only a file too large or not JSON is refused on the
+device; the rest is the server's to say, whose version may be later than the app's. Once imported,
+every read of anything a backup carries is refreshed, and the account when it was given a setting.
+Nothing takes an import back, yet its button is no `ConfirmButton`: the preview is the asking twice, and
+says more than a second tap would.
 
 ### The coach's view
 

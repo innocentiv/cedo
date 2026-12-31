@@ -1,5 +1,5 @@
 import { and, eq, getTableName, sql } from 'drizzle-orm'
-import { db } from '../../db/client.ts'
+import { type Transaction, db } from '../../db/client.ts'
 import {
   type FavouriteTable,
   type OwnableTable,
@@ -7,6 +7,7 @@ import {
   editable,
 } from '../../db/ownable.ts'
 import { exerciseFavourites, exercises, workoutFavourites, workouts } from '../../db/schema.ts'
+import { inChunks } from '../../lib/chunks.ts'
 import { conflict, isForeignKeyRefusal, notFound } from '../../lib/error.ts'
 import type { Caller } from '../../plugins/auth.ts'
 
@@ -106,6 +107,19 @@ export async function deleteOwnable(
       throw error
     })
   if (deleted.length === 0) throw notFound(kind.noun)
+}
+
+/** Pinned, all at once, in an import's transaction (ADR-0036): rows it matched or wrote itself. */
+export async function pinAll(
+  tx: Transaction,
+  noun: OwnableKindName,
+  caller: Caller,
+  ids: readonly string[],
+): Promise<void> {
+  const rows = ids.map((targetId) => ({ userId: caller.userId, targetId }))
+  await inChunks(rows, async (chunk) => {
+    await tx.insert(favouritesOf(noun)).values(chunk).onConflictDoNothing()
+  })
 }
 
 /** Pins or unpins. Whether the caller may see the row is checked first, by the caller of this. */

@@ -386,6 +386,18 @@ const ROUTES: Record<string, Case> = {
   'GET /notes': { named: false, read: async () => await http('/notes') },
   // Her own equipment: the list's items, which belong to nobody's group.
   'GET /equipment/': { named: false, read: async () => await http('/equipment') },
+  'GET /export/training-log': {
+    // Her own sets, by the names of Bob's plan and exercise while she can see them (ADR-0036).
+    named: true,
+    read: async () => await http('/export/training-log?format=csv'),
+  },
+  // Her sets of his exercise are counted as left out; his plan and exercise are gone from it.
+  'GET /export/backup': { named: true, read: async () => await http('/export/backup') },
+  // Her own weigh-ins, notes and equipment, as above.
+  'GET /export/athlete-file': {
+    named: false,
+    read: async () => await http('/export/athlete-file?format=csv'),
+  },
   // Curator-only, and Alice is no curator: she is refused before and after.
   'GET /admin/status': { named: false, read: async () => await http('/admin/status') },
   'GET /admin/slow-queries': { named: false, read: async () => await http('/admin/slow-queries') },

@@ -35,8 +35,8 @@ export const AthleteNote = z.object({
 })
 export type AthleteNote = z.output<typeof AthleteNote>
 
-/** Who wrote it, to the person reading it: `You`, their name, or `A former coach`. */
-export const noteAuthor = (note: AthleteNote, readerId: string): string => {
+/** Who wrote a record, to the person reading it: `You`, their name, or `A former coach`. */
+export const noteAuthor = (note: Pick<RecordAuthorship, 'author'>, readerId: string): string => {
   if (note.author === null) return 'A former coach'
   return note.author.id === readerId ? 'You' : note.author.displayName
 }

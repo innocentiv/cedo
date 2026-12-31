@@ -23,6 +23,9 @@ interface RequestOptions {
   readonly headers?: Readonly<Record<string, string>>
 }
 
+/** A request sent as the session's person, answered — or thrown as what went wrong. */
+export type Send = (method: string, path: string, options?: RequestOptions) => Promise<Response>
+
 export type SendRequest = <S extends z.ZodType>(
   method: string,
   path: string,
@@ -64,8 +67,9 @@ async function toApiError(response: Response, path: string): Promise<ApiError> {
   return new ApiError(response.status, 'internal', `${path} failed with ${response.status}`)
 }
 
-export function transport(config: TransportConfig): SendRequest {
-  return async (method, path, schema, options = {}) => {
+/** For an answer that is not JSON, a file (`exports.ts`); every other goes through `transport`. */
+export function sender(config: TransportConfig): Send {
+  return async (method, path, options = {}) => {
     const headers: Record<string, string> = { ...options.headers }
     const sent = config.token()
     if (sent !== null) headers['authorization'] = `Bearer ${sent}`
@@ -87,7 +91,14 @@ export function transport(config: TransportConfig): SendRequest {
       if (failure.code === 'unauthenticated' && sent !== null) config.onUnauthenticated?.(sent)
       throw failure
     }
+    return response
+  }
+}
 
+export function transport(config: TransportConfig): SendRequest {
+  const send = sender(config)
+  return async (method, path, schema, options) => {
+    const response = await send(method, path, options)
     const text = await response.text()
     const payload: unknown = text === '' ? null : JSON.parse(text)
 

@@ -1,7 +1,14 @@
 import { type SQL, desc, eq, gte, lt, sql } from 'drizzle-orm'
-import { type Bodyweight, type WeighIn, type WeighInInput, utcDayWeeksBefore } from '@cedo/contract'
-import { db } from '../../db/client.ts'
+import {
+  type BackupPerson,
+  type Bodyweight,
+  type WeighIn,
+  type WeighInInput,
+  utcDayWeeksBefore,
+} from '@cedo/contract'
+import { type Database, type Transaction, db } from '../../db/client.ts'
 import { users, weighIns } from '../../db/schema.ts'
+import { inChunks } from '../../lib/chunks.ts'
 import { notFound } from '../../lib/error.ts'
 import { athleteRecords } from '../athlete-record/records.ts'
 import type { Training } from '../coaching/training.ts'
@@ -17,8 +24,10 @@ import type { Training } from '../coaching/training.ts'
 const records = athleteRecords(weighIns, 'weigh-in')
 
 /** Their weigh-ins, with who took each — `and` more, to narrow them. */
-const select = (training: Training, ...more: SQL[]) =>
-  db
+const select = (training: Training, ...more: SQL[]) => selectOn(db, training, ...more)
+
+const selectOn = (on: Database | Transaction, training: Training, ...more: SQL[]) =>
+  on
     .select({
       id: weighIns.id,
       day: weighIns.day,
@@ -54,6 +63,32 @@ export async function bodyweightOf(training: Training, weeks: number): Promise<B
     weighIns: inPeriod.map((row) => toWeighIn(training, row)),
     before: before === undefined ? null : toWeighIn(training, before),
   }
+}
+
+/** Every weigh-in of theirs, newest first: what an export takes out (ADR-0036). */
+export const list = async (
+  training: Training,
+  on: Database | Transaction = db,
+): Promise<WeighIn[]> => (await selectOn(on, training)).map((row) => toWeighIn(training, row))
+
+/**
+ * A backup's weigh-ins of the caller, in an import's transaction (ADR-0036). A day that has one keeps
+ * it: an import only adds.
+ */
+export async function addImported(
+  tx: Transaction,
+  training: Training,
+  imported: readonly BackupPerson['weighIns'][number][],
+): Promise<void> {
+  const rows = imported.map(({ day, weightG, byThem }) => ({
+    athleteId: training.athleteId,
+    authorId: byThem ? training.athleteId : null,
+    day,
+    weightG,
+  }))
+  await inChunks(rows, async (chunk) => {
+    await tx.insert(weighIns).values(chunk).onConflictDoNothing()
+  })
 }
 
 /** That day's bodyweight — replacing one already taken that day, by whoever took it. */

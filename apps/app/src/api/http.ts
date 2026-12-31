@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 import { createApi } from './client.ts'
-import { transport } from './transport.ts'
+import { type TransportConfig, sender, transport } from './transport.ts'
 import { createServerChoice, startUp as startUpOn } from '../auth/server.ts'
 import { createSession } from '../auth/session.ts'
 import { serverStore, tokenStore } from '../auth/token-storage.ts'
@@ -76,15 +76,18 @@ export function apiRoot(): string {
  */
 export const session = createSession({ store: tokenStore, auth: () => api.auth })
 
+const asSignedIn: TransportConfig = {
+  baseUrl: base,
+  token: session.token,
+  onUnauthenticated: (sentToken) => {
+    void session.rejected(sentToken)
+  },
+}
+
 /** Every call the app makes, as the signed-in user. */
-export const api = createApi(
-  transport({
-    baseUrl: base,
-    token: session.token,
-    onUnauthenticated: (sentToken) => {
-      void session.rejected(sentToken)
-    },
-  }),
-)
+export const api = createApi(transport(asSignedIn))
+
+/** And the one answered with a file: `exports.ts`. */
+export const send = sender(asSignedIn)
 
 export { ApiError } from './errors.ts'

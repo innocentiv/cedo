@@ -196,6 +196,10 @@
     "meaning": "Your server. Two stacked units with their lights cut out."
   },
   {
+    "name": "export",
+    "meaning": "Your data, taken out as a file. A solid arrow coming down into a tinted tray."
+  },
+  {
     "name": "sign-out",
     "meaning": "Sign out. An arrow leaving a tinted door."
   },

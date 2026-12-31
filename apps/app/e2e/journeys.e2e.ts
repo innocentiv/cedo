@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { z } from 'zod'
 import {
+  Backup,
   ExerciseCreate,
   LogSetInput,
   McpClientConfig,
@@ -1408,6 +1409,186 @@ test(
       expect(await response.text()).toContain('training_review')
       await app.settings.openTokens()
       expect(await app.settings.tokenListText()).toContain('Your AI')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+/** A finished session of one set, on an exercise whose name a CSV has to quote. */
+async function trainedOnce(page: Page): Promise<void> {
+  const mine = await page.client()
+  const lift = await mine.exercises.create(
+    ExerciseCreate.parse({
+      name: 'Squat, paused',
+      muscles: [{ muscle: 'quadriceps', loadPct: 100 }],
+    }),
+  )
+  const { id } = await mine.sessions.start({ workoutId: null, dayId: null })
+  await mine.sessions.logSet(
+    id,
+    LogSetInput.parse({ exerciseId: lift.id, weightG: kgToG(62.5), reps: 5 }),
+  )
+  await mine.sessions.update(id, { endedAt: new Date().toISOString() })
+}
+
+test(
+  'your data leaves as a file: the training log and your own, for Excel or as CSV',
+  async () => {
+    await withApp('your-data', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      const mine = await page.client()
+      await mine.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+
+      await app.settings.openData()
+      // Excel first: nothing to choose for a spreadsheet that opens right.
+      await app.settings.tapExport('training-log')
+      const [workbook] = await app.settings.savedFiles(1)
+      const today = await page.calendarDay()
+      expect(workbook).toMatchObject({
+        by: 'download',
+        name: `cedo-training-log-${today}.xlsx`,
+        start: '504b0304',
+      })
+
+      await app.settings.chooseExportFormat('training-log', 'csv')
+      await app.settings.tapExport('training-log')
+      const log = (await app.settings.savedFiles(2))[1]
+      expect(log?.name).toBe(`cedo-training-log-${today}.csv`)
+      const [header, set] = (log?.text ?? '').split('\r\n')
+      expect(header).toContain('Weight (kg)')
+      // The day as this device's clock has it, which only the app could have told the server.
+      expect(set).toStartWith(today)
+      expect(set).toContain('"Squat, paused",1,Working,62.5,5')
+
+      await app.settings.chooseExportFormat('athlete-file', 'csv')
+      await app.settings.tapExport('athlete-file')
+      const about = (await app.settings.savedFiles(3))[2]
+      expect(about?.text).toContain(`Weigh-in,${today},82.4,,You`)
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
+  'a backup leaves as one file: everything, or the workouts alone with nothing about you',
+  async () => {
+    await withApp('your-backup', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      const mine = await page.client()
+      await mine.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+
+      await app.settings.openData()
+      await app.settings.tapExport('backup')
+      const [everything] = await app.settings.savedFiles(1)
+      const today = await page.calendarDay()
+      expect(everything).toMatchObject({ by: 'download', name: `cedo-backup-${today}.json` })
+      const all = Backup.parse(JSON.parse(everything?.text ?? ''))
+      expect(all.exercises.map((e) => e.name)).toEqual(['Squat, paused'])
+      expect(all.person?.sessions[0]?.sets).toMatchObject([{ weightG: kgToG(62.5), reps: 5 }])
+      expect(all.person?.weighIns).toMatchObject([{ day: today, weightG: 82_400 }])
+
+      await app.settings.chooseBackupContents('workouts')
+      await page.screenshot('your-data-workouts-only')
+      await app.settings.tapExport('backup')
+      const workouts = (await app.settings.savedFiles(2))[1]
+      expect(workouts?.name).toBe(`cedo-workouts-${today}.json`)
+      expect(Backup.parse(JSON.parse(workouts?.text ?? '')).person).toBeNull()
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+test(
+  'a backup is brought into another account, once its person has seen what it adds',
+  async () => {
+    await withApp('your-import', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('from'))
+      await trainedOnce(page)
+      const theirs = await page.client()
+      await theirs.workouts.create({ name: 'Autumn block', notes: null })
+      await theirs.weighIns.create(undefined, { day: await page.calendarDay(), weightG: 82_400 })
+      await theirs.auth.updateMe({ weightUnit: 'lb' })
+      await app.settings.openData()
+      await app.settings.tapExport('backup')
+      const [file] = await app.settings.savedFiles(1)
+      const backup = file?.text ?? ''
+      await app.settings.signOut()
+
+      await app.auth.register(unique('to'))
+      await app.settings.openData()
+      await app.settings.openImport()
+      expect(await app.settings.chooseBackup('Date,Workout')).toBe(
+        'That file is not a cedo backup.',
+      )
+      expect(await app.settings.chooseBackup(backup)).toBeNull()
+      const all = ['1 session', '1 workout', '1 exercise', '1 weigh-in', 'Your weight unit']
+      expect(await app.settings.importSays()).toMatchObject({ adds: all, keeps: [] })
+      await page.screenshot('your-import-preview')
+      await app.settings.importOnly('workouts', ['1 workout', '1 exercise'])
+      await app.settings.importOnly('everything', all)
+
+      await app.settings.cancelImport()
+      const mine = await page.client()
+      expect((await mine.workouts.list()).items).toEqual([])
+
+      await app.settings.chooseBackup(backup)
+      await app.settings.confirmImport()
+      expect((await app.settings.importSays()).adds).toEqual(all)
+      await page.screenshot('your-import-done')
+      expect((await mine.workouts.list()).items.map((w) => w.name)).toEqual(['Autumn block'])
+      expect((await mine.sessions.list()).items).toHaveLength(1)
+
+      // And once more changes nothing: it is all here.
+      await app.settings.chooseBackup(backup)
+      expect(await app.settings.importSays()).toMatchObject({
+        nothing: true,
+        adds: [],
+        keeps: ['1 session', '1 workout', '1 exercise', '1 weigh-in'],
+      })
+      await page.screenshot('your-import-nothing')
+    })
+  },
+  E2E_TIMEOUT_MS,
+)
+
+/**
+ * An iPhone's home-screen app has no downloads, and shares a file only straight from a tap — which
+ * the one that asked the server for it no longer is. So the file is made first, then saved.
+ */
+test(
+  'on an iPhone’s home screen the file is made, then saved with a tap of its own',
+  async () => {
+    await withApp('your-data-home-screen', async (page) => {
+      const app = screens(page)
+      await app.auth.register(unique('data'))
+      await trainedOnce(page)
+      await app.settings.openData({ onAHomeScreen: true })
+      await app.settings.tapExport('training-log')
+      await app.settings.exportSays('training-log', 'Save the file')
+      await page.screenshot('your-data-ready')
+
+      // Put away with nothing chosen: still there to save, and nothing went wrong.
+      await app.settings.putAwayNextShare()
+      await app.settings.tapExport('training-log')
+      await page.until(app.settings.shareWasPutAway, (away) => away)
+      await app.settings.exportSays('training-log', 'Save the file')
+      await app.settings.tapExport('training-log')
+      expect((await app.settings.savedFiles(1))[0]).toMatchObject({
+        by: 'share',
+        start: '504b0304',
+      })
+      await app.settings.exportSays('training-log', 'Export')
+
+      // A file made in one format is never saved as the other.
+      await app.settings.tapExport('training-log')
+      await app.settings.exportSays('training-log', 'Save the file')
+      await app.settings.chooseExportFormat('training-log', 'csv')
+      await app.settings.exportSays('training-log', 'Export')
     })
   },
   E2E_TIMEOUT_MS,

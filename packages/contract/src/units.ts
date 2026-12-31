@@ -42,6 +42,8 @@ export const gToLb = (g: number): number => g / GRAMS_PER_POUND
  */
 export const gToLbShown = (g: number): number => Number(gToLb(g).toFixed(2))
 export const gToKgShown = (g: number): number => Number(gToKg(g).toFixed(2))
+export const gToShown = (g: number, unit: WeightUnit): number =>
+  unit === 'kg' ? gToKgShown(g) : gToLbShown(g)
 
 export const cmToMm = (cm: number): number => Math.round(cm * MILLIMETRES_PER_CENTIMETRE)
 export const mToMm = (m: number): number => Math.round(m * 1000)

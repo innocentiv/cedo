@@ -225,6 +225,33 @@ to offer sign-up or not; a native app (#10), to recognise a cedo server. `PATCH 
 closes sign-up, for the curator only, and is the twin of the `instance_sign_up_set` tool. Sign-up's
 rules, and why a fresh instance's first account curates it, are ADR-0029.
 
+## Exports
+
+`GET /export/training-log` and `GET /export/athlete-file` (ADR-0036) answer with a file, not JSON:
+`format=csv` or `xlsx`, and the device's `timeZone`, since the server cannot know it. They are the
+only reads with no page — the training log is a whole history, in a fixed number of queries — and
+always the caller's own: there is no `/athletes/:id` twin. `modules/export/` turns each into a typed
+table (`table.ts`), written by `csv.ts` or `xlsx.ts`; a new export is a new table, not a new writer.
+
+`GET /export/backup` (`contents=everything` or `workouts`) is not one of them: it answers with the
+contract's `Backup`, one versioned JSON file to be imported again. `modules/export/backup.ts` makes it
+from rows each module reads for it — `getKept` of the ownable lifecycle, `workout/kept.ts`,
+`session/finished.ts`, `progression/every-step.ts` — with keys local to the file, never ids.
+**Anything new that is a person's own belongs in it**: change its shape and `BACKUP_VERSION` goes up,
+with a fixture of the new version beside the old.
+
+`POST /import/preview` and `POST /import` take one body, `{ backup, contents }`, and answer with one
+`ImportSummary`: what it would add, or added. Both are `decide` (`modules/import/decide.ts`), a pure
+function of the file and what the account has, so the preview promises what the import does; the
+import runs it again on its own transaction, under the person's row lock. It chooses every id before
+anything is written, so each module's rows go in with a statement a table (`insertExercises`,
+`insertWorkouts`, `insertFinished`…), however much the file holds. The file is a stranger's: no id
+in it is trusted, `Backup` bounds every value, an exercise, a weigh-in and a note are held to the
+schema they have when sent on their own (`checked`), and one bad thing refuses the whole file, with
+where it is. A plan is not held to a save's rules: `insertWorkouts` asks neither `assertPlanCanUse`,
+since every exercise is one the import found visible or wrote itself, into the person's own group, nor
+whether each target and rule fits its exercise, since a plan older than those rules must still import.
+
 ## Slow-query privacy
 
 `pg_stat_statements` stores normalised statements (`$1` placeholders, never literal values), so the

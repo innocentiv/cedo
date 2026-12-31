@@ -9,6 +9,7 @@ import { get as getSession } from '../../modules/session/plan.ts'
 import { list as listSessions } from '../../modules/session/list.ts'
 import { history } from '../../modules/session/history.ts'
 import { today } from '../../modules/session/today.ts'
+import { exportBackup, exportTrainingLog } from '../../modules/export/service.ts'
 import { targetsForWorkout } from '../../modules/progression/service.ts'
 import { targetsForSession } from '../../modules/progression/targets.ts'
 import { trainingReview } from '../../modules/review/service.ts'
@@ -242,6 +243,35 @@ export const HOT_PATHS: readonly HotPath[] = [
         cursor: first.nextCursor ?? undefined,
       })
     },
+  },
+  {
+    name: 'GET /export/training-log',
+    why: 'A whole training history as a file (ADR-0036): the one read with no page, so it must find one person’s sets among everyone’s, in the same few reads however many there are.',
+    dimension: 'sessions the person has finished (5 vs 200)',
+    // The sessions; their sets; what each did; and those exercises' muscles, read with it.
+    maxQueries: 4,
+    budgetMs: 250,
+    noSeqScan: ['workout_sessions', 'set_logs'],
+    indexes: ['workout_sessions_user_time_idx', 'set_logs_session_idx'],
+    run: async (fixtures, size) =>
+      await exportTrainingLog(own(pick(fixtures, size).caller), {
+        format: 'xlsx',
+        timeZone: 'UTC',
+      }),
+  },
+  {
+    name: 'GET /export/backup',
+    why: 'A whole account as one file (ADR-0036): its sessions, sets and steps found among everyone’s, and its plans and exercises read together — never one read per workout or per session.',
+    dimension: 'sessions the person has finished (5 vs 200)',
+    // The weigh-ins, notes, equipment and year of birth; the sessions, sets and steps; the workouts,
+    // their days, entries and sets; the exercises, their muscles, their media and what is doable.
+    maxQueries: 15,
+    budgetMs: 400,
+    // Not the steps: every one seeded is this person's, so reading them all is a scan rightly.
+    noSeqScan: ['workout_sessions', 'set_logs'],
+    indexes: ['workout_sessions_user_time_idx', 'set_logs_session_idx'],
+    run: async (fixtures, size) =>
+      await exportBackup(own(pick(fixtures, size).caller), { contents: 'everything' }),
   },
   {
     name: 'GET /exercises/recent',
