@@ -9,8 +9,8 @@ This is the rule the whole frontend is organised around, and the reason the test
 small as it is.
 
 > A screen **may**: call the hooks in `src/api/queries.ts`, `src/api/session-queries.ts`,
-> `src/api/athlete-queries.ts`, `src/api/equipment-queries.ts` and `src/api/target-queries.ts` (never
-> `api.*` or `fetch` directly),
+> `src/api/athlete-queries.ts`, `src/api/equipment-queries.ts`, `src/api/target-queries.ts`,
+> `src/api/import-queries.ts` and `src/api/exports.ts` (never `api.*` or `fetch` directly),
 > render UI primitives, hold form state, and call pure helpers from `@cedo/contract`
 > (`formatEffort`, `formatWeight`, `formatPrescription`, `workingSetsDone`, `planInputFrom`).
 >
@@ -56,7 +56,7 @@ app/(app)/today/            index · session/[id]        the live logging screen
 app/(app)/workouts/         index · [id]/index · [id]/edit
 app/(app)/exercises/        index · new · [id]/index · [id]/edit
 app/(app)/athletes/         index · [id]/index · [id]/sessions/[session] · [id]/exercises/[exercise]
-app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect · data
+app/(app)/settings/         index · groups/index · groups/[id]/index · tokens · connect · data · import
 
 src/ui/                      the entire visual vocabulary: tokens.ts, type-scale.ts, text.tsx, meta.tsx, prose.tsx,
                              folded.tsx, fonts.ts, use-layout.ts and the barrel, index.ts; the rest
@@ -775,6 +775,8 @@ the workouts alone when that is chosen, and then to be imported. The words for w
 and warns of are the contract's (`import.ts`). Only a file too large or not JSON is refused on the
 device; the rest is the server's to say, whose version may be later than the app's. Once imported,
 every read of anything a backup carries is refreshed, and the account when it was given a setting.
+Nothing takes an import back, yet its button is no `ConfirmButton`: the preview is the asking twice, and
+says more than a second tap would.
 
 ### The coach's view
 

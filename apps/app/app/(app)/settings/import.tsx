@@ -40,6 +40,22 @@ function Counts({
   )
 }
 
+/** What it adds, or added: nothing, when it is all here — as after an import whose answer was lost. */
+function Adds({
+  label,
+  summary,
+}: {
+  readonly label: string
+  readonly summary: ChosenBackup['summary']
+}): React.JSX.Element {
+  const adds = importAdds(summary)
+  return adds.length === 0 ? (
+    <Text testID="import-nothing">You have everything in it already.</Text>
+  ) : (
+    <Counts label={label} counts={adds} testID="import-adds" />
+  )
+}
+
 /** Before it is imported: what it would add, what stays as it is, and what to know first. */
 function Preview({
   chosen,
@@ -51,7 +67,6 @@ function Preview({
   readonly onChoosePart: ReturnType<typeof useImport>['choosePart']
 }): React.JSX.Element {
   const { summary, request } = chosen
-  const adds = importAdds(summary)
   return (
     <Card title={importMadeOn(summary)} testID="import-preview">
       <Stack gap="group">
@@ -64,11 +79,7 @@ function Preview({
             testID="import-choice"
           />
         ) : null}
-        {adds.length === 0 ? (
-          <Text testID="import-nothing">You have everything in it already.</Text>
-        ) : (
-          <Counts label="It adds" counts={adds} testID="import-adds" />
-        )}
+        <Adds label="It adds" summary={summary} />
         <Counts
           label="Already here, left as it is"
           counts={importKeeps(summary)}
@@ -101,7 +112,7 @@ export default function ImportBackup(): React.JSX.Element {
       </Text>
       {chosen === null ? null : chosen.done ? (
         <Card title="Imported" testID="import-done">
-          <Counts label="Added" counts={importAdds(chosen.summary)} testID="import-adds" />
+          <Adds label="Added" summary={chosen.summary} />
         </Card>
       ) : (
         <Preview chosen={chosen} busy={busy} onChoosePart={choosePart} />
