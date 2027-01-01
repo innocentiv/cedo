@@ -17,7 +17,7 @@ function skill(source: string, ref?: string) {
 describe('installsFromLock', () => {
   test('one source at one commit is one install, its skills in name order', () => {
     const lock = {
-      version: 1,
+      version: 2,
       skills: {
         tdd: skill('mattpocock/skills', SHA),
         'code-review': skill('mattpocock/skills', SHA),
@@ -30,7 +30,7 @@ describe('installsFromLock', () => {
 
   test('the same source at two commits is two installs', () => {
     const lock = {
-      version: 1,
+      version: 2,
       skills: { tdd: skill('mattpocock/skills', SHA), pr: skill('mattpocock/skills', OTHER) },
     }
     expect(installsFromLock(lock).map((i) => i.from)).toEqual([
@@ -41,19 +41,25 @@ describe('installsFromLock', () => {
 
   test('a skill not pinned to a commit is refused, by name, so no two contributors differ', () => {
     const lock = {
-      version: 1,
+      version: 2,
       skills: { tdd: skill('mattpocock/skills', SHA), pr: skill('mattpocock/skills') },
     }
     expect(() => installsFromLock(lock)).toThrow(/pr.*not pinned/u)
   })
 
   test('a ref that is a branch or tag, not a full commit, is refused too', () => {
-    const lock = { version: 1, skills: { tdd: skill('mattpocock/skills', 'main') } }
+    const lock = { version: 2, skills: { tdd: skill('mattpocock/skills', 'main') } }
     expect(() => installsFromLock(lock)).toThrow(/tdd.*not pinned/u)
   })
 
   test('a lock version setup does not know is refused rather than half-read', () => {
-    expect(() => installsFromLock({ version: 2, skills: {} })).toThrow(/version 2/u)
+    expect(() => installsFromLock({ version: 1, skills: {} })).toThrow(/version 1/u)
+  })
+
+  // A newer CLI, run by hand, rewrites the lock in its own format: nothing else here would notice.
+  test('the lock committed here is one setup can install from', async () => {
+    const lock: unknown = await Bun.file(new URL('../skills-lock.json', import.meta.url)).json()
+    expect(installsFromLock(lock)).not.toBeEmpty()
   })
 })
 

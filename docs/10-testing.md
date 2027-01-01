@@ -158,7 +158,8 @@ once sent the suite to the development database. So two guards hold it:
 
 Both regression tests run a child `bun test` on a `*.probe.ts` file, a suffix a bare `bun test` does
 not collect, so the probe runs only when its test starts it. Tests also live beside plain scripts:
-`scripts/skills-lock.test.ts` covers what `bun run setup` reads from `skills-lock.json`.
+`scripts/skills-lock.test.ts` covers what `bun run setup` reads from `skills-lock.json`, the committed
+file included: a newer skills CLI rewrites it in a format setup may not know.
 
 A test is called stuck after 30 seconds (`test/preload.ts`), not Bun's five. Nearly all take
 milliseconds, but on a busy machine five ran out, and a test cut short leaves a transaction open that

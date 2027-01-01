@@ -14,7 +14,10 @@
  */
 
 /** The CLI version setup runs: pinned, as the skills are. */
-export const SKILLS_CLI = 'skills@1.7.6'
+export const SKILLS_CLI = 'skills@1.12.2'
+
+/** The lock format that CLI writes, and the only one it reads: the two move together. */
+const LOCK_VERSION = 2
 
 /** Claude Code reads `.claude/skills`; Codex (and Cursor, Copilot, Gemini CLI) `.agents/skills`. */
 export const AGENTS = ['claude-code', 'codex'] as const
@@ -34,9 +37,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function installsFromLock(lock: unknown): SkillInstall[] {
   const version = isRecord(lock) ? lock['version'] : undefined
-  if (!isRecord(lock) || version !== 1) {
+  if (!isRecord(lock) || version !== LOCK_VERSION) {
     throw new Error(
-      `skills-lock.json version ${String(version)} is not one setup knows (it reads 1)`,
+      `skills-lock.json version ${String(version)} is not one setup knows (it reads ${LOCK_VERSION})`,
     )
   }
   const skills = isRecord(lock['skills']) ? lock['skills'] : {}
